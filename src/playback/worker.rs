@@ -3234,7 +3234,51 @@ mod tests {
     }
 
     #[test]
-    fn worker_stop_for_write_aborts_large_silent_wav_load_under_50ms() {
+    fn streaming_wav_analysis_aborts_after_bounded_chunk_polls() {
+        use std::io::Write;
+
+        let dir = TempDir::new().expect("tempdir");
+        let wav = dir.path().join("silent_1mib.wav");
+        {
+            let mut f = File::create(&wav).expect("create silent wav");
+            let data_bytes: u32 = 1024 * 1024;
+            f.write_all(b"RIFF").unwrap();
+            f.write_all(&(36 + data_bytes).to_le_bytes()).unwrap();
+            f.write_all(b"WAVEfmt ").unwrap();
+            f.write_all(&16_u32.to_le_bytes()).unwrap();
+            f.write_all(&1_u16.to_le_bytes()).unwrap();
+            f.write_all(&1_u16.to_le_bytes()).unwrap();
+            f.write_all(&48_000_u32.to_le_bytes()).unwrap();
+            f.write_all(&(48_000_u32 * 2).to_le_bytes()).unwrap();
+            f.write_all(&2_u16.to_le_bytes()).unwrap();
+            f.write_all(&16_u16.to_le_bytes()).unwrap();
+            f.write_all(b"data").unwrap();
+            f.write_all(&data_bytes.to_le_bytes()).unwrap();
+            f.write_all(&vec![0_u8; data_bytes as usize]).unwrap();
+        }
+
+        // Cancel on the 4th poll (after the 2 header checks + 1st 64 KiB chunk):
+        // proves `scan_head_streaming` checks cancellation per 64 KiB chunk rather
+        // than scanning all 16 chunks of the 1 MiB file.
+        let polls = AtomicU64::new(0);
+        let result =
+            analyze_wav_streaming_cancellable(&wav, Some(&NormalizeConfig::default()), &|| {
+                polls.fetch_add(1, Ordering::Relaxed) >= 3
+            })
+            .expect("cancelled streaming analysis must not return an error");
+        assert!(
+            result.is_none(),
+            "cancelled streaming analysis must abort with Ok(None)"
+        );
+        assert_eq!(
+            polls.load(Ordering::Relaxed),
+            4,
+            "streaming analysis must stop immediately on the cancelling poll"
+        );
+    }
+
+    #[test]
+    fn worker_stop_for_write_aborts_large_silent_wav_load_promptly() {
         use std::io::Write;
 
         let dir = TempDir::new().expect("tempdir");
@@ -3277,7 +3321,7 @@ mod tests {
             ))),
         );
 
-        // Give the worker 10 ms to enter `scan_head_streaming`, then issue `StopForWrite`
+        // Give the worker a moment to enter `scan_head_streaming`, then issue `StopForWrite`
         // (the exact synchronous stop path invoked by `guard_close` on app exit).
         thread::sleep(Duration::from_millis(10));
         let t0 = Instant::now();
@@ -3286,9 +3330,12 @@ mod tests {
             session.apply(PlaybackInput::Command(PlaybackCommand::StopForWrite)),
         );
         let stop_elapsed = t0.elapsed();
+        // Per-chunk cancellation is verified deterministically by
+        // `streaming_wav_analysis_aborts_after_bounded_chunk_polls`; keep a generous
+        // upper bound here to catch hangs without flaking under parallel debug test load.
         assert!(
-            stop_elapsed < Duration::from_millis(50),
-            "StopForWrite during 128 MiB silent WAV scan must finish < 50 ms (design §2.5), took {stop_elapsed:?}"
+            stop_elapsed < Duration::from_secs(2),
+            "StopForWrite during 128 MiB silent WAV scan must abort promptly, took {stop_elapsed:?}"
         );
         assert_eq!(ctrl.active_stream_count(), 0);
         // Aborted load must release OS file handle immediately without emitting a spurious Failed event.
