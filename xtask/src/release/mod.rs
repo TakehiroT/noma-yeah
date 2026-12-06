@@ -1849,7 +1849,8 @@ mod tests {
         for required_job in [
             "- checks",
             "- clippy",
-            "- test-unit-matrix",
+            "- test-unit-matrix-screens",
+            "- test-unit-matrix-rest",
             "- test-unit-core",
             "- test-integration",
         ] {
@@ -1859,7 +1860,7 @@ mod tests {
             );
         }
         // Verify 11-gate parity: 9 gates in `cargo xtask verify --gates ...`, plus `app-clippy`
-        // and the exact mathematical partition of `app-test` (lib matrix + lib non-matrix + non-lib + doc).
+        // and the exact mathematical partition of `app-test` (3-way lib unit split + bins/integration/examples + doc).
         let gates_line = ci
             .lines()
             .find_map(|line| {
@@ -1869,16 +1870,19 @@ mod tests {
             .expect("ci.yml must pass explicit gate list to `cargo xtask verify --gates`");
         let mut covered_gates: Vec<&str> = gates_line.split(',').map(str::trim).collect();
         assert!(
-            ci.contains("cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings"),
+            ci.contains(
+                "clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings"
+            ),
             "ci.yml clippy job must match `app-clippy` gate arguments verbatim"
         );
         covered_gates.push("app-clippy");
         assert!(
-            ci.contains("cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests")
-                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests")
-                && ci.contains("cargo test --manifest-path Cargo.toml --bins --test '*' --examples")
-                && ci.contains("cargo test --manifest-path Cargo.toml --doc"),
-            "ci.yml test jobs must partition 100% of `app-test` (lib matrix + lib non-matrix + bins/integration/examples + doc)"
+            ci.contains("test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes")
+                && ci.contains("test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes")
+                && ci.contains("test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests")
+                && ci.contains("test --manifest-path Cargo.toml --bins --test '*' --examples")
+                && ci.contains("test --manifest-path Cargo.toml --doc"),
+            "ci.yml test jobs must partition 100% of `app-test` (3-way lib split + bins/integration/examples + doc)"
         );
         covered_gates.push("app-test");
         covered_gates.sort_unstable();
@@ -1895,6 +1899,12 @@ mod tests {
         assert!(
             ci.contains("cache-on-failure: true") && release.contains("cache-on-failure: true"),
             "ci.yml and release.yml must preserve dependency caches on failure"
+        );
+        assert_eq!(
+            ci.matches("shared-key: app-test\n          save-if: true")
+                .count(),
+            1,
+            "ci.yml shared `app-test` cache must have exactly one designated cache writer to avoid cold-run reservation races"
         );
 
         // Scheduled security-audit workflow: cargo-deny advisories on both manifests, read-only, zero secrets.
