@@ -141,9 +141,9 @@ const GATES: &[Gate] = &[
                 "deny",
                 "--manifest-path",
                 XTASK_MANIFEST,
-                "check",
                 "--config",
                 "deny.toml",
+                "check",
                 "advisories",
                 "bans",
                 "licenses",
@@ -198,28 +198,104 @@ fn gate_lane(name: &str) -> Lane {
     }
 }
 
-/// Returns the effective CLI arguments for a command gate. When `xtask-deny` runs
-/// immediately after a successful `app-deny` in the same `verify` invocation,
-/// passing `--disable-fetch` avoids a redundant second network fetch of the shared
-/// RustSec advisory database while keeping standalone `xtask-deny` runs fresh.
+/// CLI flag placement for `cargo-deny`.
+///
+/// `cargo-deny` 0.20.2 (EmbarkStudios/cargo-deny#881) moved `--config` from the
+/// `check` subcommand to the root command and removed `check --disable-fetch`
+/// (its replacement, root `--offline`, also runs `cargo fetch`/`cargo metadata`
+/// offline, which would fail on a cold CI runner for cross-target `xtask` crates
+/// not yet in `$CARGO_HOME`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CargoDenyCli {
+    /// `cargo-deny < 0.20.2`: `check [--disable-fetch] --config deny.toml ...`
+    LegacySubcommandFlags,
+    /// `cargo-deny >= 0.20.2`: `--config deny.toml ... check ...`
+    RootFlags,
+}
+
+fn parse_cargo_deny_cli(version_output: &str) -> Option<CargoDenyCli> {
+    // Expected format: `cargo-deny 0.22.3` (optional `-prerelease` / `+build`).
+    let version = version_output.split_whitespace().nth(1)?;
+    let core = version.split(['-', '+']).next()?;
+    let mut parts = core.split('.');
+    let major: u32 = parts.next()?.parse().ok()?;
+    let minor: u32 = parts.next()?.parse().ok()?;
+    let patch: u32 = parts.next()?.parse().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    if (major, minor, patch) >= (0, 20, 2) {
+        Some(CargoDenyCli::RootFlags)
+    } else {
+        Some(CargoDenyCli::LegacySubcommandFlags)
+    }
+}
+
+fn detect_cargo_deny_cli(root: &Path) -> CargoDenyCli {
+    let Ok(output) = tool_command("cargo")
+        .args(["deny", "--version"])
+        .current_dir(root)
+        .output()
+    else {
+        return CargoDenyCli::RootFlags;
+    };
+    if !output.status.success() {
+        return CargoDenyCli::RootFlags;
+    }
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    parse_cargo_deny_cli(&stdout).unwrap_or(CargoDenyCli::RootFlags)
+}
+
+/// Returns the effective CLI arguments for a command gate.
+///
+/// - On `cargo-deny >= 0.20.2` (`RootFlags`), `xtask-deny` uses the canonical
+///   root `--config deny.toml` placement and omits `--offline` so a cold CI
+///   runner can still fetch cross-target `xtask` crates (`Lane::Deny` already
+///   serializes `app-deny` and `xtask-deny`, so the second advisory DB check is
+///   only a fast incremental fetch).
+/// - On `cargo-deny < 0.20.2` (`LegacySubcommandFlags`), `--config deny.toml`
+///   is relocated after `check`, and `--disable-fetch` is inserted when
+///   `xtask-deny` immediately follows a successful `app-deny` in the same
+///   `verify` invocation.
 fn effective_gate_args(
     name: &str,
     args: &[&'static str],
     advisory_db_fetched: bool,
+    cargo_deny_cli: CargoDenyCli,
 ) -> Vec<&'static str> {
-    if name == "xtask-deny" && advisory_db_fetched {
-        let mut effective = Vec::with_capacity(args.len() + 1);
-        let mut inserted = false;
-        for &arg in args {
-            effective.push(arg);
-            if !inserted && arg == "check" {
-                effective.push("--disable-fetch");
-                inserted = true;
-            }
-        }
-        return effective;
+    if name != "xtask-deny" || cargo_deny_cli == CargoDenyCli::RootFlags {
+        return args.to_vec();
     }
-    args.to_vec()
+
+    let mut config_pair: Option<(&'static str, &'static str)> = None;
+    let mut without_config = Vec::with_capacity(args.len());
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == "--config" && i + 1 < args.len() {
+            config_pair = Some((args[i], args[i + 1]));
+            i += 2;
+        } else {
+            without_config.push(args[i]);
+            i += 1;
+        }
+    }
+
+    let mut effective = Vec::with_capacity(args.len() + usize::from(advisory_db_fetched));
+    let mut inserted = false;
+    for arg in without_config {
+        effective.push(arg);
+        if !inserted && arg == "check" {
+            if advisory_db_fetched {
+                effective.push("--disable-fetch");
+            }
+            if let Some((flag, value)) = config_pair {
+                effective.push(flag);
+                effective.push(value);
+            }
+            inserted = true;
+        }
+    }
+    effective
 }
 
 struct GateOutcome {
@@ -257,20 +333,30 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
         }
     }
 
+    let cargo_deny_cli = if pending_commands
+        .iter()
+        .any(|(_, gate)| gate.name == "xtask-deny")
+    {
+        detect_cargo_deny_cli(root)
+    } else {
+        CargoDenyCli::RootFlags
+    };
+
     if pending_commands.len() <= 1 {
         for (index, gate) in pending_commands {
             let GateKind::Command { program, args, dir } = gate.kind else {
                 unreachable!()
             };
+            let effective_args = effective_gate_args(gate.name, args, false, cargo_deny_cli);
             let start = Instant::now();
             eprintln!(
                 "==> [{}/{}] {}: {program} {}",
                 index + 1,
                 total,
                 gate.name,
-                args.join(" ")
+                effective_args.join(" ")
             );
-            let status = command_for_gate(root, program, args, dir)
+            let status = command_for_gate(root, program, &effective_args, dir)
                 .status()
                 .map_err(|error| {
                     format!("gate `{}`: cannot start `{program}`: {error}", gate.name)
@@ -313,7 +399,9 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
     let mut outcomes: Vec<GateOutcome> = std::thread::scope(|scope| {
         let handles: Vec<_> = lanes
             .into_iter()
-            .map(|(_, lane_gates)| scope.spawn(move || run_command_lane(root, total, &lane_gates)))
+            .map(|(_, lane_gates)| {
+                scope.spawn(move || run_command_lane(root, total, &lane_gates, cargo_deny_cli))
+            })
             .collect();
 
         let mut collected = Vec::new();
@@ -371,7 +459,12 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
     Ok(())
 }
 
-fn run_command_lane(root: &Path, total: usize, lane_gates: &[(usize, &Gate)]) -> Vec<GateOutcome> {
+fn run_command_lane(
+    root: &Path,
+    total: usize,
+    lane_gates: &[(usize, &Gate)],
+    cargo_deny_cli: CargoDenyCli,
+) -> Vec<GateOutcome> {
     let mut outcomes = Vec::with_capacity(lane_gates.len());
     let mut advisory_db_fetched = false;
 
@@ -379,7 +472,8 @@ fn run_command_lane(root: &Path, total: usize, lane_gates: &[(usize, &Gate)]) ->
         let GateKind::Command { program, args, dir } = gate.kind else {
             unreachable!()
         };
-        let effective_args = effective_gate_args(gate.name, args, advisory_db_fetched);
+        let effective_args =
+            effective_gate_args(gate.name, args, advisory_db_fetched, cargo_deny_cli);
         let header = format!(
             "==> [{}/{}] {}: {program} {}",
             index + 1,
@@ -554,6 +648,12 @@ mod tests {
             panic!("xtask-deny must be a command gate");
         };
         assert!(args.windows(2).any(|w| w == ["--config", "deny.toml"]));
+        let config_pos = args.iter().position(|arg| *arg == "--config").unwrap();
+        let check_pos = args.iter().position(|arg| *arg == "check").unwrap();
+        assert!(
+            config_pos < check_pos,
+            "canonical xtask-deny args must place --config before check (cargo-deny >= 0.20.2): {args:?}"
+        );
     }
 
     #[test]
@@ -680,7 +780,38 @@ mod tests {
     }
 
     #[test]
-    fn xtask_deny_skips_redundant_fetch_only_after_app_deny_succeeds() {
+    fn parse_cargo_deny_cli_detects_0_20_2_cli_refactor_boundary() {
+        assert_eq!(
+            parse_cargo_deny_cli("cargo-deny 0.19.4\n"),
+            Some(CargoDenyCli::LegacySubcommandFlags)
+        );
+        assert_eq!(
+            parse_cargo_deny_cli("cargo-deny 0.20.1\r\n"),
+            Some(CargoDenyCli::LegacySubcommandFlags)
+        );
+        assert_eq!(
+            parse_cargo_deny_cli("cargo-deny 0.20.2\n"),
+            Some(CargoDenyCli::RootFlags)
+        );
+        assert_eq!(
+            parse_cargo_deny_cli("cargo-deny 0.20.2-rc.1+build\n"),
+            Some(CargoDenyCli::RootFlags)
+        );
+        assert_eq!(
+            parse_cargo_deny_cli("cargo-deny 0.22.3\n"),
+            Some(CargoDenyCli::RootFlags)
+        );
+        assert_eq!(
+            parse_cargo_deny_cli("cargo-deny 1.0.0\n"),
+            Some(CargoDenyCli::RootFlags)
+        );
+        assert_eq!(parse_cargo_deny_cli(""), None);
+        assert_eq!(parse_cargo_deny_cli("cargo-deny"), None);
+        assert_eq!(parse_cargo_deny_cli("cargo-deny not-a-version"), None);
+    }
+
+    #[test]
+    fn xtask_deny_adapts_flags_for_modern_and_legacy_cargo_deny_cli() {
         let GateKind::Command {
             args: xtask_args, ..
         } = find("xtask-deny").unwrap().kind
@@ -691,23 +822,50 @@ mod tests {
             panic!("app-deny must be a command gate");
         };
 
-        // Standalone xtask-deny keeps fetching fresh advisories.
-        let standalone = effective_gate_args("xtask-deny", xtask_args, false);
-        assert_eq!(standalone.as_slice(), xtask_args);
-        assert!(!standalone.contains(&"--disable-fetch"));
+        // Modern cargo-deny (>= 0.20.2): root --config before check, no --disable-fetch or --offline.
+        for fetched in [false, true] {
+            let modern =
+                effective_gate_args("xtask-deny", xtask_args, fetched, CargoDenyCli::RootFlags);
+            assert_eq!(modern.as_slice(), xtask_args);
+            assert!(!modern.contains(&"--disable-fetch"));
+            assert!(!modern.contains(&"--offline"));
+            let config_pos = modern.iter().position(|arg| *arg == "--config").unwrap();
+            let check_pos = modern.iter().position(|arg| *arg == "check").unwrap();
+            assert!(config_pos < check_pos);
+            assert!(modern.ends_with(&["advisories", "bans", "licenses", "sources"]));
+        }
 
-        // After app-deny succeeded in the same verify run, xtask-deny reuses the DB.
-        let chained = effective_gate_args("xtask-deny", xtask_args, true);
-        assert!(chained
-            .windows(2)
-            .any(|w| w == ["check", "--disable-fetch"]));
-        assert!(chained.windows(2).any(|w| w == ["--config", "deny.toml"]));
-        assert!(chained.ends_with(&["advisories", "bans", "licenses", "sources"]));
-
-        // app-deny itself never disables fetch.
-        assert_eq!(
-            effective_gate_args("app-deny", app_args, true).as_slice(),
-            app_args
+        // Legacy cargo-deny (< 0.20.2): standalone puts --config after check without --disable-fetch.
+        let legacy_standalone = effective_gate_args(
+            "xtask-deny",
+            xtask_args,
+            false,
+            CargoDenyCli::LegacySubcommandFlags,
         );
+        assert!(!legacy_standalone.contains(&"--disable-fetch"));
+        assert!(legacy_standalone
+            .windows(3)
+            .any(|w| w == ["check", "--config", "deny.toml"]));
+        assert!(legacy_standalone.ends_with(&["advisories", "bans", "licenses", "sources"]));
+
+        // Legacy cargo-deny (< 0.20.2) chained after app-deny reuses the DB via --disable-fetch.
+        let legacy_chained = effective_gate_args(
+            "xtask-deny",
+            xtask_args,
+            true,
+            CargoDenyCli::LegacySubcommandFlags,
+        );
+        assert!(legacy_chained
+            .windows(4)
+            .any(|w| w == ["check", "--disable-fetch", "--config", "deny.toml"]));
+        assert!(legacy_chained.ends_with(&["advisories", "bans", "licenses", "sources"]));
+
+        // app-deny itself is never rewritten under either CLI variant.
+        for cli in [CargoDenyCli::RootFlags, CargoDenyCli::LegacySubcommandFlags] {
+            assert_eq!(
+                effective_gate_args("app-deny", app_args, true, cli).as_slice(),
+                app_args
+            );
+        }
     }
 }

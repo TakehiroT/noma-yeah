@@ -1861,9 +1861,13 @@ mod tests {
         );
         assert!(
             audit.contains(
-                "cargo deny --locked --manifest-path xtask/Cargo.toml check --config deny.toml"
-            ) && audit.contains("advisories"),
-            "security-audit.yml must audit xtask/Cargo.toml advisories"
+                "cargo deny --locked --manifest-path xtask/Cargo.toml --config deny.toml check advisories"
+            ),
+            "security-audit.yml must audit xtask/Cargo.toml advisories with root --config (cargo-deny >= 0.20.2)"
+        );
+        assert!(
+            !audit.contains("--disable-fetch"),
+            "security-audit.yml must not pass removed cargo-deny flag --disable-fetch"
         );
 
         // Manual release workflow: workflow_dispatch only, permissions: {} at top level,
