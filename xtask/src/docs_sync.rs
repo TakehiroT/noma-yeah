@@ -1134,7 +1134,7 @@ fn check_github_ops_config(root: &Path, errors: &mut Vec<String>) {
     }
 }
 
-const SITE_BASE_URL: &str = "https://nayuengin.github.io/NomaYeah/";
+const SITE_BASE_URL: &str = "https://nayuengin.github.io/noma-yeah/";
 
 /// Checks documentation site synchronization whenever `site/` exists.
 ///
@@ -2675,8 +2675,8 @@ mod tests {
              <p>v{ver} WAV MP3 OGG FLAC .wav Rust {} {write_count} ツール</p>\
              <a href=\"docs/mcp.html\">MCP</a>\
              <a href=\"en/\">English</a>\
-             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/NomaYeah_{ver}_x64-setup.exe\">Download</a>\
-             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/v{ver}-lgpl-relink-kit.zip\">Relink Kit</a>",
+             <a href=\"https://github.com/nayuengin/noma-yeah/releases/download/v{ver}/NomaYeah_{ver}_x64-setup.exe\">Download</a>\
+             <a href=\"https://github.com/nayuengin/noma-yeah/releases/download/v{ver}/v{ver}-lgpl-relink-kit.zip\">Relink Kit</a>",
             facts.msrv.app,
         );
         let home_body_en = format!(
@@ -2684,8 +2684,8 @@ mod tests {
              <p>v{ver} WAV MP3 OGG FLAC .wav Rust {} {write_count} tools. Desktop GUI is Japanese only.</p>\
              <a href=\"docs/mcp.html\">MCP</a>\
              <a href=\"../\">日本語</a>\
-             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/NomaYeah_{ver}_x64-setup.exe\">Download</a>\
-             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/v{ver}-lgpl-relink-kit.zip\">Relink Kit</a>",
+             <a href=\"https://github.com/nayuengin/noma-yeah/releases/download/v{ver}/NomaYeah_{ver}_x64-setup.exe\">Download</a>\
+             <a href=\"https://github.com/nayuengin/noma-yeah/releases/download/v{ver}/v{ver}-lgpl-relink-kit.zip\">Relink Kit</a>",
             facts.msrv.app,
         );
         fs::write(
@@ -3186,7 +3186,7 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "site/sitemap.xml",
-            "<url><loc>https://nayuengin.github.io/NomaYeah/docs/project.html</loc></url>\n",
+            "<url><loc>https://nayuengin.github.io/noma-yeah/docs/project.html</loc></url>\n",
             "",
         );
         assert!(
@@ -3264,8 +3264,8 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "site/en/index.html",
-            "<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/\">",
-            "<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/en/\">",
+            "<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/noma-yeah/\">",
+            "<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/noma-yeah/en/\">",
         );
         assert!(
             err.contains("missing expected locale/SEO tag"),
@@ -3289,11 +3289,11 @@ mod tests {
         fs::write(
             &extra,
             "<!doctype html><html lang=\"ja\" data-nomayeah-version=\"1.4.1\"><head>\
-             <link rel=\"canonical\" href=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
-             <link rel=\"alternate\" hreflang=\"ja\" href=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
-             <link rel=\"alternate\" hreflang=\"en\" href=\"https://nayuengin.github.io/NomaYeah/en/docs/extra.html\">\
-             <link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
-             <meta property=\"og:url\" content=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
+             <link rel=\"canonical\" href=\"https://nayuengin.github.io/noma-yeah/docs/extra.html\">\
+             <link rel=\"alternate\" hreflang=\"ja\" href=\"https://nayuengin.github.io/noma-yeah/docs/extra.html\">\
+             <link rel=\"alternate\" hreflang=\"en\" href=\"https://nayuengin.github.io/noma-yeah/en/docs/extra.html\">\
+             <link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/noma-yeah/docs/extra.html\">\
+             <meta property=\"og:url\" content=\"https://nayuengin.github.io/noma-yeah/docs/extra.html\">\
              </head><body></body></html>",
         )
         .unwrap();
@@ -3308,16 +3308,16 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "site/llms.txt",
-            "https://nayuengin.github.io/NomaYeah/en/",
-            "https://nayuengin.github.io/NomaYeah/ja/",
+            "https://nayuengin.github.io/noma-yeah/en/",
+            "https://nayuengin.github.io/noma-yeah/ja/",
         );
         assert!(err.contains("legacy Japanese site URL"), "got:\n{err}");
 
         let err = check_drift_after_replace(
             temp.path(),
             "site/sitemap.xml",
-            "hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/\"",
-            "hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/en/\"",
+            "hreflang=\"x-default\" href=\"https://nayuengin.github.io/noma-yeah/\"",
+            "hreflang=\"x-default\" href=\"https://nayuengin.github.io/noma-yeah/en/\"",
         );
         assert!(
             err.contains("hreflang=\"x-default\"` must point to Japanese root URLs"),

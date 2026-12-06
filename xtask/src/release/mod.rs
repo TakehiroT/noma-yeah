@@ -559,7 +559,7 @@ pub fn load_project_contract_from_disk(repo_root: &Path) -> Result<ProjectReleas
 
 /// Resolves `origin` via `gh repo view <origin_url>` (defeating `GH_REPO` redirection), verifies
 /// any explicit `--repo` matches `origin`, restricts publication strictly to the approved public
-/// repository (`nayuengin/NomaYeah` with `PUBLIC` visibility) and non-empty default branch, and
+/// repository (`nayuengin/noma-yeah` with `PUBLIC` visibility) and non-empty default branch, and
 /// rejects any conflicting `GH_REPO` environment override.
 pub fn resolve_public_origin_repository<H: ReleaseHost>(
     host: &mut H,
@@ -1384,7 +1384,7 @@ mod tests {
 
         for (label, doc) in [("README.md", &readme), ("README.en.md", &readme_en)] {
             assert!(
-                doc.contains("https://github.com/nayuengin/NomaYeah/releases"),
+                doc.contains("https://github.com/nayuengin/noma-yeah/releases"),
                 "{label} must link to the public GitHub Releases page"
             );
             assert!(
@@ -2047,7 +2047,7 @@ mod tests {
         // `workflow_dispatch` (with optional `tag` input when uniquely determined from the tag),
         // `permissions: {}` at top level, unconditional read-only `--no-upload` dry-run safety
         // valve (`prepare`) before `publish`, `contents: write` granted ONLY to `publish` under
-        // `environment: release`, and guarded to `nayuengin/NomaYeah` and default MSVC linker.
+        // `environment: release`, and guarded to `nayuengin/noma-yeah` and default MSVC linker.
         assert!(
             release.contains("\n  push:\n    tags:\n      - \"v[0-9]+.[0-9]+.[0-9]+\"\n"),
             "release.yml must trigger on semver release tag push (`v[0-9]+.[0-9]+.[0-9]+`)"
@@ -2108,8 +2108,8 @@ mod tests {
             "release.yml must keep the default MSVC linker for shipped distribution builds"
         );
         assert!(
-            release.contains("github.repository == 'nayuengin/NomaYeah'"),
-            "release.yml must guard execution to approved repository nayuengin/NomaYeah"
+            release.contains("github.repository == 'nayuengin/noma-yeah'"),
+            "release.yml must guard execution to approved repository nayuengin/noma-yeah"
         );
 
         let pre_push = read_repo_file(&root, ".githooks/pre-push");
@@ -2194,7 +2194,7 @@ mod tests {
                     },
                     lock_version: "1.2.3".to_owned(),
                 },
-                origin_url: "https://github.com/nayuengin/NomaYeah.git".to_owned(),
+                origin_url: "https://github.com/nayuengin/noma-yeah.git".to_owned(),
                 git_root_override: Some(repo_root.to_string_lossy().into_owned()),
                 git_status_output: String::new(),
                 head_commit: commit.clone(),
@@ -2204,7 +2204,7 @@ mod tests {
                 gh_auth_ok: true,
                 gh_captured_queue: VecDeque::new(),
                 gh_repo_view_responses: VecDeque::from([Ok(json!({
-                    "nameWithOwner": "nayuengin/NomaYeah",
+                    "nameWithOwner": "nayuengin/noma-yeah",
                     "visibility": "PUBLIC",
                     "defaultBranchRef": { "name": "main" }
                 })
@@ -2477,13 +2477,13 @@ mod tests {
             "--tag",
             "v1.4.1",
             "--repo",
-            "nayuengin/NomaYeah",
+            "nayuengin/noma-yeah",
             "--validate-only",
             "--no-upload",
         ])
         .unwrap();
         assert_eq!(parsed.tag.as_deref(), Some("v1.4.1"));
-        assert_eq!(parsed.repo.as_deref(), Some("nayuengin/NomaYeah"));
+        assert_eq!(parsed.repo.as_deref(), Some("nayuengin/noma-yeah"));
         assert!(parsed.validate_only);
         assert!(parsed.no_upload);
 
@@ -2547,25 +2547,26 @@ mod tests {
                 .insert("GH_REPO".to_owned(), "attacker/override".to_owned());
             host.gh_repo_view_responses = VecDeque::from([
                 Ok(json!({
-                    "nameWithOwner": "nayuengin/NomaYeah",
+                    "nameWithOwner": "nayuengin/noma-yeah",
                     "visibility": "PUBLIC",
                     "defaultBranchRef": { "name": "main" }
                 })
                 .to_string()),
                 Ok(json!({
-                    "nameWithOwner": "nayuengin/NomaYeah",
+                    "nameWithOwner": "nayuengin/noma-yeah",
                     "visibility": "PRIVATE",
                     "defaultBranchRef": { "name": "main" }
                 })
                 .to_string()),
             ]);
 
-            let err = resolve_public_origin_repository(&mut host, root, Some("nayuengin/NomaYeah"))
-                .unwrap_err();
+            let err =
+                resolve_public_origin_repository(&mut host, root, Some("nayuengin/noma-yeah"))
+                    .unwrap_err();
             assert!(err.contains("PUBLIC") && err.contains("PRIVATE"), "{err}");
             assert!(
                 host.captured_calls[1]
-                    .starts_with("gh repo view https://github.com/nayuengin/NomaYeah.git "),
+                    .starts_with("gh repo view https://github.com/nayuengin/noma-yeah.git "),
                 "origin lookup did not pass explicit origin URL: {:?}",
                 host.captured_calls
             );
@@ -2576,7 +2577,7 @@ mod tests {
         }
 
         // 2. Unapproved PUBLIC fork / dev repository must be rejected with zero mutations.
-        for unapproved in ["forker/NomaYeah", "nayuengin/NomaYeah-dev", "owner/repo"] {
+        for unapproved in ["forker/noma-yeah", "nayuengin/NomaYeah-dev", "owner/repo"] {
             let mut host = FakeReleaseHost::new(root);
             host.origin_url = format!("https://github.com/{unapproved}.git");
             host.gh_repo_view_responses = VecDeque::from([Ok(json!({
@@ -2610,9 +2611,9 @@ mod tests {
         let mut matching_host = FakeReleaseHost::new(root);
         matching_host
             .env
-            .insert("GH_REPO".to_owned(), "NAYUENGIN/NOMAYEAH".to_owned());
+            .insert("GH_REPO".to_owned(), "NAYUENGIN/NOMA-YEAH".to_owned());
         let repo = resolve_public_origin_repository(&mut matching_host, root, None).unwrap();
-        assert_eq!(repo.name_with_owner, "nayuengin/NomaYeah");
+        assert_eq!(repo.name_with_owner, "nayuengin/noma-yeah");
     }
 
     #[test]
@@ -2621,7 +2622,7 @@ mod tests {
         let mut host = FakeReleaseHost::new(root);
         host.gh_repo_view_responses = VecDeque::from([
             Ok(json!({
-                "nameWithOwner": "nayuengin/NomaYeah",
+                "nameWithOwner": "nayuengin/noma-yeah",
                 "visibility": "PUBLIC",
                 "defaultBranchRef": { "name": "main" }
             })
@@ -2690,7 +2691,7 @@ mod tests {
         let err = publish_github_release_assets(
             &mut host,
             root,
-            "nayuengin/NomaYeah",
+            "nayuengin/noma-yeah",
             "v1.2.3",
             "1.2.3",
             "NomaYeah",
@@ -2728,7 +2729,7 @@ mod tests {
         publish_github_release_assets(
             &mut host,
             root,
-            "nayuengin/NomaYeah",
+            "nayuengin/noma-yeah",
             "v1.2.3",
             "1.2.3",
             "NomaYeah",
@@ -2753,7 +2754,7 @@ mod tests {
         );
         assert!(
             host.checked_calls[2].starts_with("gh release upload v1.2.3 ")
-                && host.checked_calls[2].contains("--clobber --repo nayuengin/NomaYeah"),
+                && host.checked_calls[2].contains("--clobber --repo nayuengin/noma-yeah"),
             "{}",
             host.checked_calls[2]
         );
@@ -2765,7 +2766,7 @@ mod tests {
         );
         assert_eq!(
             host.checked_calls[4],
-            "gh release edit v1.2.3 --repo nayuengin/NomaYeah --draft=false"
+            "gh release edit v1.2.3 --repo nayuengin/noma-yeah --draft=false"
         );
         assert!(
             !host
@@ -2795,7 +2796,7 @@ mod tests {
         let err = publish_github_release_assets(
             &mut host,
             root,
-            "nayuengin/NomaYeah",
+            "nayuengin/noma-yeah",
             "v1.2.3",
             "1.2.3",
             "NomaYeah",
@@ -2880,7 +2881,7 @@ mod tests {
         for visibility in ["PRIVATE", "INTERNAL"] {
             let mut host = FakeReleaseHost::new(root);
             host.gh_repo_view_responses = VecDeque::from([Ok(json!({
-                "nameWithOwner": "nayuengin/NomaYeah",
+                "nameWithOwner": "nayuengin/noma-yeah",
                 "visibility": visibility,
                 "defaultBranchRef": { "name": "main" }
             })
@@ -2893,9 +2894,9 @@ mod tests {
         // 6. Unapproved PUBLIC origin (fork / separate repo)
         {
             let mut host = FakeReleaseHost::new(root);
-            host.origin_url = "https://github.com/forker/NomaYeah.git".to_owned();
+            host.origin_url = "https://github.com/forker/noma-yeah.git".to_owned();
             host.gh_repo_view_responses = VecDeque::from([Ok(json!({
-                "nameWithOwner": "forker/NomaYeah",
+                "nameWithOwner": "forker/noma-yeah",
                 "visibility": "PUBLIC",
                 "defaultBranchRef": { "name": "main" }
             })
@@ -2988,7 +2989,7 @@ mod tests {
             host.events,
             vec![
                 "git fetch --no-tags origin main",
-                "lock:nayuengin/NomaYeah:v1.2.3",
+                "lock:nayuengin/noma-yeah:v1.2.3",
             ]
         );
     }
@@ -3007,7 +3008,7 @@ mod tests {
             host.events,
             vec![
                 "git fetch --no-tags origin main",
-                "lock:nayuengin/NomaYeah:v1.2.3",
+                "lock:nayuengin/noma-yeah:v1.2.3",
                 "verify",
                 "clean:target/dist/bundle",
                 "clean:release-assets",
@@ -3059,16 +3060,16 @@ mod tests {
         );
         assert_eq!(
             last_five[1],
-            "sync prepare --repo nayuengin/NomaYeah --tag v1.2.3 --release-id 77"
+            "sync prepare --repo nayuengin/noma-yeah --tag v1.2.3 --release-id 77"
         );
         assert!(last_five[2].starts_with("gh release upload v1.2.3 "));
         assert_eq!(
             last_five[3],
-            "sync verify --repo nayuengin/NomaYeah --tag v1.2.3 --release-id 77"
+            "sync verify --repo nayuengin/noma-yeah --tag v1.2.3 --release-id 77"
         );
         assert_eq!(
             last_five[4],
-            "gh release edit v1.2.3 --repo nayuengin/NomaYeah --draft=false"
+            "gh release edit v1.2.3 --repo nayuengin/noma-yeah --draft=false"
         );
         assert!(
             !host

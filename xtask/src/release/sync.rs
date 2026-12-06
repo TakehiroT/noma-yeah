@@ -649,8 +649,8 @@ mod tests {
 
     #[test]
     fn validate_repo_and_tag_rejects_retired_tag_prefix() {
-        validate_repo_and_tag("nayuengin/NomaYeah", "v1.4.1").unwrap();
-        let err = validate_repo_and_tag("nayuengin/NomaYeah", "wav-silence-normalizer-v1.4.1")
+        validate_repo_and_tag("nayuengin/noma-yeah", "v1.4.1").unwrap();
+        let err = validate_repo_and_tag("nayuengin/noma-yeah", "wav-silence-normalizer-v1.4.1")
             .unwrap_err();
         assert!(err.contains("unsupported format"), "{err}");
     }
@@ -919,7 +919,7 @@ mod tests {
     const V1_3_0_RELEASE_ASSETS_SLURPED_JSON: &str = r#"[
       [
         {
-          "url": "https://api.github.com/repos/nayuengin/NomaYeah/releases/assets/200001",
+          "url": "https://api.github.com/repos/nayuengin/noma-yeah/releases/assets/200001",
           "id": 200001,
           "node_id": "RA_synthetic_asset_01",
           "name": "v1.3.0-lgpl-relink-kit.zip",
@@ -934,7 +934,7 @@ mod tests {
           "updated_at": "2026-10-02T09:20:02Z"
         },
         {
-          "url": "https://api.github.com/repos/nayuengin/NomaYeah/releases/assets/200002",
+          "url": "https://api.github.com/repos/nayuengin/noma-yeah/releases/assets/200002",
           "id": 200002,
           "node_id": "RA_synthetic_asset_02",
           "name": "WAV.Silence.Normalizer_1.3.0_x64-setup.exe",
@@ -949,7 +949,7 @@ mod tests {
           "updated_at": "2026-10-02T09:20:02Z"
         },
         {
-          "url": "https://api.github.com/repos/nayuengin/NomaYeah/releases/assets/200003",
+          "url": "https://api.github.com/repos/nayuengin/noma-yeah/releases/assets/200003",
           "id": 200003,
           "node_id": "RA_synthetic_asset_03",
           "name": "WAV.Silence.Normalizer_1.3.0_x64_en-US.msi",
@@ -964,7 +964,7 @@ mod tests {
           "updated_at": "2026-10-02T09:20:02Z"
         },
         {
-          "url": "https://api.github.com/repos/nayuengin/NomaYeah/releases/assets/200004",
+          "url": "https://api.github.com/repos/nayuengin/noma-yeah/releases/assets/200004",
           "id": 200004,
           "node_id": "RA_synthetic_asset_04",
           "name": "WAV.Silence.Normalizer_1.3.0_x64_ja-JP.msi",
@@ -987,7 +987,7 @@ mod tests {
         let mut gh_api = GhReleaseAssetApi::with_runner(MockGhRunner::returning(Ok(
             V1_3_0_RELEASE_ASSETS_SLURPED_JSON.to_owned(),
         )));
-        let raw_assets = gh_api.list_assets("nayuengin/NomaYeah", 100001).unwrap();
+        let raw_assets = gh_api.list_assets("nayuengin/noma-yeah", 100001).unwrap();
         let parsed = parse_remote_assets(&raw_assets, true).unwrap();
         assert_eq!(parsed.len(), 4);
         assert_eq!(parsed[0].id, 200001);
@@ -1015,7 +1015,7 @@ mod tests {
         let mut api = MockApi::new();
         api.list_assets_result = Ok(raw_assets.clone());
         prepare_release_assets(
-            "nayuengin/NomaYeah",
+            "nayuengin/noma-yeah",
             "v1.3.0",
             &local_dir,
             &mut api,
@@ -1025,8 +1025,8 @@ mod tests {
         assert_eq!(
             api.delete_asset_calls,
             vec![
-                ("nayuengin/NomaYeah".to_owned(), 200003),
-                ("nayuengin/NomaYeah".to_owned(), 200004),
+                ("nayuengin/noma-yeah".to_owned(), 200003),
+                ("nayuengin/noma-yeah".to_owned(), 200004),
             ]
         );
 
@@ -1041,7 +1041,7 @@ mod tests {
         api.list_assets_result = Ok(two_asset_v1_3_0_schema);
 
         verify_release_assets(
-            "nayuengin/NomaYeah",
+            "nayuengin/noma-yeah",
             "v1.3.0",
             &local_dir,
             &mut api,
@@ -1057,7 +1057,7 @@ mod tests {
             &[
                 "verify",
                 "--repo",
-                "nayuengin/NomaYeah",
+                "nayuengin/noma-yeah",
                 "--tag",
                 "v1.4.1",
                 "--release-id",
@@ -1067,7 +1067,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(parsed.action, SyncAction::Verify);
-        assert_eq!(parsed.repo, "nayuengin/NomaYeah");
+        assert_eq!(parsed.repo, "nayuengin/noma-yeah");
         assert_eq!(parsed.tag, "v1.4.1");
         assert_eq!(parsed.release_id, Some(123));
         assert_eq!(parsed.asset_dir, root.join("release-assets"));

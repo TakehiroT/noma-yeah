@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before asking, please check [`README.md`](https://github.com/nayuengin/NomaYeah/blob/main/README.md) ([English](https://github.com/nayuengin/NomaYeah/blob/main/README.en.md)), [`docs/MCP_REFERENCE.md`](https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md), [`docs/WAV_PRESERVATION.md`](https://github.com/nayuengin/NomaYeah/blob/main/docs/WAV_PRESERVATION.md), and [`docs/TROUBLESHOOTING.md`](https://github.com/nayuengin/NomaYeah/blob/main/docs/TROUBLESHOOTING.md).
+        Before asking, please check [`README.md`](https://github.com/nayuengin/noma-yeah/blob/main/README.md) ([English](https://github.com/nayuengin/noma-yeah/blob/main/README.en.md)), [`docs/MCP_REFERENCE.md`](https://github.com/nayuengin/noma-yeah/blob/main/docs/MCP_REFERENCE.md), [`docs/WAV_PRESERVATION.md`](https://github.com/nayuengin/noma-yeah/blob/main/docs/WAV_PRESERVATION.md), and [`docs/TROUBLESHOOTING.md`](https://github.com/nayuengin/noma-yeah/blob/main/docs/TROUBLESHOOTING.md).
         - Support is best-effort (no SLA).
         - **Privacy reminder**: Mask Windows usernames/local paths (e.g. `C:\Users\<user>`) before pasting any logs or MCP outputs.
 

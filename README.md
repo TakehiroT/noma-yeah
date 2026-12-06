@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayuengin%2FNomaYeah%2Fmain%2FCargo.toml&amp;query=%24.package.version&amp;prefix=v&amp;label=Version&amp;color=F35B18&amp;style=flat-square&amp;labelColor=111C30" alt="現行バージョン（Cargo.toml から取得）" /></a>
-  <a href="https://github.com/nayuengin/NomaYeah/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nayuengin/NomaYeah/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=111C30" alt="CI の状態" /></a>
+  <a href="https://github.com/nayuengin/noma-yeah/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nayuengin/noma-yeah/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=111C30" alt="CI の状態" /></a>
   <a href="./Cargo.toml"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayuengin%2FNomaYeah%2Fmain%2FCargo.toml&amp;query=%24.package%5B%27rust-version%27%5D&amp;suffix=%2B&amp;label=Rust&amp;color=F35B18&amp;style=flat-square&amp;labelColor=111C30" alt="必要な Rust の最小バージョン（Cargo.toml から取得）" /></a>
   <a href="./docs/MCP_REFERENCE.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayuengin%2FNomaYeah%2Fmain%2Fsite%2Ffacts.json&amp;query=%24.mcp.total_tools&amp;suffix=%20tools&amp;label=MCP&amp;color=F35B18&amp;style=flat-square&amp;labelColor=111C30" alt="MCP ツール数（site/facts.json から取得）" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-58E2F4?style=flat-square&amp;labelColor=111C30" alt="対応環境: Windows 10 / 11（x64）" />
@@ -74,7 +74,7 @@ Windows 以外の OS はサポート対象外です。
 ## 入手方法（GitHub Releases）
 
 - **現行バージョン**: `v1.4.1`（変更履歴: [`CHANGELOG.md`](./CHANGELOG.md)）
-- Windows 用 NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`、`nomayeah.exe` と `nomayeah-mcp.exe` および `legal/` 文書を同梱）と、対応する LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）は、バイナリ配布開始後に [GitHub Releases](https://github.com/nayuengin/NomaYeah/releases) へ公開します。
+- Windows 用 NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`、`nomayeah.exe` と `nomayeah-mcp.exe` および `legal/` 文書を同梱）と、対応する LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）は、バイナリ配布開始後に [GitHub Releases](https://github.com/nayuengin/noma-yeah/releases) へ公開します。
 - バイナリの配布開始前は、下の「ソースからのビルド」手順でビルドして利用できます。
 
 ## 主な機能
@@ -170,8 +170,8 @@ GUI 固有の対話機能（スピーカーでの試聴・A/B 再生、Windows E
 ### ビルド・検証コマンド
 
 ```bash
-git clone https://github.com/nayuengin/NomaYeah.git
-cd NomaYeah
+git clone https://github.com/nayuengin/noma-yeah.git
+cd noma-yeah
 cargo xtask install-hooks                          # git フックを有効化（clone ごとに初回のみ）
 cargo build --release --locked                     # ローカル release ビルド -> target/release/nomayeah.exe と nomayeah-mcp.exe
 cargo run                                          # GUI を開発ビルドで起動
@@ -187,7 +187,7 @@ cargo xtask audit-paths <path>...                  # 任意のファイル／展
 
 ### リリースと LGPL 再リンクキット
 
-`nayuengin/NomaYeah` の各バイナリ GitHub Release は `v<version>` タグ形式（例: `v1.4.1`）で作成され、同じタグから生成した Windows NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`）と LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）の 2 資産を添付します。過去版の受領者が後からでも対応キットを入手できるよう、公開済み Release の自動削除（剪定）は行いません。
+`nayuengin/noma-yeah` の各バイナリ GitHub Release は `v<version>` タグ形式（例: `v1.4.1`）で作成され、同じタグから生成した Windows NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`）と LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）の 2 資産を添付します。過去版の受領者が後からでも対応キットを入手できるよう、公開済み Release の自動削除（剪定）は行いません。
 
 メンテナは clean な公開済み `vX.Y.Z` タグから `cargo xtask release --tag vX.Y.Z`（アップロードなしの検証には `--validate-only` / `--no-upload`）または **Release** GitHub Actions ワークフロー（`v[0-9]+.[0-9]+.[0-9]+` タグ push または `workflow_dispatch`［タグ一意確定時は `tag` 入力省略可］で起動し、公開前に必ず読み取り専用 `--no-upload` ドライラン検証を通過、公開ジョブのみ `environment: release`・`contents: write`）で公開できます。配布ビルドは `[profile.dist]`（`cargo xtask dist-build` / `cargo xtask bundle`）を使い、動的な `--remap-path-prefix`・`/PDBALTPATH:%_PDB%`・`+crt-static` 維持およびビルド後の個人パス／PE 自動監査（fail-closed）を通してビルド機の個人パス混入を防ぎます。
 

@@ -8,10 +8,10 @@
 ## 脆弱性の報告
 
 **公開 Issue や Pull Request として報告しないでください。**
-公開リポジトリ `nayuengin/NomaYeah` の **GitHub Private Vulnerability Reporting**
+公開リポジトリ `nayuengin/noma-yeah` の **GitHub Private Vulnerability Reporting**
 （リポジトリの **Security → Advisories → Report a vulnerability**、または以下の直リンク）から非公開でご報告ください。
 
-- <https://github.com/nayuengin/NomaYeah/security/advisories/new>
+- <https://github.com/nayuengin/noma-yeah/security/advisories/new>
 
 GitHub の非公開報告画面を利用できない場合は、`github@nayuengin.dev` 宛てにメールでお知らせください。
 

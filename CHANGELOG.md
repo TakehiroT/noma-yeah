@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [1.4.1] - 2026-12-06
 
-First open-source release of **NomaYeah** (`nayuengin/NomaYeah`), continuing from internal development under the new product name.
+First open-source release of **NomaYeah** (`nayuengin/noma-yeah`), continuing from internal development under the new product name.
 
 ### Added
 

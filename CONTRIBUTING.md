@@ -1,6 +1,6 @@
 # Contributing to NomaYeah
 
-Thank you for your interest in contributing to **NomaYeah** (`nayuengin/NomaYeah`)!
+Thank you for your interest in contributing to **NomaYeah** (`nayuengin/noma-yeah`)!
 
 This repository is **operated and maintained by AI maintainers under the direction of the owner (`@nayuengin`)**. The AI maintainer charter, review standards, documentation synchronization rules, and authority boundaries are documented in [`AGENTS.md`](AGENTS.md). Human and AI-assisted contributions are both warmly welcome.
 
@@ -22,7 +22,7 @@ This repository is **operated and maintained by AI maintainers under the directi
 ## Contribution Workflow
 
 1. **Check or open an Issue**: Search existing issues first. For non-trivial changes, open a Bug Report or Feature Request so the AI maintainer (or `@nayuengin`) can triage and align on scope (`Status: Ready`).
-2. **Fork and branch**: Fork `nayuengin/NomaYeah` and create a descriptive branch from `main` (e.g., `fix/riff-pad-byte`, `feat/mcp-filter`). Direct pushes to `main` are prohibited.
+2. **Fork and branch**: Fork `nayuengin/noma-yeah` and create a descriptive branch from `main` (e.g., `fix/riff-pad-byte`, `feat/mcp-filter`). Direct pushes to `main` are prohibited.
 3. **Implement, synchronize docs, and test locally**: Follow [Development Environment Setup](#development-environment-setup) and keep user-facing documentation (`README.md`, `README.en.md`, `docs/*`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, and `site/` when present) synchronized in the same PR.
 4. **Run the full quality gate**: Run `cargo xtask verify` (all 11 gates) locally before opening your PR.
 5. **Open a Pull Request**: Use a Conventional Commits PR title and fill out every section of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md), including the verification checklist and the **AI Assistance Disclosure** section.
@@ -35,12 +35,12 @@ This repository is **operated and maintained by AI maintainers under the directi
 
 ## Reporting Issues
 
-Use the structured forms under [Issues](https://github.com/nayuengin/NomaYeah/issues/new/choose):
+Use the structured forms under [Issues](https://github.com/nayuengin/noma-yeah/issues/new/choose):
 
 - **Bug Report**: Provide reproduction steps, expected vs. actual behavior, NomaYeah version (`nomayeah-mcp.exe --version`), Windows version, installation method, sample audio details, and redacted logs.
 - **Feature Request**: Explain the concrete problem, proposed solution, and alternatives considered.
 - **Question / Usage Help**: Ask usage, build, or MCP integration questions after checking [`README.md`](README.md) ([English](README.en.md)), [`docs/MCP_REFERENCE.md`](docs/MCP_REFERENCE.md), [`docs/WAV_PRESERVATION.md`](docs/WAV_PRESERVATION.md), and [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
-- **Security vulnerabilities**: **Never** open a public issue. Follow [`SECURITY.md`](SECURITY.md) and submit a private report via [GitHub Private Vulnerability Reporting](https://github.com/nayuengin/NomaYeah/security/advisories/new).
+- **Security vulnerabilities**: **Never** open a public issue. Follow [`SECURITY.md`](SECURITY.md) and submit a private report via [GitHub Private Vulnerability Reporting](https://github.com/nayuengin/noma-yeah/security/advisories/new).
 
 > [!CAUTION]
 > **Never paste secrets, unredacted personal paths, or private/unlicensed media into Issues or PRs.**
@@ -99,8 +99,8 @@ The canonical label set is defined in [`.github/labels.yml`](.github/labels.yml)
 ### Initial Setup
 
 ```bash
-git clone https://github.com/nayuengin/NomaYeah.git
-cd NomaYeah
+git clone https://github.com/nayuengin/noma-yeah.git
+cd noma-yeah
 cargo xtask install-hooks    # ★ 初回必須。git フック（pre-commit / commit-msg / pre-push）を有効化
 cargo run                    # 開発ビルドで起動
 ```
@@ -208,6 +208,6 @@ Because this project is operated by AI maintainers under `@nayuengin`'s directio
 
 ## Security & Code of Conduct
 
-- **Security vulnerabilities**: Report privately via [GitHub Private Vulnerability Reporting](https://github.com/nayuengin/NomaYeah/security/advisories/new) (see [`SECURITY.md`](./SECURITY.md)).
+- **Security vulnerabilities**: Report privately via [GitHub Private Vulnerability Reporting](https://github.com/nayuengin/noma-yeah/security/advisories/new) (see [`SECURITY.md`](./SECURITY.md)).
 - **Code of Conduct**: All participants — human contributors and operators running AI agents — are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 - **Troubleshooting & Architecture**: See [`docs/TROUBLESHOOTING.md`](./docs/TROUBLESHOOTING.md) and [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).

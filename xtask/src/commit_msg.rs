@@ -243,7 +243,7 @@ mod tests {
     fn skips_messages_git_generates() {
         for message in [
             "Merge branch 'main' into feature",
-            "Merge branch 'main' of github.com:nayuengin/NomaYeah",
+            "Merge branch 'main' of github.com:nayuengin/noma-yeah",
             "Merge pull request #12 from nayuengin/feature",
             "Merge remote-tracking branch 'origin/main'",
             "Merge tag 'v1.0.0'",

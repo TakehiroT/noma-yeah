@@ -3,11 +3,11 @@
 > WAV の前後無音を無劣化で整えて 4 形式（WAV / MP3 / OGG Vorbis / FLAC）へ一括書き出しし、タグ＆ジャケット直接編集と全 18 ツールのローカル MCP サーバー連携まで 1 つで行える Windows デスクトップアプリ。
 > Native Windows desktop application (Japanese-only GUI) for lossless WAV silence normalization, 4-format batch conversion (WAV / MP3 / OGG Vorbis / FLAC), direct multi-format metadata & cover artwork editing, and a bundled 18-tool local MCP stdio server (`nomayeah-mcp.exe`).
 
-- Official Website (JA / Default): https://nayuengin.github.io/NomaYeah/
-- Official Website (EN): https://nayuengin.github.io/NomaYeah/en/
-- Canonical Facts JSON: https://nayuengin.github.io/NomaYeah/facts.json
-- GitHub Repository: https://github.com/nayuengin/NomaYeah
-- Releases: https://github.com/nayuengin/NomaYeah/releases
+- Official Website (JA / Default): https://nayuengin.github.io/noma-yeah/
+- Official Website (EN): https://nayuengin.github.io/noma-yeah/en/
+- Canonical Facts JSON: https://nayuengin.github.io/noma-yeah/facts.json
+- GitHub Repository: https://github.com/nayuengin/noma-yeah
+- Releases: https://github.com/nayuengin/noma-yeah/releases
 
 ---
 
@@ -41,8 +41,8 @@
 
 ### Build Commands (Windows x64)
 ```powershell
-git clone https://github.com/nayuengin/NomaYeah.git
-cd NomaYeah
+git clone https://github.com/nayuengin/noma-yeah.git
+cd noma-yeah
 cargo xtask install-hooks
 cargo build --release --locked
 cargo xtask verify
@@ -133,4 +133,4 @@ cargo xtask verify
 - **Missing `rc.exe` / `link.exe`**: Install Visual Studio Build Tools 2022 (C++ desktop workload + Windows 10/11 SDK).
 - **Hooks / gates**: Run `cargo xtask install-hooks` once per clone, then `cargo xtask verify` (all 11 gates: `stack-policy`, `docs-sync`, `third-party-notices`, and app + `xtask` `fmt` / `clippy -D warnings` / `test` / `cargo-deny`).
 - **Windows LGPL relink kit**: Extract `v1.4.1-lgpl-relink-kit.zip`, verify `SHA256SUMS.txt` or `cargo xtask relink-kit --verify`, modify `third-party-source/mp3lame-sys-0.1.11/lame-3.100/` or `mp3lame-encoder-0.2.5/src/`, then run `cargo build --release --locked` and `cargo test --release --locked` inside `relink-workspace/`.
-- **Vulnerability reporting**: Never open a public Issue. Report privately via https://github.com/nayuengin/NomaYeah/security/advisories/new (fallback: `github@nayuengin.dev`). Supported: latest `main` and latest 3 GitHub Releases (`1.4.1`+). Best-effort, no SLA.
+- **Vulnerability reporting**: Never open a public Issue. Report privately via https://github.com/nayuengin/noma-yeah/security/advisories/new (fallback: `github@nayuengin.dev`). Supported: latest `main` and latest 3 GitHub Releases (`1.4.1`+). Best-effort, no SLA.
