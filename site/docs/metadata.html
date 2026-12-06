@@ -1,90 +1,90 @@
 <!DOCTYPE html>
-<html lang="en" data-nomayeah-version="1.4.1">
+<html lang="ja" data-nomayeah-version="1.4.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Direct Metadata &amp; Artwork Editing — NomaYeah Docs</title>
-<meta name="description" content="Draft-edit 19 standard fields, extended tags, and multiple cover artwork slots across WAV, MP3, OGG, and FLAC with format templates, WAV dual tag sync, 7-layer protection, and disk Undo.">
+<title>タグとジャケットの直接編集 — NomaYeah ドキュメント</title>
+<meta name="description" content="WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo ジャーナル。">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
-<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
-<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/metadata.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/en/docs/metadata.html">
 <link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
 <link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="NomaYeah">
-<meta property="og:title" content="Direct Metadata &amp; Artwork Editing — NomaYeah Docs">
-<meta property="og:description" content="Draft-edit 19 standard fields, extended tags, and multiple cover artwork slots across WAV, MP3, OGG, and FLAC with format templates, WAV dual tag sync, 7-layer protection, and disk Undo.">
+<meta property="og:title" content="タグとジャケットの直接編集 — NomaYeah ドキュメント">
+<meta property="og:description" content="WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo ジャーナル。">
 <meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta property="og:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Direct Metadata &amp; Artwork Editing — NomaYeah Docs">
-<meta name="twitter:description" content="Draft-edit 19 standard fields, extended tags, and multiple cover artwork slots across WAV, MP3, OGG, and FLAC with format templates, WAV dual tag sync, 7-layer protection, and disk Undo.">
+<meta name="twitter:title" content="タグとジャケットの直接編集 — NomaYeah ドキュメント">
+<meta name="twitter:description" content="WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo ジャーナル。">
 <meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
-<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"Direct Tag & Art Editing","item":"https://nayuengin.github.io/NomaYeah/docs/metadata.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Direct Metadata &amp; Artwork Editing","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/metadata.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"ばらばらな WAV の前後の無音をミリ秒単位で無劣化にそろえ、WAV・MP3・OGG Vorbis・FLAC へまとめて書き出せる Windows アプリ。タグとジャケットの直接編集や全 18 ツールのローカル MCP サーバーも同梱。","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"featureList":["WAV の前後無音を無劣化・バイト単位保持でミリ秒単位に正規化（8〜32-bit PCM・32/64-bit IEEE float）","WAV・MP3（LAME）・OGG Vorbis（aoTuV）・FLAC（flacenc）への 4 形式一括書き出し（元ファイル非変更・no-clobber）","WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集と 7 段階保存保護・ディスク Undo ジャーナル","変換出力・直接編集・ジャケット画像に対する構造判定ベースの C2PA 既定除去（温存切替可）","一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI）","ローカル MCP stdio サーバー nomayeah-mcp.exe（全 18 ツール・Fail-Closed 許可ルート・2 段階コミット）"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"ドキュメント","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"タグとジャケットの直接編集","item":"https://nayuengin.github.io/NomaYeah/docs/metadata.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"タグとジャケットの直接編集","inLanguage":"ja","url":"https://nayuengin.github.io/NomaYeah/docs/metadata.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
 </head>
 <body class="is-docs">
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#main">本文へ移動</a>
 
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
-    <nav class="site-nav" aria-label="Primary">
-      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+    <nav class="site-nav" aria-label="メイン">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">メニュー</button>
       <ul id="site-menu" class="site-menu" popover="auto">
-        <li><a href="../#trim">Features</a></li>
-        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="../#trim">機能</a></li>
+        <li><a href="./" aria-current="page">ドキュメント</a></li>
         <li><a href="mcp.html">MCP</a></li>
-        <li><a href="../#start">Get Started</a></li>
+        <li><a href="../#start">はじめかた</a></li>
         <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
       </ul>
     </nav>
-    <p class="lang"><a href="../ja/docs/metadata.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="metadata.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+    <p class="lang"><a href="metadata.html" aria-current="true" lang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="../en/docs/metadata.html" lang="en" hreflang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
   </div>
 </header>
 
 <div class="docs">
   <aside class="doc-side">
     <details open data-collapse-narrow>
-      <summary>Documentation menu</summary>
+      <summary>ドキュメントの目次</summary>
       <search class="doc-search-wrap">
-        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <label class="doc-search"><span>検索</span><input type="search" placeholder="ドキュメントを検索" aria-label="ドキュメントを検索" data-search-index="../assets/data/search-index.json"></label>
         <p class="doc-search-status" role="status" hidden></p>
         <ul class="doc-search-results" hidden></ul>
       </search>
-      <nav class="doc-nav" aria-label="Documentation">
-        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+      <nav class="doc-nav" aria-label="ドキュメント">
+        <p class="doc-nav-label" id="dn-start">はじめに</p>
         <ul aria-labelledby="dn-start">
-          <li><a href="./">Overview</a></li>
-          <li><a href="installation.html">Installation & Build</a></li>
+          <li><a href="./">ドキュメント概要</a></li>
+          <li><a href="installation.html">動作環境と導入</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <p class="doc-nav-label" id="dn-guide">ガイド</p>
         <ul aria-labelledby="dn-guide">
-          <li><a href="conversion.html">Silence & 4-Format Export</a></li>
-          <li><a href="metadata.html" aria-current="page">Direct Tag & Art Editing</a></li>
+          <li><a href="conversion.html">無音正規化と 4 形式変換</a></li>
+          <li><a href="metadata.html" aria-current="page">タグとジャケットの直接編集</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <p class="doc-nav-label" id="dn-ref">リファレンス</p>
         <ul aria-labelledby="dn-ref">
-          <li><a href="mcp.html">MCP Server</a></li>
-          <li><a href="wav-preservation.html">WAV Preservation</a></li>
-          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+          <li><a href="mcp.html">MCP サーバー</a></li>
+          <li><a href="wav-preservation.html">WAV の保全条件</a></li>
+          <li><a href="troubleshooting.html">トラブルシューティング</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <p class="doc-nav-label" id="dn-proj">プロジェクト</p>
         <ul aria-labelledby="dn-proj">
-          <li><a href="project.html">License & Support Policy</a></li>
+          <li><a href="project.html">ライセンスとサポート方針</a></li>
         </ul>
       </nav>
     </details>
@@ -93,129 +93,129 @@
   <main id="main" class="doc-main" tabindex="-1">
     <article>
       <header class="doc-head">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Guides</a></li><li aria-current="page">Direct Tag & Art Editing</li></ol></nav>
-        <h1 id="top">Direct Metadata &amp; Artwork Editing</h1>
-        <p class="doc-lead">Edit tags, cover artwork, and filenames directly across WAV, MP3, OGG, and FLAC files. Changes stay in draft state until confirmed on the pre-save Diff screen and written through 7 layers of protection.</p>
+        <nav class="crumbs" aria-label="パンくずリスト"><ol><li><a href="../">ホーム</a></li><li><a href="./">ガイド</a></li><li aria-current="page">タグとジャケットの直接編集</li></ol></nav>
+        <h1 id="top">タグとジャケットの直接編集</h1>
+        <p class="doc-lead">WAV・MP3・OGG・FLAC ファイルのメタデータとジャケット画像を直接編集するワークスペースです。すべての編集は下書きにためてから差分確認画面を通り、7 段階の保護とディスク Undo ジャーナルで安全に書き込みます。</p>
         <dl class="facts">
-          <div><dt>Formats</dt><dd>.wav / .mp3 / .ogg / .flac</dd></div>
-          <div><dt>Fields</dt><dd>19 standard + extended + art</dd></div>
-          <div><dt>Protection</dt><dd>7-layer save + disk Undo journal</dd></div>
+          <div><dt>対象形式</dt><dd>.wav / .mp3 / .ogg / .flac</dd></div>
+          <div><dt>標準タグ</dt><dd>19 項目＋拡張タグ＋複数ジャケット</dd></div>
+          <div><dt>保存の保護</dt><dd>7 段階保護＋ディスク Undo</dd></div>
         </dl>
       </header>
 
       <section aria-labelledby="workspace">
-        <h2 id="workspace">Draft staging &amp; 3-state editing</h2>
-        <p>In the Tag Edit (<code>タグ編集</code>) workspace, draft-edit 19 standard fields, extended tags, and multiple artwork slots across mixed WAV, MP3, OGG, and FLAC queues. Multi-selection uses 3-state controls (shared value, mixed across tracks, or empty), and nothing touches disk until you confirm.</p>
+        <h2 id="workspace">下書き編集と 3 状態操作</h2>
+        <p>「タグ編集」タブでは、WAV・MP3・OGG・FLAC の 19 標準フィールド、拡張タグ、複数のジャケットスロットを一括で下書き編集できます。複数の曲を選んだ状態でも「共通の値／曲ごとに異なる／空欄」の 3 状態で安全に編集でき、保存を実行するまでファイルは書き換わりません。</p>
         <figure class="shot">
-          <img src="../assets/img/tagedit-ink.webp" width="1920" height="1080" alt="Direct Tag Edit workspace (Japanese UI) showing 4 selected tracks across MP3, FLAC, OGG, and WAV with staged album edits.">
-          <figcaption>Tag Edit workspace (Japanese UI) staging a shared album tag across mixed MP3, FLAC, OGG, and WAV tracks.</figcaption>
+          <img src="../assets/img/tagedit-ink.webp" width="1920" height="1080" alt="タグ編集画面。選択した 4 曲に共通のアルバム名を下書き編集している状態と、右側のジャケット・タグインスペクタを表示。">
+          <figcaption>タグ編集ワークスペース。複数形式が混在した一覧でも、選択した曲の変更点を下書きとして管理できます。</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="artwork">
-        <h2 id="artwork">Cover artwork &amp; optimization</h2>
-        <p>Add artwork via drag-and-drop or clipboard paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>), extract embedded images, or run one-click optimization (resize, square crop/pad, JPEG conversion, and C2PA stripping with a size-reduction preview).</p>
+        <h2 id="artwork">ジャケット画像の操作と最適化</h2>
+        <p>ジャケット画像はドラッグ＆ドロップまたは <kbd>Ctrl</kbd>+<kbd>V</kbd> でのクリップボード貼り付けに対応します。ワンクリック最適化では、リサイズ・正方形クロップ／余白追加・JPEG 変換・C2PA 除去を削減率プレビュー付きで実行でき、埋め込みジャケットの抽出保存も行えます。</p>
         <dl class="spec">
-          <div><dt>Supported images</dt><dd><code>.png</code>, <code>.jpg</code> / <code>.jpeg</code>, <code>.webp</code></dd></div>
-          <div><dt>Decode limits</dt><dd>32 MiB max file size, 16,384 px max edge, <span class="nw">64 MP</span> total pixels, plus bounded decoder memory limits.</dd></div>
-          <div><dt>C2PA stripping</dt><dd>PNG <code>caBX</code>, JPEG APP11 JUMBF, and WebP <code>C2PA</code> stores are stripped by default on paste/set (toggleable to preserve).</dd></div>
+          <div><dt>対応画像形式</dt><dd><code>.png</code>・<code>.jpg</code>／<code>.jpeg</code>・<code>.webp</code></dd></div>
+          <div><dt>デコード上限</dt><dd>入力サイズ 32 MiB、最大辺 16,384 px、総画素数 <span class="nw">64 MP</span> まで（デコード爆弾・過大メモリ消費を防止）。</dd></div>
+          <div><dt>C2PA 除去</dt><dd>貼り付け・設定時の PNG <code>caBX</code>・JPEG APP11 JUMBF・WebP <code>C2PA</code> を既定で除去します（温存切替可）。</dd></div>
         </dl>
       </section>
 
       <section aria-labelledby="templates">
-        <h2 id="templates">Batch tools &amp; format templates</h2>
-        <p>Run filename ⇔ tag transforms, tag → tag copies, tracklist → tag imports, auto-numbering (<kbd>Ctrl</kbd>+<kbd>K</kbd>), bounded linear-time regex search &amp; replace (1 MiB compile limit), and case/whitespace/width cleanup — all with live previews before staging.</p>
+        <h2 id="templates">一括変換ツールと書式テンプレート</h2>
+        <p>ファイル名からタグを取り出す処理、タグからファイル名へリネームする処理、曲名リストからの一括入力、連番付与（<kbd>Ctrl</kbd>+<kbd>K</kbd>）、正規表現での検索・置換（コンパイルサイズ上限 1 MiB の線形時間 NFA）、大文字小文字・空白・全角半角の一括整形をライブプレビュー付きで使えます。</p>
         <figure class="shot">
-          <img src="../assets/img/tool-ink.webp" width="1920" height="1080" alt="Filename-to-tag transform panel (Japanese UI) previewing %track%_%title% matching all 12 tracks.">
-          <figcaption>Filename-to-tag transform panel (Japanese UI) ranking candidate patterns by match count with inline table preview.</figcaption>
+          <img src="../assets/img/tool-ink.webp" width="1920" height="1080" alt="ファイル名からタグを取り出すツール画面。%track%_%title% 書式で 12 曲すべてに一致するプレビューを表示。">
+          <figcaption>「ファイル名からタグ」ツール。候補書式の一致件数と変換後プレビューを確認してから下書きへ適用します。</figcaption>
         </figure>
 
-        <h3>Format template placeholders</h3>
-        <p>The same Mp3tag-compatible subset works across GUI transforms, output filename templates, and MCP tools.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Format template placeholders">
+        <h3>書式テンプレートのプレースホルダ</h3>
+        <p>GUI の変換ツール・出力名テンプレート・MCP ツールで共通の Mp3tag 互換サブセット構文を使えます。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="書式テンプレートのプレースホルダ一覧">
           <table>
-            <thead><tr><th scope="col">Group</th><th scope="col">Placeholders</th></tr></thead>
+            <thead><tr><th scope="col">分類</th><th scope="col">プレースホルダ</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Core tags</th><td><code>%title%</code> <code>%artist%</code> <code>%album%</code> <code>%albumartist%</code> <code>%track%</code> <code>%tracktotal%</code> <code>%disc%</code> <code>%disctotal%</code></td></tr>
-              <tr><th scope="row">Extended fields</th><td><code>%year%</code> <code>%date%</code> <code>%genre%</code> <code>%composer%</code> <code>%comment%</code> <code>%bpm%</code> <code>%key%</code> <code>%isrc%</code></td></tr>
-              <tr><th scope="row">File &amp; skip</th><td><code>%_filename%</code> <code>%_directory%</code> <code>%_parent_directory%</code> <code>%_ext%</code> <code>%dummy%</code></td></tr>
+              <tr><th scope="row">基本タグ</th><td><code>%title%</code> <code>%artist%</code> <code>%album%</code> <code>%albumartist%</code> <code>%track%</code> <code>%tracktotal%</code> <code>%disc%</code> <code>%disctotal%</code></td></tr>
+              <tr><th scope="row">詳細タグ</th><td><code>%year%</code> <code>%date%</code> <code>%genre%</code> <code>%composer%</code> <code>%comment%</code> <code>%bpm%</code> <code>%key%</code> <code>%isrc%</code></td></tr>
+              <tr><th scope="row">ファイル情報・読み飛ばし</th><td><code>%_filename%</code> <code>%_directory%</code> <code>%_parent_directory%</code> <code>%_ext%</code> <code>%dummy%</code></td></tr>
             </tbody>
           </table>
         </div>
 
-        <h3>Built-in functions</h3>
-        <p>All functions are side-effect free with strict safety caps: recursion depth 8, output length 64 KiB, and <code>$num</code> pad width 64.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Built-in template functions">
+        <h3>組み込み関数</h3>
+        <p>すべての関数は副作用なしで動作し、再帰深度上限 8・出力長上限 64 KiB・<code>$num</code> パディング幅上限 64 を強制します。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="書式テンプレートの組み込み関数一覧">
           <table>
-            <thead><tr><th scope="col">Function</th><th scope="col">Purpose</th></tr></thead>
+            <thead><tr><th scope="col">関数</th><th scope="col">用途</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><code>$num(x, n)</code></th><td>Zero-pad a number to width <code>n</code> (e.g., <code>$num(%track%,2)</code> → <code>01</code>)</td></tr>
-              <tr><th scope="row"><code>$trim(x)</code></th><td>Strip leading and trailing whitespace</td></tr>
-              <tr><th scope="row"><code>$lower(x)</code> / <code>$upper(x)</code> / <code>$caps(x)</code></th><td>Lowercase, uppercase, or title-case words</td></tr>
-              <tr><th scope="row"><code>$replace(x, from, to)</code></th><td>Replace literal substring matches</td></tr>
-              <tr><th scope="row"><code>$left(x, n)</code> / <code>$right(x, n)</code></th><td>Take first or last <code>n</code> characters</td></tr>
-              <tr><th scope="row"><code>$if(cond, then, else)</code> / <code>$if2(a, b)</code></th><td>Conditional branch or first non-empty fallback</td></tr>
+              <tr><th scope="row"><code>$num(x, n)</code></th><td>数値を <code>n</code> 桁でゼロ埋め（例: <code>$num(%track%,2)</code> → <code>01</code>）</td></tr>
+              <tr><th scope="row"><code>$trim(x)</code></th><td>前後の空白を取り除く</td></tr>
+              <tr><th scope="row"><code>$lower(x)</code> / <code>$upper(x)</code> / <code>$caps(x)</code></th><td>小文字化・大文字化・単語頭の大文字化</td></tr>
+              <tr><th scope="row"><code>$replace(x, from, to)</code></th><td>文字列の一致箇所を置換</td></tr>
+              <tr><th scope="row"><code>$left(x, n)</code> / <code>$right(x, n)</code></th><td>先頭または末尾から <code>n</code> 文字を切り出す</td></tr>
+              <tr><th scope="row"><code>$if(cond, then, else)</code> / <code>$if2(a, b)</code></th><td>条件分岐・空欄時のフォールバック選択</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
       <section aria-labelledby="wav-sync">
-        <h2 id="wav-sync">WAV dual tag synchronization</h2>
-        <p>WAV tag writes go exclusively through NomaYeah's custom RIFF parser (<code>src/audio/riff.rs</code>). The <code>id3 </code> (or <code>ID3 </code>) chunk stores all 19 standard fields, extended tags, and artwork; under the default <code>Id3AndListInfoSync</code> policy, core text fields are also mirrored to <code>LIST/INFO</code> so both Windows Explorer and DAWs/players read them consistently.</p>
-        <p class="fine">Only <code>id3 </code>/<code>ID3 </code> and (when synced) <code>LIST/INFO</code> are touched. <code>fmt </code>, <code>data</code>, <code>bext</code>, <code>iXML</code>, <code>cue </code>, <code>smpl</code>, <code>LIST/adtl</code>, and unmanaged INFO subchunks remain byte-for-byte untouched.</p>
+        <h2 id="wav-sync">WAV タグのデュアル同期</h2>
+        <p>WAV ファイルのタグ編集は自作 RIFF パーサ（<code>src/audio/riff.rs</code>）経由でのみ行います。<code>id3 </code>（または <code>ID3 </code>）チャンクを 19 標準項目・拡張タグ・ジャケットの正本とし、既定の同期設定（<code>Id3AndListInfoSync</code>）では主要テキスト項目を <code>LIST/INFO</code> へも同時反映するため、Windows エクスプローラーのプロパティと DAW／再生プレイヤーの双方で正しく読めます。</p>
+        <p class="fine">更新対象は <code>id3 </code>／<code>ID3 </code> と同期時の <code>LIST/INFO</code> のみに限定し、<code>fmt </code>・<code>data</code>・<code>bext</code>・<code>iXML</code>・<code>cue </code>・<code>smpl</code>・<code>LIST/adtl</code>・非管理 INFO サブチャンクは 1 バイトも変更しません。</p>
       </section>
 
       <section aria-labelledby="safety">
-        <h2 id="safety">7-layer save protection</h2>
-        <p>Direct writes in both GUI and MCP pass through the same core engine (<code>src/metadata/edit.rs</code>):</p>
+        <h2 id="safety">上書き保存を守る 7 段階の保護</h2>
+        <p>タグ編集の上書き保存は GUI・MCP とも共通のコア層（<code>src/metadata/edit.rs</code>）を通り、次の 7 段階で既存ファイルを保護します。</p>
         <ol class="steps">
-          <li><strong>Dual path validation</strong><span>Checks every parent directory and target on add and right before write to reject symlinks, NTFS reparse points, non-regular files, and unsupported extensions.</span></li>
-          <li><strong>Draft staging &amp; mandatory Diff screen</strong><span>Displays every field change, warning, and C2PA removal before writing, with an inline toggle to preserve C2PA.</span></li>
-          <li><strong>Optimistic lock (<code>FileRevision</code>)</strong><span>Verifies size, mtime, and head/tail 64 KiB SHA-256 right before write; aborts with <code>stale_file</code> if another app modified the file.</span></li>
-          <li><strong>Same-folder temp write</strong><span>Writes to a temporary file in the same directory and calls <code>sync_all()</code> instead of mutating in place.</span></li>
-          <li><strong>Post-write self-verification</strong><span>Re-parses the temp file before replacement — checking WAV <code>fmt </code>/<code>data</code> SHA-256 and untouched chunks, or audio stream integrity + expected tags for MP3/OGG/FLAC. Failures abort with the original file intact.</span></li>
-          <li><strong>Safe atomic replacement</strong><span>Uses safe Rust <code>NamedTempFile::persist()</code> with zero <code>unsafe</code> code.</span></li>
-          <li><strong>Disk Undo journal &amp; optional <code>.bak</code></strong><span>Records every committed batch to the persistent Undo journal, plus optional full <code>.bak</code> backups.</span></li>
+          <li><strong>パスの二重検証</strong><span>追加時と書き込み直前の両方で、親フォルダー全階層を含めて symlink・NTFS reparse point・通常ファイル・拡張子（<code>.wav</code>・<code>.mp3</code>・<code>.ogg</code>・<code>.flac</code>）を検査します。</span></li>
+          <li><strong>非破壊ステージングと保存前差分確認</strong><span>すべての変更を下書きにため、保存前の確認画面でファイルごとの差分・注意点・C2PA 除去箇所を必ず表示します。C2PA はこの画面のトグルで温存へ切り替えられます。</span></li>
+          <li><strong>楽観ロック（<code>FileRevision</code>）</strong><span>サイズ・更新時刻・先頭／末尾 64 KiB の SHA-256 を照合し、読み込み後に他アプリが変更していた場合は <code>stale_file</code> で中止します。</span></li>
+          <li><strong>同一フォルダーの一時ファイル書き出し</strong><span>元ファイルを直接上書きせず、同じフォルダー内の一時ファイルへ書き出して <code>sync_all()</code> します。</span></li>
+          <li><strong>書き出し後の自己検証</strong><span>置き換え直前に一時ファイルを再パースし、WAV は <code>fmt </code>・<code>data</code> の SHA-256 と未編集チャンク一致、非 WAV は音声ストリーム不変性と期待タグを検証します。失敗時は置き換えを中止し元ファイルを無傷で残します。</span></li>
+          <li><strong>アトミックな置き換え</strong><span>safe Rust の <code>NamedTempFile::persist()</code> で一時ファイルを本体へ置き換えます（<code>unsafe</code> コード不使用）。</span></li>
+          <li><strong>ディスク Undo ジャーナルと任意 <code>.bak</code></strong><span>保存が成功したバッチごとにディスク Undo ジャーナルへ記録します。設定により保存前の完全コピー（<code>.bak</code>）も残せます。</span></li>
         </ol>
         <figure class="shot">
-          <img src="../assets/img/saveconfirm-ink.webp" width="1920" height="1080" alt="Direct Edit pre-save confirmation screen (Japanese UI) listing per-file diffs and C2PA removal toggle.">
-          <figcaption>Pre-save confirmation screen (Japanese UI) displaying per-file changes and the C2PA stripping toggle.</figcaption>
+          <img src="../assets/img/saveconfirm-ink.webp" width="1920" height="1080" alt="上書き保存の前の確認画面。変更する 4 ファイルと C2PA 除去の切り替えチェックボックス、ファイルごとの差分を表示。">
+          <figcaption>保存前の確認画面。C2PA 除去の対象数とファイルごとの差分を確認してから上書き保存を実行します。</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="undo">
-        <h2 id="undo">Persistent disk Undo journal</h2>
-        <p>Beyond in-memory Undo/Redo, every saved batch is recorded under <code>%LOCALAPPDATA%\nayuengin\NomaYeah\undo\</code> (overridable via <code>NOMAYEAH_DATA_DIR</code>). Even after restarting NomaYeah, you can revert tags, cover art, and renames per batch from the History panel or via MCP (<code>nomayeah_list_history</code> and <code>nomayeah_undo_batch</code>).</p>
+        <h2 id="undo">ディスク Undo ジャーナルと履歴復元</h2>
+        <p>メモリ内の Undo／Redo に加え、保存済みバッチを <code>%LOCALAPPDATA%\nayuengin\NomaYeah\undo\</code>（<code>NOMAYEAH_DATA_DIR</code> で変更可）へ永続記録します。アプリを再起動したあとでも、履歴パネル（または MCP の <code>nomayeah_list_history</code>・<code>nomayeah_undo_batch</code>）からバッチ単位でタグ・ジャケット・ファイル名を元に戻せます。</p>
         <dl class="spec">
-          <div><dt>Compact storage</dt><dd>For WAV files, audio <code>data</code> is never duplicated — only prior <code>id3 </code>, <code>LIST/INFO</code>, and <code>C2PA</code> raw chunks are stored, and artwork blobs are deduplicated under <code>blobs/&lt;sha256&gt;</code>.</dd></div>
-          <div><dt>Automatic GC</dt><dd>Retains up to 20 recent batches or 500 MiB total before pruning oldest entries.</dd></div>
+          <div><dt>容量の節約</dt><dd>WAV の音声本体（<code>data</code>）は複製せず、置換前の <code>id3 </code>・<code>LIST/INFO</code>・<code>C2PA</code> 生チャンクのみを保存します。ジャケット画像は <code>blobs/&lt;sha256&gt;</code> で重複排除します。</dd></div>
+          <div><dt>自動整理（GC）</dt><dd>直近 20 バッチまたは合計 500 MiB を上限として古い履歴から自動的に整理します。</dd></div>
         </dl>
       </section>
 
-      <nav class="pager" aria-label="Page navigation">
-        <a class="pager-prev" href="conversion.html" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Silence & 4-Format Export</span></a>
-        <a class="pager-next" href="mcp.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">MCP Server</span></a>
+      <nav class="pager" aria-label="前後のページ">
+        <a class="pager-prev" href="conversion.html" rel="prev"><span class="pager-dir">前へ</span><span class="pager-title">無音正規化と 4 形式変換</span></a>
+        <a class="pager-next" href="mcp.html" rel="next"><span class="pager-dir">次へ</span><span class="pager-title">MCP サーバー</span></a>
       </nav>
-      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md" rel="noopener noreferrer">View source on GitHub</a></p>
+      <p class="doc-foot">最終更新 2026-12-06 ・ <a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md" rel="noopener noreferrer">GitHub で正本を見る</a></p>
     </article>
   </main>
 
   <nav class="toc" aria-labelledby="toc-label">
-    <p class="toc-label" id="toc-label">On this page</p>
+    <p class="toc-label" id="toc-label">このページの内容</p>
     <ol>
-      <li><a href="#workspace">Draft staging & 3-state editing</a></li>
-      <li><a href="#artwork">Cover artwork & optimization</a></li>
-      <li><a href="#templates">Batch tools & format templates</a></li>
-      <li><a href="#wav-sync">WAV dual tag synchronization</a></li>
-      <li><a href="#safety">7-layer save protection</a></li>
-      <li><a href="#undo">Persistent disk Undo journal</a></li>
+      <li><a href="#workspace">下書き編集と 3 状態操作</a></li>
+      <li><a href="#artwork">ジャケット画像の操作と最適化</a></li>
+      <li><a href="#templates">一括変換ツールと書式テンプレート</a></li>
+      <li><a href="#wav-sync">WAV タグのデュアル同期</a></li>
+      <li><a href="#safety">上書き保存を守る 7 段階の保護</a></li>
+      <li><a href="#undo">ディスク Undo ジャーナルと履歴復元</a></li>
     </ol>
   </nav>
 </div>
 
 <footer class="site-footer">
-  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+  <div class="foot-grid"><p class="copyright">© nayuengin ・ MIT ライセンス</p></div>
 </footer>
 <script src="../assets/js/site.js" type="module"></script>
 </body>

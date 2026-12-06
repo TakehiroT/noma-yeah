@@ -1,10 +1,10 @@
 # NomaYeah — Complete Documentation Reference (`llms-full.txt`)
 
-> Native Windows desktop application for lossless WAV silence normalization, 4-format batch conversion (WAV / MP3 / OGG Vorbis / FLAC), direct multi-format metadata & cover artwork editing, and a bundled 18-tool local MCP stdio server (`nomayeah-mcp.exe`).
 > WAV の前後無音を無劣化で整えて 4 形式（WAV / MP3 / OGG Vorbis / FLAC）へ一括書き出しし、タグ＆ジャケット直接編集と全 18 ツールのローカル MCP サーバー連携まで 1 つで行える Windows デスクトップアプリ。
+> Native Windows desktop application (Japanese-only GUI) for lossless WAV silence normalization, 4-format batch conversion (WAV / MP3 / OGG Vorbis / FLAC), direct multi-format metadata & cover artwork editing, and a bundled 18-tool local MCP stdio server (`nomayeah-mcp.exe`).
 
-- Official Website (EN): https://nayuengin.github.io/NomaYeah/
-- Official Website (JA): https://nayuengin.github.io/NomaYeah/ja/
+- Official Website (JA / Default): https://nayuengin.github.io/NomaYeah/
+- Official Website (EN): https://nayuengin.github.io/NomaYeah/en/
 - Canonical Facts JSON: https://nayuengin.github.io/NomaYeah/facts.json
 - GitHub Repository: https://github.com/nayuengin/NomaYeah
 - Releases: https://github.com/nayuengin/NomaYeah/releases
@@ -28,7 +28,7 @@
 | Artwork formats & limits | `.png`, `.jpg` / `.jpeg`, `.webp`; max 32 MiB, 16,384 px edge, 64 MP |
 | C2PA provenance | Structurally stripped by default (WAV RIFF `C2PA` + ID3 `GEOB`/`APIC`, MP3 ID3v2, OGG `METADATA_BLOCK_PICTURE`, FLAC `PICTURE`/leading ID3v2, PNG `caBX`, JPEG APP11 JUMBF, WebP `C2PA`); opt-out via Keep C2PA / `keep_c2pa: true` / `strip_c2pa: false` |
 | Local MCP server | `nomayeah-mcp.exe` (18 tools: 6 read-only, 12 write; 3 Resources; 3 Prompts; stdio JSON-RPC; Fail-Closed allowlist roots; `--read-only`; two-phase `plan_id` commit) |
-| Desktop UI language | Japanese (online docs are bilingual EN / JA) |
+| Desktop UI language | Japanese only (online docs are bilingual JA / EN; MCP tool descriptions are in English) |
 | Telemetry & network | Zero telemetry, no update checker, no HTTP listeners |
 
 ---

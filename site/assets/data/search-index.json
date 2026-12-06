@@ -28,7 +28,7 @@
       "title": "NomaYeah Documentation",
       "section": "Canonical repository documents",
       "href": "./#sources",
-      "keywords": "Canonical repository documents Canonical repository documents Every page on this site is verified against the canonical Markdown files and Rust sources in the GitHub repository. README.md / README.ja.md — Overview, quickstart, and build instructions docs/MCP_REFERENCE.md — Canonical 18-tool MCP reference (Japanese) docs/WAV_PRESERVATION.md — WAV / RIFF byte-exact preservation contract (Japanese) docs/WINDOWS_RELINK.md — Windows libmp3lame replacement & relink guide (Japanese) docs/ARCHITECTURE.md — Architecture Decision Records (Japanese) docs/TROUBLESHOOTING.md — Known build, verification, and runtime fixes (Japanese) SECURITY.md / CONTRIBUTING.md / CHANGELOG.md"
+      "keywords": "Canonical repository documents Canonical repository documents Every page on this site is verified against the canonical Markdown files and Rust sources in the GitHub repository. README.md (Japanese) / README.en.md (English) — Overview, quickstart, and build instructions docs/MCP_REFERENCE.md — Canonical 18-tool MCP reference (Japanese) docs/WAV_PRESERVATION.md — WAV / RIFF byte-exact preservation contract (Japanese) docs/WINDOWS_RELINK.md — Windows libmp3lame replacement & relink guide (Japanese) docs/ARCHITECTURE.md — Architecture Decision Records (Japanese) docs/TROUBLESHOOTING.md — Known build, verification, and runtime fixes (Japanese) SECURITY.md / CONTRIBUTING.md / CHANGELOG.md"
     },
     {
       "title": "Installation & Build",
@@ -40,7 +40,7 @@
       "title": "Installation & Build",
       "section": "Supported environment",
       "href": "installation.html#env",
-      "keywords": "Supported environment Supported environment OS Windows 10 (22H2 or later) / Windows 11 (x64). Non-Windows operating systems are outside the support scope. Graphics (GUI) OpenGL 2.0 or higher driver (native eframe / glow rendering; no WebView2 required). If unavailable, nomayeah.exe displays a native error dialog on launch. Fonts (GUI) Standard Windows UI fonts ( Segoe UI and Yu Gothic UI , falling back to Meiryo UI ). Fonts are loaded from Windows at runtime rather than bundled. Network Strictly local execution — zero telemetry, no update checker, and no HTTP listener."
+      "keywords": "Supported environment Supported environment OS Windows 10 (22H2 or later) / Windows 11 (x64). Non-Windows operating systems are outside the support scope. Graphics (GUI) OpenGL 2.0 or higher driver (native eframe / glow rendering; no WebView2 required). If unavailable, nomayeah.exe displays a native error dialog on launch. Fonts (GUI) Standard Windows UI fonts ( Segoe UI and Yu Gothic UI , falling back to Meiryo UI ). Fonts are loaded from Windows at runtime rather than bundled. UI language (GUI) The desktop GUI ( nomayeah.exe ) is currently available in Japanese only (English docs include exact Japanese UI labels in parentheses). MCP tool schemas and descriptions are in English. Network Strictly local execution — zero telemetry, no update checker, and no HTTP listener."
     },
     {
       "title": "Installation & Build",
@@ -330,7 +330,7 @@
       "title": "NomaYeah ドキュメント",
       "section": "リポジトリ内の正本ドキュメント",
       "href": "./#sources",
-      "keywords": "リポジトリ内の正本ドキュメント リポジトリ内の正本ドキュメント このサイトの記載はすべて GitHub リポジトリ内の正本ドキュメントに基づいています。詳細な設計判断や完全なライセンス本文は各正本を参照してください。 README.ja.md / README.md — プロジェクト概要・初回手順・ビルド docs/MCP_REFERENCE.md — 全 18 ツールの MCP サーバー正本仕様 docs/WAV_PRESERVATION.md — WAV / RIFF 保全契約と音声処理の要件 docs/WINDOWS_RELINK.md — Windows での libmp3lame 再リンク手順 docs/ARCHITECTURE.md — 非自明な設計判断の記録（ADR） docs/TROUBLESHOOTING.md — ビルド・検証・実行時の既知の対処法 SECURITY.md / CONTRIBUTING.md / CHANGELOG.md"
+      "keywords": "リポジトリ内の正本ドキュメント リポジトリ内の正本ドキュメント このサイトの記載はすべて GitHub リポジトリ内の正本ドキュメントに基づいています。詳細な設計判断や完全なライセンス本文は各正本を参照してください。 README.md / README.en.md — プロジェクト概要・初回手順・ビルド docs/MCP_REFERENCE.md — 全 18 ツールの MCP サーバー正本仕様 docs/WAV_PRESERVATION.md — WAV / RIFF 保全契約と音声処理の要件 docs/WINDOWS_RELINK.md — Windows での libmp3lame 再リンク手順 docs/ARCHITECTURE.md — 非自明な設計判断の記録（ADR） docs/TROUBLESHOOTING.md — ビルド・検証・実行時の既知の対処法 SECURITY.md / CONTRIBUTING.md / CHANGELOG.md"
     },
     {
       "title": "動作環境と導入",

@@ -61,7 +61,7 @@
 > 「コードだけ先にマージしてドキュメントやサイトは別 PR で直す」運用は禁止する。
 
 1. **同期対象（変更内容に該当するものをすべて同一変更で更新する）**:
-   - [`README.md`](README.md) / [`README.ja.md`](README.ja.md)（概要・現行版数・対応形式・MCP ツール一覧・保存先・ビルド要件／MSRV・リリース資産）
+   - [`README.md`](README.md) / [`README.en.md`](README.en.md)（概要・現行版数・対応形式・MCP ツール一覧・保存先・ビルド要件／MSRV・リリース資産）
    - [`docs/`](docs/) 配下の正本ドキュメント（[`docs/MCP_REFERENCE.md`](docs/MCP_REFERENCE.md)、[`docs/WAV_PRESERVATION.md`](docs/WAV_PRESERVATION.md)、[`docs/WINDOWS_RELINK.md`](docs/WINDOWS_RELINK.md)、[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、[`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) 等）
    - [`CHANGELOG.md`](CHANGELOG.md)（リリース版数・変更点・既知の制約）
    - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)（実行時依存が `Cargo.lock` で変わった場合は必ず `cargo xtask notices` で再生成する）
@@ -142,7 +142,7 @@ AI メンテナは PR をレビューする際、以下をすべて確認する�
    - `.github/workflows/`、`SECURITY.md`、`AGENTS.md`、`deny.toml`、`src/audio/`、`src/mcp/guard.rs`、`src/mcp/plans.rs`、`src/metadata/edit.rs`、`src/metadata/artwork.rs`、`src/selection.rs`、`assets/nsis/`、`licenses/`、`xtask/src/dist_build.rs`、`xtask/src/bundle.rs`、`xtask/src/release/`、`xtask/src/verify.rs`、`xtask/src/stack_policy.rs`、`xtask/src/fs_safety.rs` 等の重要パスに変更がある場合（`.github/labeler.yml` でも自動付与される）、`Status: Needs Human` を付与してオーナー（`@nayuengin`）へ確認・判断をエスカレーションする。
 4. **テスト・文書同期・依存告知の整合性**:
    - 不具合修正には回帰テスト、UI 変更には `egui_kittest` テスト＋実ウィンドウ目視確認、音声処理変更には [`docs/WAV_PRESERVATION.md`](docs/WAV_PRESERVATION.md) §5 の回帰テストが含まれること。
-   - 3 節の同期ルールに従い、利用者向け情報が変わる変更では `README.md` / `README.ja.md` / `docs/*` / `CHANGELOG.md` / `THIRD_PARTY_NOTICES.md` /（存在時は）`site/` が同一 PR で更新され、`cargo xtask docs-sync` と `cargo xtask notices --check` が通っていること。
+   - 3 節の同期ルールに従い、利用者向け情報が変わる変更では `README.md` / `README.en.md` / `docs/*` / `CHANGELOG.md` / `THIRD_PARTY_NOTICES.md` /（存在時は）`site/` が同一 PR で更新され、`cargo xtask docs-sync` と `cargo xtask notices --check` が通っていること。
    - 依存関係の自動更新は Renovate（[`.github/renovate.json`](.github/renovate.json) および Dependency Dashboard Issue）で管理する。Renovate の Cargo 更新 PR で静的リンクされる Windows 実行時クレートが変わった場合、CI の `third-party-notices` ゲートを通すため AI メンテナが `cargo xtask notices` で `THIRD_PARTY_NOTICES.md` を再生成して対象 PR ブランチへ反映する。major・Cargo `0.x` 破壊的更新・`eframe`/`egui` スタック・LGPL `mp3lame-*`・`xtask` の `zip` は自動マージせず精査（必要に応じ `Status: Needs Human`）する。
 5. **AI 開発方針の遵守（全面許容・PR 開示必須）**:
    - 本リポジトリは AI によるコーディングを全面的に許容・歓迎する。
@@ -168,7 +168,7 @@ AI メンテナは PR をレビューする際、以下をすべて確認する�
 
 1. **リリース準備 PR（AI 実施可・PR 経由＋必須ステータスチェック全通過でマージ）**:
    - `Cargo.toml`（および `Cargo.lock`）のバージョンを更新し、必要に応じて `cargo xtask notices` で `THIRD_PARTY_NOTICES.md` を再生成する。
-   - `CHANGELOG.md`、`README.md`、`README.ja.md`、該当 `docs/`、および（存在時は）`site/` を同一 PR で同期し、外部コントリビューターへの謝辞（`(#123, @user)` 形式）に漏れがないか確認する。
+   - `CHANGELOG.md`、`README.md`、`README.en.md`、該当 `docs/`、および（存在時は）`site/` を同一 PR で同期し、外部コントリビューターへの謝辞（`(#123, @user)` 形式）に漏れがないか確認する。
    - `cargo xtask verify`（全 11 ゲート）がすべて通ることを確認する。
 2. **タグ作成とリリースビルド・公開（オーナー判断・実行）**:
    - オーナーの確認・明示指示のうえ、バージョン一致のタグ `vX.Y.Z` を push する。

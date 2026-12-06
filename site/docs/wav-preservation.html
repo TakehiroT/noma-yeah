@@ -1,90 +1,90 @@
 <!DOCTYPE html>
-<html lang="en" data-nomayeah-version="1.4.1">
+<html lang="ja" data-nomayeah-version="1.4.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WAV Preservation Contract — NomaYeah Docs</title>
-<meta name="description" content="Byte-exact RIFF non-data chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit IEEE float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence detection algorithm.">
+<title>WAV の保全条件 — NomaYeah ドキュメント</title>
+<meta name="description" content="NomaYeah の WAV / RIFF バイト単位保持契約、対応サンプル形式（8〜32-bit PCM・32/64-bit IEEE float・EXTENSIBLE）、4 GiB 上限、C2PA 構造判定、無音検出アルゴリズム。">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
-<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
-<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/wav-preservation.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/en/docs/wav-preservation.html">
 <link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
 <link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="NomaYeah">
-<meta property="og:title" content="WAV Preservation Contract — NomaYeah Docs">
-<meta property="og:description" content="Byte-exact RIFF non-data chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit IEEE float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence detection algorithm.">
+<meta property="og:title" content="WAV の保全条件 — NomaYeah ドキュメント">
+<meta property="og:description" content="NomaYeah の WAV / RIFF バイト単位保持契約、対応サンプル形式（8〜32-bit PCM・32/64-bit IEEE float・EXTENSIBLE）、4 GiB 上限、C2PA 構造判定、無音検出アルゴリズム。">
 <meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta property="og:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="WAV Preservation Contract — NomaYeah Docs">
-<meta name="twitter:description" content="Byte-exact RIFF non-data chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit IEEE float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence detection algorithm.">
+<meta name="twitter:title" content="WAV の保全条件 — NomaYeah ドキュメント">
+<meta name="twitter:description" content="NomaYeah の WAV / RIFF バイト単位保持契約、対応サンプル形式（8〜32-bit PCM・32/64-bit IEEE float・EXTENSIBLE）、4 GiB 上限、C2PA 構造判定、無音検出アルゴリズム。">
 <meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
-<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"WAV Preservation","item":"https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WAV Preservation Contract","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"ばらばらな WAV の前後の無音をミリ秒単位で無劣化にそろえ、WAV・MP3・OGG Vorbis・FLAC へまとめて書き出せる Windows アプリ。タグとジャケットの直接編集や全 18 ツールのローカル MCP サーバーも同梱。","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"featureList":["WAV の前後無音を無劣化・バイト単位保持でミリ秒単位に正規化（8〜32-bit PCM・32/64-bit IEEE float）","WAV・MP3（LAME）・OGG Vorbis（aoTuV）・FLAC（flacenc）への 4 形式一括書き出し（元ファイル非変更・no-clobber）","WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集と 7 段階保存保護・ディスク Undo ジャーナル","変換出力・直接編集・ジャケット画像に対する構造判定ベースの C2PA 既定除去（温存切替可）","一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI）","ローカル MCP stdio サーバー nomayeah-mcp.exe（全 18 ツール・Fail-Closed 許可ルート・2 段階コミット）"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"ドキュメント","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"WAV の保全条件","item":"https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WAV の保全条件","inLanguage":"ja","url":"https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
 </head>
 <body class="is-docs">
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#main">本文へ移動</a>
 
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
-    <nav class="site-nav" aria-label="Primary">
-      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+    <nav class="site-nav" aria-label="メイン">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">メニュー</button>
       <ul id="site-menu" class="site-menu" popover="auto">
-        <li><a href="../#trim">Features</a></li>
-        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="../#trim">機能</a></li>
+        <li><a href="./" aria-current="page">ドキュメント</a></li>
         <li><a href="mcp.html">MCP</a></li>
-        <li><a href="../#start">Get Started</a></li>
+        <li><a href="../#start">はじめかた</a></li>
         <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
       </ul>
     </nav>
-    <p class="lang"><a href="../ja/docs/wav-preservation.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="wav-preservation.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+    <p class="lang"><a href="wav-preservation.html" aria-current="true" lang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="../en/docs/wav-preservation.html" lang="en" hreflang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
   </div>
 </header>
 
 <div class="docs">
   <aside class="doc-side">
     <details open data-collapse-narrow>
-      <summary>Documentation menu</summary>
+      <summary>ドキュメントの目次</summary>
       <search class="doc-search-wrap">
-        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <label class="doc-search"><span>検索</span><input type="search" placeholder="ドキュメントを検索" aria-label="ドキュメントを検索" data-search-index="../assets/data/search-index.json"></label>
         <p class="doc-search-status" role="status" hidden></p>
         <ul class="doc-search-results" hidden></ul>
       </search>
-      <nav class="doc-nav" aria-label="Documentation">
-        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+      <nav class="doc-nav" aria-label="ドキュメント">
+        <p class="doc-nav-label" id="dn-start">はじめに</p>
         <ul aria-labelledby="dn-start">
-          <li><a href="./">Overview</a></li>
-          <li><a href="installation.html">Installation & Build</a></li>
+          <li><a href="./">ドキュメント概要</a></li>
+          <li><a href="installation.html">動作環境と導入</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <p class="doc-nav-label" id="dn-guide">ガイド</p>
         <ul aria-labelledby="dn-guide">
-          <li><a href="conversion.html">Silence & 4-Format Export</a></li>
-          <li><a href="metadata.html">Direct Tag & Art Editing</a></li>
+          <li><a href="conversion.html">無音正規化と 4 形式変換</a></li>
+          <li><a href="metadata.html">タグとジャケットの直接編集</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <p class="doc-nav-label" id="dn-ref">リファレンス</p>
         <ul aria-labelledby="dn-ref">
-          <li><a href="mcp.html">MCP Server</a></li>
-          <li><a href="wav-preservation.html" aria-current="page">WAV Preservation</a></li>
-          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+          <li><a href="mcp.html">MCP サーバー</a></li>
+          <li><a href="wav-preservation.html" aria-current="page">WAV の保全条件</a></li>
+          <li><a href="troubleshooting.html">トラブルシューティング</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <p class="doc-nav-label" id="dn-proj">プロジェクト</p>
         <ul aria-labelledby="dn-proj">
-          <li><a href="project.html">License & Support Policy</a></li>
+          <li><a href="project.html">ライセンスとサポート方針</a></li>
         </ul>
       </nav>
     </details>
@@ -93,110 +93,110 @@
   <main id="main" class="doc-main" tabindex="-1">
     <article>
       <header class="doc-head">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Reference</a></li><li aria-current="page">WAV Preservation</li></ol></nav>
-        <h1 id="top">WAV Preservation Contract</h1>
-        <p class="doc-lead">The invariants NomaYeah enforces whenever reading or writing WAV files. All WAV I/O routes through NomaYeah's custom RIFF engine (<code>src/audio/riff.rs</code>) rather than <code>hound</code> or <code>lofty</code>.</p>
+        <nav class="crumbs" aria-label="パンくずリスト"><ol><li><a href="../">ホーム</a></li><li><a href="./">リファレンス</a></li><li aria-current="page">WAV の保全条件</li></ol></nav>
+        <h1 id="top">WAV の保全条件</h1>
+        <p class="doc-lead">NomaYeah が WAV ファイルを読み書きするときに必ず守る RIFF チャンク保持とサンプル列の無劣化コピー契約です。WAV の I/O は外部ライブラリに任せず、自作の <code>src/audio/riff.rs</code> を通じて処理します。</p>
         <dl class="facts">
-          <div><dt>RIFF limit</dt><dd>4 GiB (RIFF32)</dd></div>
-          <div><dt>Integer PCM</dt><dd>8 / 16 / 24 / 32-bit</dd></div>
+          <div><dt>RIFF 上限</dt><dd>4 GiB（RIFF32）</dd></div>
+          <div><dt>整数 PCM</dt><dd>8 / 16 / 24 / 32-bit</dd></div>
           <div><dt>IEEE float</dt><dd>32 / 64-bit</dd></div>
         </dl>
       </header>
 
       <section aria-labelledby="contract">
-        <h2 id="contract">Core preservation invariants</h2>
+        <h2 id="contract">3 つの基本契約</h2>
         <dl class="spec">
-          <div><dt>Untouched tags</dt><dd>Every chunk besides <code>fmt </code>, <code>data</code>, and stripped C2PA (<code>bext</code>, <code>iXML</code>, <code>cue </code>, <code>smpl</code>, <code>LIST</code>, <code>id3 </code>, vendor chunks) is written back byte-for-byte with original order and odd-length <code>0x00</code> pad bytes.</dd></div>
-          <div><dt>Edited tags</dt><dd>Updates touch only <code>id3 </code>/<code>ID3 </code> and (under <code>Id3AndListInfoSync</code>) <code>LIST/INFO</code>. All other chunks and the entire <code>data</code> payload stay untouched; direct edits self-verify <code>data</code> SHA-256 equality before replacing the file.</dd></div>
-          <div><dt>Sample slicing</dt><dd>Internal f32 decoding is used strictly for RMS silence detection. Output WAV <code>data</code> is assembled by slicing raw input bytes and concatenating bit-depth-exact zero bytes (except inside an optional fade-out tail).</dd></div>
-          <div><dt>C2PA exceptions</dt><dd>The standalone Rust API <code>audio::normalize_file</code> does not strip C2PA. ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed/encrypted frames are left intact rather than guessed at.</dd></div>
+          <div><dt>タグ未変更時</dt><dd><code>fmt </code>・<code>data</code>・C2PA（既定除去）以外の全チャンク（<code>bext</code>・<code>iXML</code>・<code>cue </code>・<code>smpl</code>・<code>LIST</code>・<code>id3 </code>・ベンダ独自チャンク）を、中身を解釈せず順序・生バイト・奇数長後の <code>0x00</code> パディングごと 1 バイトも変えずに書き戻します。</dd></div>
+          <div><dt>タグ編集時</dt><dd>更新対象を <code>id3 </code>／<code>ID3 </code> チャンクと（同期設定時の）<code>LIST/INFO</code> チャンクのみに限定します。それ以外の全チャンクと <code>data</code> は 1 バイトも変更せず、直接編集時は書き出し後に <code>data</code> の SHA-256 一致を自己検証します。</dd></div>
+          <div><dt>サンプル列コピー</dt><dd>無音検出のための f32 デコードは境界判定だけに使い、出力 WAV の <code>data</code> は入力バイト列のスライス切り出しと無音ゼロ値の連結で組み立てます（フェードアウト区間を除く）。</dd></div>
+          <div><dt>C2PA 除去の例外</dt><dd>ライブラリ単体 API <code>audio::normalize_file</code> は C2PA を除去しません。また ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化フラグ付きフレームは推測で書き換えず残します。</dd></div>
         </dl>
       </section>
 
       <section aria-labelledby="riff">
-        <h2 id="riff">RIFF layout &amp; 4 GiB limit</h2>
+        <h2 id="riff">RIFF 構造と 4 GiB 上限</h2>
         <div class="code" data-lang="text">
-          <div class="code-bar"><span class="code-lang">RIFF/WAVE</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-riff" aria-label="Copy RIFF layout specification"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
-          <pre tabindex="0" role="region" aria-label="RIFF/WAVE binary layout"><code id="code-riff">"RIFF" | u32 LE riff_size | "WAVE" | (chunk*)
+          <div class="code-bar"><span class="code-lang">RIFF/WAVE</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-riff" aria-label="RIFF 構造の定義をコピー"><span class="copy-label">コピー</span></button><span class="tip" role="status"></span></span></div>
+          <pre tabindex="0" role="region" aria-label="RIFF/WAVE のバイナリ構造"><code id="code-riff">"RIFF" | u32 LE riff_size | "WAVE" | (chunk*)
 chunk := [4-byte id][u32 LE payload_size][payload bytes]
          [0x00 pad if payload_size is odd]</code></pre>
         </div>
         <ul class="plain">
-          <li>Even-byte alignment is derived automatically from <code>payload.len() % 2 == 1</code> and always emitted on write.</li>
-          <li>RF64, BW64, and Wave64 files (&gt; 4 GiB) are unsupported and explicitly rejected on read with <code>AppError::RiffTooLarge</code> rather than truncated.</li>
+          <li>奇数長ペイロード直後の <code>0x00</code> パディングは、<code>payload.len() % 2 == 1</code> から自動導出して必ず再現します。</li>
+          <li>RF64・BW64・Wave64（4 GiB 超）は非対応です。切り捨てによる破壊を避けるため、読み込み時に <code>AppError::RiffTooLarge</code> で明示拒否します。</li>
         </ul>
       </section>
 
       <section aria-labelledby="samples">
-        <h2 id="samples">Supported WAV sample formats</h2>
+        <h2 id="samples">対応 WAV サンプル形式</h2>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="samples">
           <table>
-            <thead><tr><th scope="col">format_tag</th><th scope="col" class="num">bits</th><th scope="col">Silence zero</th><th scope="col">Notes</th></tr></thead>
+            <thead><tr><th scope="col">format_tag</th><th scope="col" class="num">bits</th><th scope="col">無音ゼロ値</th><th scope="col">備考</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">8</td><td class="mono-cell" data-label="Silence zero"><code>0x80</code></td><td data-label="Notes">Unsigned offset-binary</td></tr>
-              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">16</td><td class="mono-cell" data-label="Silence zero"><code>0x0000</code></td><td data-label="Notes">Signed LE</td></tr>
-              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">24</td><td class="mono-cell" data-label="Silence zero"><code>0x000000</code></td><td data-label="Notes">Signed LE (sign-extended to i32 during detection)</td></tr>
-              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">32</td><td class="mono-cell" data-label="Silence zero"><code>0x00000000</code></td><td data-label="Notes">Signed LE</td></tr>
-              <tr><th scope="row"><code>0x0003</code> IEEE float</th><td class="num" data-label="bits">32</td><td class="mono-cell" data-label="Silence zero"><code>0x00000000</code></td><td data-label="Notes">f32 LE</td></tr>
-              <tr><th scope="row"><code>0x0003</code> IEEE float</th><td class="num" data-label="bits">64</td><td class="mono-cell" data-label="Silence zero"><code>0x0000000000000000</code></td><td data-label="Notes">f64 LE</td></tr>
-              <tr><th scope="row"><code>0xFFFE</code> EXTENSIBLE</th><td class="num" data-label="bits">—</td><td data-label="Silence zero">Per SubFormat</td><td data-label="Notes">First 2 bytes of SubFormat GUID identify actual tag</td></tr>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">8</td><td class="mono-cell" data-label="無音ゼロ値"><code>0x80</code></td><td data-label="備考">unsigned offset-binary</td></tr>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">16</td><td class="mono-cell" data-label="無音ゼロ値"><code>0x0000</code></td><td data-label="備考">signed LE</td></tr>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">24</td><td class="mono-cell" data-label="無音ゼロ値"><code>0x000000</code></td><td data-label="備考">signed LE（検出時は i32 へ符号拡張）</td></tr>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">32</td><td class="mono-cell" data-label="無音ゼロ値"><code>0x00000000</code></td><td data-label="備考">signed LE</td></tr>
+              <tr><th scope="row"><code>0x0003</code> IEEE float</th><td class="num" data-label="bits">32</td><td class="mono-cell" data-label="無音ゼロ値"><code>0x00000000</code></td><td data-label="備考">f32 LE</td></tr>
+              <tr><th scope="row"><code>0x0003</code> IEEE float</th><td class="num" data-label="bits">64</td><td class="mono-cell" data-label="無音ゼロ値"><code>0x0000000000000000</code></td><td data-label="備考">f64 LE</td></tr>
+              <tr><th scope="row"><code>0xFFFE</code> EXTENSIBLE</th><td class="num" data-label="bits">—</td><td data-label="無音ゼロ値">上記に準ずる</td><td data-label="備考">SubFormat GUID の先頭 2 バイトが実タグ</td></tr>
             </tbody>
           </table>
         </div>
-        <aside class="note" aria-label="FLAC bit-depth restriction">
-          <p class="note-title">FLAC export supports 8 / 16 / 24-bit integer PCM only</p>
-          <p>FLAC output (<code>flacenc</code>) losslessly encodes 8, 16, and 24-bit integer PCM (1–8 ch, up to 96,000 Hz). 32-bit integer PCM and 32/64-bit IEEE float inputs are explicitly rejected with <code>AppError::UnsupportedFormat</code> to prevent silent quantization.</p>
+        <aside class="note" aria-label="FLAC 出力時のビット深度制限">
+          <p class="note-title">FLAC 出力は 8／16／24-bit 整数 PCM に限定</p>
+          <p>FLAC 出力（<code>flacenc</code>）は 8・16・24-bit 整数 PCM（1〜8 ch・最大 96,000 Hz）のみを無劣化変換します。32-bit 整数 PCM や 32／64-bit IEEE float はサイレント量子化を避けるため <code>AppError::UnsupportedFormat</code> で明示拒否します。</p>
         </aside>
       </section>
 
       <section aria-labelledby="algorithm">
-        <h2 id="algorithm">Silence detection algorithm</h2>
+        <h2 id="algorithm">無音検出と正規化手順</h2>
         <ol class="steps">
-          <li><strong>Linear threshold</strong><span>Compute <code>threshold_linear = 10^(threshold_dbfs / 20)</code> so detection is bit-depth independent.</span></li>
-          <li><strong>Window length</strong><span>Compute <code>window_frames = sample_rate * window_ms / 1000</code> (default 10 ms).</span></li>
-          <li><strong>Scan both ends</strong><span>Scan concatenated multi-channel windowed RMS from start and end until reaching <code>threshold_linear</code> to find <code>head</code> and <code>tail</code> frame counts.</span></li>
-          <li><strong>Clamp all-silent files</strong><span>When <code>head + tail &gt; total_frames</code>, clamp <code>tail = total_frames - head</code> so slice bounds never cross.</span></li>
-          <li><strong>Assemble output bytes</strong><span>Slice <code>body_bytes</code> on <code>block_align</code> multiples and concatenate <code>silent_bytes(head_ms) + body_bytes + silent_bytes(tail_ms)</code> (with optional trailing cosine² fade-out).</span></li>
+          <li><strong>しきい値を線形値へ換算する</strong><span><code>threshold_linear = 10^(threshold_dbfs / 20)</code> により、ビット深度に依存せず dBFS で判定します。</span></li>
+          <li><strong>ウィンドウ幅を決める</strong><span><code>window_frames = sample_rate * window_ms / 1000</code>（既定 10 ms）で解析単位を決めます。</span></li>
+          <li><strong>冒頭と末尾から RMS を走査する</strong><span>全チャンネル連結の windowed RMS が <code>threshold_linear</code> 以上になるまでのフレーム数（<code>head</code>・<code>tail</code>）を求めます。</span></li>
+          <li><strong>全無音ファイルを保護する</strong><span><code>head + tail &gt; total_frames</code> のときは <code>tail = total_frames - head</code> にクランプして境界逆転を防ぎます。</span></li>
+          <li><strong>フレーム境界で再構成する</strong><span><code>block_align</code> の倍数境界で <code>body_bytes</code> を切り出し、<code>silent_bytes(head_ms) + body_bytes + silent_bytes(tail_ms)</code> で新しい <code>data</code> を組み立てます（任意で末尾に cosine² フェードアウトを適用）。</span></li>
         </ol>
       </section>
 
       <section aria-labelledby="prohibited">
-        <h2 id="prohibited">Prohibited patterns</h2>
+        <h2 id="prohibited">禁則事項と安全設計</h2>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="prohibited">
           <table>
-            <thead><tr><th scope="col">Disallowed pattern</th><th scope="col">Reason</th></tr></thead>
+            <thead><tr><th scope="col">避けている実装</th><th scope="col">理由</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Writing WAV via <code>hound</code> or <code>lofty</code></th><td>Drops or alters non-<code>data</code> RIFF chunks, ordering, and odd-length padding.</td></tr>
-              <tr><th scope="row">Round-tripping samples via f32/f64</th><td>Destroys original bit depth and dither noise shaping.</td></tr>
-              <tr><th scope="row">In-place <code>data</code> mutation</th><td>Error-prone for simultaneous head/tail trims; always builds a clean output buffer.</td></tr>
-              <tr><th scope="row">Unreviewed <code>unsafe</code> blocks</th><td>Crate enforces <code>unsafe_code = "deny"</code> (sole exception: documented LAME FFI in <code>src/audio/mp3.rs</code>).</td></tr>
+              <tr><th scope="row"><code>hound</code>・<code>lofty</code> での WAV 書き戻し</th><td>非 <code>data</code> チャンクの順序・生バイト・奇数長パディングの保持が壊れるため。</td></tr>
+              <tr><th scope="row">f32／f64 経由の丸め書き戻し</th><td>元のビット深度とディザ情報が失われるため。</td></tr>
+              <tr><th scope="row"><code>data</code> のインプレース書き換え</th><td>前後同時操作での境界ミスを防ぐため、新規バッファへ組み立てます。</td></tr>
+              <tr><th scope="row">未レビューの <code>unsafe</code> 追加</th><td>クレート全体で <code>unsafe_code = "deny"</code> を強制し、LAME FFI の 1 箇所のみ局所許可しています。</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <nav class="pager" aria-label="Page navigation">
-        <a class="pager-prev" href="mcp.html" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">MCP Server</span></a>
-        <a class="pager-next" href="troubleshooting.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Troubleshooting</span></a>
+      <nav class="pager" aria-label="前後のページ">
+        <a class="pager-prev" href="mcp.html" rel="prev"><span class="pager-dir">前へ</span><span class="pager-title">MCP サーバー</span></a>
+        <a class="pager-next" href="troubleshooting.html" rel="next"><span class="pager-dir">次へ</span><span class="pager-title">トラブルシューティング</span></a>
       </nav>
-      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/WAV_PRESERVATION.md" rel="noopener noreferrer">View source on GitHub</a></p>
+      <p class="doc-foot">最終更新 2026-12-06 ・ <a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/WAV_PRESERVATION.md" rel="noopener noreferrer">GitHub で正本を見る</a></p>
     </article>
   </main>
 
   <nav class="toc" aria-labelledby="toc-label">
-    <p class="toc-label" id="toc-label">On this page</p>
+    <p class="toc-label" id="toc-label">このページの内容</p>
     <ol>
-      <li><a href="#contract">Core preservation invariants</a></li>
-      <li><a href="#riff">RIFF layout & 4 GiB limit</a></li>
-      <li><a href="#samples">Supported WAV sample formats</a></li>
-      <li><a href="#algorithm">Silence detection algorithm</a></li>
-      <li><a href="#prohibited">Prohibited patterns</a></li>
+      <li><a href="#contract">3 つの基本契約</a></li>
+      <li><a href="#riff">RIFF 構造と 4 GiB 上限</a></li>
+      <li><a href="#samples">対応 WAV サンプル形式</a></li>
+      <li><a href="#algorithm">無音検出と正規化手順</a></li>
+      <li><a href="#prohibited">禁則事項と安全設計</a></li>
     </ol>
   </nav>
 </div>
 
 <footer class="site-footer">
-  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+  <div class="foot-grid"><p class="copyright">© nayuengin ・ MIT ライセンス</p></div>
 </footer>
 <script src="../assets/js/site.js" type="module"></script>
 </body>

@@ -1,7 +1,7 @@
 # NomaYeah
 
-> Native Windows desktop application for lossless WAV silence normalization, 4-format batch conversion (WAV / MP3 / OGG Vorbis / FLAC), direct metadata & cover artwork editing, and a bundled 18-tool local MCP stdio server (`nomayeah-mcp.exe`).
 > WAV の前後無音を無劣化で整えて 4 形式（WAV / MP3 / OGG Vorbis / FLAC）へ一括書き出しし、タグ＆ジャケット直接編集と全 18 ツールのローカル MCP サーバー連携まで 1 つで行える Windows デスクトップアプリ。
+> Native Windows desktop application (Japanese-only GUI) for lossless WAV silence normalization, 4-format batch conversion (WAV / MP3 / OGG Vorbis / FLAC), direct metadata & cover artwork editing, and a bundled 18-tool local MCP stdio server (`nomayeah-mcp.exe`).
 
 ## Key Facts
 
@@ -9,6 +9,7 @@
 - **Version**: 1.4.1 (`v1.4.1`)
 - **License & Price**: MIT License, free ($0, open source); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with a matching `v1.4.1-lgpl-relink-kit.zip` attached to every binary GitHub Release
 - **Supported OS**: Windows 10 (22H2+) / Windows 11 (x64), OpenGL 2.0+, standard Windows UI fonts (`Segoe UI` / `Yu Gothic UI`)
+- **Desktop GUI Language**: Japanese only (`nomayeah-mcp.exe` tool schemas and descriptions are in English)
 - **Build Requirements (MSRV)**: Rust 1.95+ stable (`x86_64-pc-windows-msvc`), `xtask/` Rust 1.88+, Visual Studio Build Tools 2022 + Windows SDK
 - **Supported Formats**: Conversion input `.wav` only; 4-format batch export WAV / MP3 / OGG Vorbis / FLAC (no-clobber, source WAV never modified); Direct Tag Edit `.wav` / `.mp3` / `.ogg` / `.flac`; Cover artwork `.png` / `.jpg` / `.jpeg` / `.webp`
 - **C2PA Handling**: Structurally stripped by default in both conversion and direct tag editing, with explicit opt-out controls (`Keep C2PA` / `keep_c2pa: true` / `strip_c2pa: false`)
@@ -17,29 +18,29 @@
 - **Release Assets**: `NomaYeah_1.4.1_x64-setup.exe` (Windows NSIS installer) and `v1.4.1-lgpl-relink-kit.zip` (to be published on GitHub Releases once binary distribution starts; build from source until then)
 - **Telemetry & Network**: Zero telemetry, no HTTP listeners, strictly local execution
 
+## Documentation (Japanese / Default)
+
+- [トップページ（日本語）](https://nayuengin.github.io/NomaYeah/): 製品概要、無音整列図、4 形式表、7 段階保護、MCP 概要、導入手順。
+- [ドキュメント概要](https://nayuengin.github.io/NomaYeah/docs/): 既定動作とガイド一覧。
+- [動作環境と導入](https://nayuengin.github.io/NomaYeah/docs/installation.html): 対応環境、配布物、ソースビルド（Rust 1.95+）、最初の変換、保存先。
+- [無音正規化と 4 形式変換](https://nayuengin.github.io/NomaYeah/docs/conversion.html): RMS 無音検出、4 形式出力仕様、リアルタイム試聴と A/B 比較、C2PA 切替。
+- [タグとジャケットの直接編集](https://nayuengin.github.io/NomaYeah/docs/metadata.html): 19 標準タグ、ジャケット最適化、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo。
+- [MCP サーバー（nomayeah-mcp）](https://nayuengin.github.io/NomaYeah/docs/mcp.html): CLI オプション、Fail-Closed 境界、2 段階コミット、全 18 ツール・3 Resources・3 Prompts・エラーコード。
+- [WAV の保全条件](https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html): RIFF バイト単位保持、対応サンプル形式、4 GiB 上限、無音検出アルゴリズム。
+- [トラブルシューティング](https://nayuengin.github.io/NomaYeah/docs/troubleshooting.html): 実行時・ビルド・品質ゲートの対処法と既知の制約。
+- [ライセンスとサポート方針](https://nayuengin.github.io/NomaYeah/docs/project.html): MIT・LAME LGPL 再リンク手順、脆弱性非公開報告、サポート方針、変更履歴。
+
 ## Documentation (English)
 
-- [Home (English)](https://nayuengin.github.io/NomaYeah/): Product overview, alignment diagram, 4-format table, 7-layer save protection, MCP summary, and quickstart.
-- [Overview](https://nayuengin.github.io/NomaYeah/docs/): Documentation overview, key defaults, and guide index.
-- [Installation & Build](https://nayuengin.github.io/NomaYeah/docs/installation.html): Windows requirements, planned release assets, source build (Rust 1.95+), quickstart, and persistent data locations.
-- [Silence & 4-Format Export](https://nayuengin.github.io/NomaYeah/docs/conversion.html): RMS silence normalization, WAV/MP3/OGG Vorbis/FLAC export specs, real-time A/B preview, no-clobber outputs, and C2PA controls.
-- [Direct Tag & Art Editing](https://nayuengin.github.io/NomaYeah/docs/metadata.html): 19 standard fields, cover artwork optimization, format template placeholders & functions, WAV dual tag sync, 7-layer protection, and disk Undo journal.
-- [MCP Server (`nomayeah-mcp`)](https://nayuengin.github.io/NomaYeah/docs/mcp.html): CLI options, Fail-Closed security boundaries, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, error codes, and workflow example.
-- [WAV Preservation Contract](https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html): Byte-exact non-`data` RIFF chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence algorithm.
-- [Troubleshooting](https://nayuengin.github.io/NomaYeah/docs/troubleshooting.html): OpenGL & font startup fixes, MSVC/`rc.exe` build fixes, `cargo xtask verify` gates, and known limitations.
-- [License, Security & Support Policy](https://nayuengin.github.io/NomaYeah/docs/project.html): MIT & third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, and v1.4.1 changelog.
-
-## Documentation (Japanese)
-
-- [トップページ（日本語）](https://nayuengin.github.io/NomaYeah/ja/): 製品概要、無音整列図、4 形式表、7 段階保護、MCP 概要、導入手順。
-- [ドキュメント概要](https://nayuengin.github.io/NomaYeah/ja/docs/): 既定動作とガイド一覧。
-- [動作環境と導入](https://nayuengin.github.io/NomaYeah/ja/docs/installation.html): 対応環境、配布物、ソースビルド（Rust 1.95+）、最初の変換、保存先。
-- [無音正規化と 4 形式変換](https://nayuengin.github.io/NomaYeah/ja/docs/conversion.html): RMS 無音検出、4 形式出力仕様、リアルタイム試聴と A/B 比較、C2PA 切替。
-- [タグとジャケットの直接編集](https://nayuengin.github.io/NomaYeah/ja/docs/metadata.html): 19 標準タグ、ジャケット最適化、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo。
-- [MCP サーバー（nomayeah-mcp）](https://nayuengin.github.io/NomaYeah/ja/docs/mcp.html): CLI オプション、Fail-Closed 境界、2 段階コミット、全 18 ツール・3 Resources・3 Prompts・エラーコード。
-- [WAV の保全条件](https://nayuengin.github.io/NomaYeah/ja/docs/wav-preservation.html): RIFF バイト単位保持、対応サンプル形式、4 GiB 上限、無音検出アルゴリズム。
-- [トラブルシューティング](https://nayuengin.github.io/NomaYeah/ja/docs/troubleshooting.html): 実行時・ビルド・品質ゲートの対処法と既知の制約。
-- [ライセンスとサポート方針](https://nayuengin.github.io/NomaYeah/ja/docs/project.html): MIT・LAME LGPL 再リンク手順、脆弱性非公開報告、サポート方針、変更履歴。
+- [Home (English)](https://nayuengin.github.io/NomaYeah/en/): Product overview, alignment diagram, 4-format table, 7-layer save protection, MCP summary, and quickstart.
+- [Overview](https://nayuengin.github.io/NomaYeah/en/docs/): Documentation overview, key defaults, and guide index.
+- [Installation & Build](https://nayuengin.github.io/NomaYeah/en/docs/installation.html): Windows requirements, planned release assets, source build (Rust 1.95+), quickstart, and persistent data locations.
+- [Silence & 4-Format Export](https://nayuengin.github.io/NomaYeah/en/docs/conversion.html): RMS silence normalization, WAV/MP3/OGG Vorbis/FLAC export specs, real-time A/B preview, no-clobber outputs, and C2PA controls.
+- [Direct Tag & Art Editing](https://nayuengin.github.io/NomaYeah/en/docs/metadata.html): 19 standard fields, cover artwork optimization, format template placeholders & functions, WAV dual tag sync, 7-layer protection, and disk Undo journal.
+- [MCP Server (`nomayeah-mcp`)](https://nayuengin.github.io/NomaYeah/en/docs/mcp.html): CLI options, Fail-Closed security boundaries, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, error codes, and workflow example.
+- [WAV Preservation Contract](https://nayuengin.github.io/NomaYeah/en/docs/wav-preservation.html): Byte-exact non-`data` RIFF chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence algorithm.
+- [Troubleshooting](https://nayuengin.github.io/NomaYeah/en/docs/troubleshooting.html): OpenGL & font startup fixes, MSVC/`rc.exe` build fixes, `cargo xtask verify` gates, and known limitations.
+- [License, Security & Support Policy](https://nayuengin.github.io/NomaYeah/en/docs/project.html): MIT & third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, and v1.4.1 changelog.
 
 ## Full Context & Machine-Readable Facts
 
