@@ -49,6 +49,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Exclude build paths from Windows Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+          try {
+            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+            Write-Host "Defender exclusions added: $($paths -join ', ')"
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
+
       - name: Verify required Windows UI and Japanese fonts
         shell: pwsh
         run: |
@@ -81,8 +95,22 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
-          rustup default stable-x86_64-pc-windows-msvc
+          $needInstall = $false
+          if (-not (Get-Command rustc -ErrorAction SilentlyContinue) -or -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $needInstall = $true
+          } else {
+            $active = ((rustup show active-toolchain 2>$null) -join "`n")
+            $installed = @(rustup component list --installed 2>$null)
+            if ($active -notmatch 'stable-x86_64-pc-windows-msvc' -or
+                -not ($installed -match '^rustfmt') -or
+                -not ($installed -match '^clippy')) {
+              $needInstall = $true
+            }
+          }
+          if ($needInstall) {
+            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+            rustup default stable-x86_64-pc-windows-msvc
+          }
           rustc --version
           cargo --version
 
@@ -91,7 +119,8 @@ jobs:
         with:
           workspaces: |
             . -> target
-            xtask -> xtask/target
+            xtask -> target
+          cache-on-failure: true
 
       - name: Install cargo-deny
         uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
@@ -100,7 +129,13 @@ jobs:
 
       - name: Install cargo-packager
         shell: pwsh
-        run: cargo install --locked cargo-packager --version 0.11.8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $current = if (Get-Command cargo-packager -ErrorAction SilentlyContinue) { (cargo-packager --version 2>$null) } else { '' }
+          if ($current -notmatch '0\.11\.8') {
+            cargo install --locked cargo-packager --version 0.11.8
+          }
+          cargo-packager --version
 
       - name: Configure git hooks path
         shell: pwsh
@@ -155,6 +190,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Exclude build paths from Windows Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+          try {
+            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+            Write-Host "Defender exclusions added: $($paths -join ', ')"
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
+
       - name: Verify required Windows UI and Japanese fonts
         shell: pwsh
         run: |
@@ -187,8 +236,22 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
-          rustup default stable-x86_64-pc-windows-msvc
+          $needInstall = $false
+          if (-not (Get-Command rustc -ErrorAction SilentlyContinue) -or -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $needInstall = $true
+          } else {
+            $active = ((rustup show active-toolchain 2>$null) -join "`n")
+            $installed = @(rustup component list --installed 2>$null)
+            if ($active -notmatch 'stable-x86_64-pc-windows-msvc' -or
+                -not ($installed -match '^rustfmt') -or
+                -not ($installed -match '^clippy')) {
+              $needInstall = $true
+            }
+          }
+          if ($needInstall) {
+            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+            rustup default stable-x86_64-pc-windows-msvc
+          }
           rustc --version
           cargo --version
 
@@ -197,7 +260,8 @@ jobs:
         with:
           workspaces: |
             . -> target
-            xtask -> xtask/target
+            xtask -> target
+          cache-on-failure: true
 
       - name: Install cargo-deny
         uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
@@ -206,7 +270,13 @@ jobs:
 
       - name: Install cargo-packager
         shell: pwsh
-        run: cargo install --locked cargo-packager --version 0.11.8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $current = if (Get-Command cargo-packager -ErrorAction SilentlyContinue) { (cargo-packager --version 2>$null) } else { '' }
+          if ($current -notmatch '0\.11\.8') {
+            cargo install --locked cargo-packager --version 0.11.8
+          }
+          cargo-packager --version
 
       - name: Configure git hooks path
         shell: pwsh

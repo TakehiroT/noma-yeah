@@ -154,6 +154,80 @@ const GATES: &[Gate] = &[
     },
 ];
 
+const VERIFY_USAGE: &str = "usage: cargo xtask verify [--gates <name1,name2,...>] [--list-gates]";
+
+pub fn all_gate_names() -> Vec<&'static str> {
+    GATES.iter().map(|gate| gate.name).collect()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum VerifyCliAction {
+    RunAll,
+    RunGates(Vec<String>),
+    ListGates,
+}
+
+fn parse_verify_cli_args(args: &[&str]) -> Result<VerifyCliAction, String> {
+    match args {
+        [] => Ok(VerifyCliAction::RunAll),
+        ["--list-gates"] => Ok(VerifyCliAction::ListGates),
+        ["--help"] | ["-h"] => Err(VERIFY_USAGE.to_owned()),
+        ["--gates", spec] => parse_gate_list(spec).map(VerifyCliAction::RunGates),
+        [single] if single.starts_with("--gates=") => {
+            let spec = single.trim_start_matches("--gates=");
+            parse_gate_list(spec).map(VerifyCliAction::RunGates)
+        }
+        other => Err(format!(
+            "unknown verify argument(s) `{}`\n{VERIFY_USAGE}",
+            other.join(" ")
+        )),
+    }
+}
+
+fn parse_gate_list(spec: &str) -> Result<Vec<String>, String> {
+    let mut names = Vec::new();
+    for raw in spec.split(',') {
+        let name = raw.trim();
+        if name.is_empty() {
+            return Err(format!(
+                "--gates contains an empty gate name\n{VERIFY_USAGE}"
+            ));
+        }
+        if find(name).is_none() {
+            return Err(format!("unknown gate `{name}`"));
+        }
+        if names.iter().any(|existing: &String| existing == name) {
+            return Err(format!("duplicate gate `{name}` in --gates"));
+        }
+        names.push(name.to_owned());
+    }
+    if names.is_empty() {
+        return Err(format!(
+            "--gates requires at least one gate name\n{VERIFY_USAGE}"
+        ));
+    }
+    Ok(names)
+}
+
+pub fn run_cli(args: &[&str]) -> Result<(), String> {
+    match parse_verify_cli_args(args)? {
+        VerifyCliAction::RunAll => run(),
+        VerifyCliAction::ListGates => {
+            for name in all_gate_names() {
+                println!("{name}");
+            }
+            Ok(())
+        }
+        VerifyCliAction::RunGates(names) => {
+            let root = repo_root();
+            check_hooks_path(&root)?;
+            let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+            let gates = resolve_gates(&refs)?;
+            execute(&root, &gates)
+        }
+    }
+}
+
 pub fn run() -> Result<(), String> {
     run_at(&repo_root())
 }
@@ -164,22 +238,35 @@ fn run_at(root: &Path) -> Result<(), String> {
 }
 
 pub fn run_named(names: &[&str]) -> Result<(), String> {
-    let gates = names
+    let gates = resolve_gates(names)?;
+    execute(&repo_root(), &gates)
+}
+
+fn resolve_gates(names: &[&str]) -> Result<Vec<&'static Gate>, String> {
+    names
         .iter()
         .map(|name| find(name).ok_or_else(|| format!("unknown gate `{name}`")))
-        .collect::<Result<Vec<_>, _>>()?;
-    execute(&repo_root(), &gates)
+        .collect()
 }
 
 pub fn find(name: &str) -> Option<&'static Gate> {
     GATES.iter().find(|gate| gate.name == name)
 }
 
-/// Disjoint execution lanes for command gates. Gates inside the same lane share
-/// mutable state (a Cargo target directory or cargo-deny's advisory DB) and run
-/// sequentially; different lanes run concurrently without lock contention.
+/// Fast pure-filesystem builtin gates that fail fast synchronously before any
+/// Cargo subprocesses are spawned. Builtins that invoke Cargo (`third-party-notices`
+/// runs `cargo metadata`, taking 15-27s on cold/warm CI runners) run in a
+/// parallel lane instead so they never block compile/lint/test lanes.
+fn is_fast_sync_builtin(name: &str) -> bool {
+    matches!(name, "stack-policy" | "docs-sync")
+}
+
+/// Disjoint execution lanes for gates run in parallel. Gates inside the same lane
+/// share mutable state (a Cargo target directory or cargo-deny's advisory DB) and
+/// run sequentially; different lanes run concurrently without target-dir contention.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Lane {
+    Notices,
     AppFmt,
     AppCargo,
     XtaskFmt,
@@ -189,6 +276,7 @@ enum Lane {
 
 fn gate_lane(name: &str) -> Lane {
     match name {
+        "third-party-notices" => Lane::Notices,
         "app-rustfmt" => Lane::AppFmt,
         "app-clippy" | "app-test" => Lane::AppCargo,
         "xtask-rustfmt" => Lane::XtaskFmt,
@@ -312,12 +400,14 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
     let total_start = Instant::now();
     let total = gates.len();
 
-    // Run builtin gates (notably `stack-policy`) synchronously first so policy
-    // violations fail fast before spawning any Cargo subprocesses.
-    let mut pending_commands: Vec<(usize, &Gate)> = Vec::new();
+    // Run fast pure-filesystem builtin gates (notably `stack-policy` and `docs-sync`)
+    // synchronously first so policy/doc violations fail fast before spawning any Cargo
+    // subprocesses. Heavier gates (including `third-party-notices`, which shells out to
+    // `cargo metadata`) execute concurrently across disjoint lanes.
+    let mut pending_parallel: Vec<(usize, &Gate)> = Vec::new();
     for (index, gate) in gates.iter().enumerate() {
         match &gate.kind {
-            GateKind::Builtin { description, run } => {
+            GateKind::Builtin { description, run } if is_fast_sync_builtin(gate.name) => {
                 let start = Instant::now();
                 eprintln!("==> [{}/{}] {}: {description}", index + 1, total, gate.name);
                 run(root).map_err(|detail| format!("gate `{}` failed:\n{detail}", gate.name))?;
@@ -329,11 +419,13 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
                     start.elapsed().as_secs_f64()
                 );
             }
-            GateKind::Command { .. } => pending_commands.push((index, gate)),
+            GateKind::Builtin { .. } | GateKind::Command { .. } => {
+                pending_parallel.push((index, gate));
+            }
         }
     }
 
-    let cargo_deny_cli = if pending_commands
+    let cargo_deny_cli = if pending_parallel
         .iter()
         .any(|(_, gate)| gate.name == "xtask-deny")
     {
@@ -342,35 +434,50 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
         CargoDenyCli::RootFlags
     };
 
-    if pending_commands.len() <= 1 {
-        for (index, gate) in pending_commands {
-            let GateKind::Command { program, args, dir } = gate.kind else {
-                unreachable!()
-            };
-            let effective_args = effective_gate_args(gate.name, args, false, cargo_deny_cli);
-            let start = Instant::now();
-            eprintln!(
-                "==> [{}/{}] {}: {program} {}",
-                index + 1,
-                total,
-                gate.name,
-                effective_args.join(" ")
-            );
-            let status = command_for_gate(root, program, &effective_args, dir)
-                .status()
-                .map_err(|error| {
-                    format!("gate `{}`: cannot start `{program}`: {error}", gate.name)
-                })?;
-            if !status.success() {
-                return Err(format!("gate `{}` failed ({status})", gate.name));
+    if pending_parallel.len() <= 1 {
+        for (index, gate) in pending_parallel {
+            match gate.kind {
+                GateKind::Builtin { description, run } => {
+                    let start = Instant::now();
+                    eprintln!("==> [{}/{}] {}: {description}", index + 1, total, gate.name);
+                    run(root)
+                        .map_err(|detail| format!("gate `{}` failed:\n{detail}", gate.name))?;
+                    eprintln!(
+                        "==> [{}/{}] {}: ok ({:.2}s)",
+                        index + 1,
+                        total,
+                        gate.name,
+                        start.elapsed().as_secs_f64()
+                    );
+                }
+                GateKind::Command { program, args, dir } => {
+                    let effective_args =
+                        effective_gate_args(gate.name, args, false, cargo_deny_cli);
+                    let start = Instant::now();
+                    eprintln!(
+                        "==> [{}/{}] {}: {program} {}",
+                        index + 1,
+                        total,
+                        gate.name,
+                        effective_args.join(" ")
+                    );
+                    let status = command_for_gate(root, program, &effective_args, dir)
+                        .status()
+                        .map_err(|error| {
+                            format!("gate `{}`: cannot start `{program}`: {error}", gate.name)
+                        })?;
+                    if !status.success() {
+                        return Err(format!("gate `{}` failed ({status})", gate.name));
+                    }
+                    eprintln!(
+                        "==> [{}/{}] {}: ok ({:.2}s)",
+                        index + 1,
+                        total,
+                        gate.name,
+                        start.elapsed().as_secs_f64()
+                    );
+                }
             }
-            eprintln!(
-                "==> [{}/{}] {}: ok ({:.2}s)",
-                index + 1,
-                total,
-                gate.name,
-                start.elapsed().as_secs_f64()
-            );
         }
         eprintln!(
             "==> {total} gate(s) passed ({:.2}s)",
@@ -379,9 +486,9 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
         return Ok(());
     }
 
-    // Group remaining command gates into disjoint lanes while preserving intra-lane order.
+    // Group remaining gates into disjoint lanes while preserving intra-lane order.
     let mut lanes: Vec<(Lane, Vec<(usize, &Gate)>)> = Vec::new();
-    for item in pending_commands {
+    for item in pending_parallel {
         let lane = gate_lane(item.1.name);
         if let Some((_, list)) = lanes.iter_mut().find(|(l, _)| *l == lane) {
             list.push(item);
@@ -391,7 +498,7 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
     }
 
     eprintln!(
-        "==> running {} command gate(s) across {} parallel lane(s)...",
+        "==> running {} gate(s) across {} parallel lane(s)...",
         lanes.iter().map(|(_, list)| list.len()).sum::<usize>(),
         lanes.len()
     );
@@ -400,7 +507,7 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
         let handles: Vec<_> = lanes
             .into_iter()
             .map(|(_, lane_gates)| {
-                scope.spawn(move || run_command_lane(root, total, &lane_gates, cargo_deny_cli))
+                scope.spawn(move || run_gate_lane(root, total, &lane_gates, cargo_deny_cli))
             })
             .collect();
 
@@ -459,7 +566,7 @@ fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
     Ok(())
 }
 
-fn run_command_lane(
+fn run_gate_lane(
     root: &Path,
     total: usize,
     lane_gates: &[(usize, &Gate)],
@@ -469,45 +576,13 @@ fn run_command_lane(
     let mut advisory_db_fetched = false;
 
     for &(index, gate) in lane_gates {
-        let GateKind::Command { program, args, dir } = gate.kind else {
-            unreachable!()
-        };
-        let effective_args =
-            effective_gate_args(gate.name, args, advisory_db_fetched, cargo_deny_cli);
-        let header = format!(
-            "==> [{}/{}] {}: {program} {}",
-            index + 1,
-            total,
-            gate.name,
-            effective_args.join(" ")
-        );
-        let start = Instant::now();
-        match command_for_gate(root, program, &effective_args, dir).output() {
-            Ok(output) => {
-                let elapsed = start.elapsed();
-                let success = output.status.success();
-                let result = if success {
-                    if gate.name == "app-deny" {
-                        advisory_db_fetched = true;
-                    }
-                    Ok(())
-                } else {
-                    Err(format!("gate `{}` failed ({})", gate.name, output.status))
-                };
-                outcomes.push(GateOutcome {
-                    index,
-                    name: gate.name,
-                    header,
-                    elapsed,
-                    stdout: output.stdout,
-                    stderr: output.stderr,
-                    result,
-                });
-                if !success {
-                    break;
-                }
-            }
-            Err(error) => {
+        match gate.kind {
+            GateKind::Builtin { description, run } => {
+                let header = format!("==> [{}/{}] {}: {description}", index + 1, total, gate.name);
+                let start = Instant::now();
+                let result =
+                    run(root).map_err(|detail| format!("gate `{}` failed:\n{detail}", gate.name));
+                let success = result.is_ok();
                 outcomes.push(GateOutcome {
                     index,
                     name: gate.name,
@@ -515,12 +590,64 @@ fn run_command_lane(
                     elapsed: start.elapsed(),
                     stdout: Vec::new(),
                     stderr: Vec::new(),
-                    result: Err(format!(
-                        "gate `{}`: cannot start `{program}`: {error}",
-                        gate.name
-                    )),
+                    result,
                 });
-                break;
+                if !success {
+                    break;
+                }
+            }
+            GateKind::Command { program, args, dir } => {
+                let effective_args =
+                    effective_gate_args(gate.name, args, advisory_db_fetched, cargo_deny_cli);
+                let header = format!(
+                    "==> [{}/{}] {}: {program} {}",
+                    index + 1,
+                    total,
+                    gate.name,
+                    effective_args.join(" ")
+                );
+                let start = Instant::now();
+                match command_for_gate(root, program, &effective_args, dir).output() {
+                    Ok(output) => {
+                        let elapsed = start.elapsed();
+                        let success = output.status.success();
+                        let result = if success {
+                            if gate.name == "app-deny" {
+                                advisory_db_fetched = true;
+                            }
+                            Ok(())
+                        } else {
+                            Err(format!("gate `{}` failed ({})", gate.name, output.status))
+                        };
+                        outcomes.push(GateOutcome {
+                            index,
+                            name: gate.name,
+                            header,
+                            elapsed,
+                            stdout: output.stdout,
+                            stderr: output.stderr,
+                            result,
+                        });
+                        if !success {
+                            break;
+                        }
+                    }
+                    Err(error) => {
+                        outcomes.push(GateOutcome {
+                            index,
+                            name: gate.name,
+                            header,
+                            elapsed: start.elapsed(),
+                            stdout: Vec::new(),
+                            stderr: Vec::new(),
+                            result: Err(format!(
+                                "gate `{}`: cannot start `{program}`: {error}",
+                                gate.name
+                            )),
+                        });
+                        break;
+                    }
+                }
             }
         }
     }
@@ -771,12 +898,48 @@ mod tests {
 
     #[test]
     fn parallel_lanes_isolate_shared_cargo_targets_and_advisory_db() {
+        assert!(is_fast_sync_builtin("stack-policy"));
+        assert!(is_fast_sync_builtin("docs-sync"));
+        assert!(!is_fast_sync_builtin("third-party-notices"));
+        assert_eq!(gate_lane("third-party-notices"), Lane::Notices);
+        assert_ne!(gate_lane("third-party-notices"), gate_lane("app-test"));
+        assert_ne!(gate_lane("third-party-notices"), gate_lane("xtask-test"));
+        assert_ne!(gate_lane("third-party-notices"), gate_lane("app-deny"));
         assert_eq!(gate_lane("app-clippy"), gate_lane("app-test"));
         assert_eq!(gate_lane("xtask-clippy"), gate_lane("xtask-test"));
         assert_ne!(gate_lane("app-test"), gate_lane("xtask-test"));
         assert_eq!(gate_lane("app-deny"), gate_lane("xtask-deny"));
         assert_ne!(gate_lane("app-deny"), gate_lane("app-test"));
         assert_ne!(gate_lane("app-rustfmt"), gate_lane("xtask-rustfmt"));
+    }
+
+    #[test]
+    fn verify_cli_parses_default_list_and_subset_flags() {
+        assert_eq!(parse_verify_cli_args(&[]), Ok(VerifyCliAction::RunAll));
+        assert_eq!(
+            parse_verify_cli_args(&["--list-gates"]),
+            Ok(VerifyCliAction::ListGates)
+        );
+        assert_eq!(
+            parse_verify_cli_args(&["--gates", "stack-policy,docs-sync,app-rustfmt"]),
+            Ok(VerifyCliAction::RunGates(vec![
+                "stack-policy".to_owned(),
+                "docs-sync".to_owned(),
+                "app-rustfmt".to_owned(),
+            ]))
+        );
+        assert_eq!(
+            parse_verify_cli_args(&["--gates=xtask-test,xtask-deny"]),
+            Ok(VerifyCliAction::RunGates(vec![
+                "xtask-test".to_owned(),
+                "xtask-deny".to_owned(),
+            ]))
+        );
+        assert!(parse_verify_cli_args(&["--gates", ""]).is_err());
+        assert!(parse_verify_cli_args(&["--gates", "stack-policy,"]).is_err());
+        assert!(parse_verify_cli_args(&["--gates", "no-such-gate"]).is_err());
+        assert!(parse_verify_cli_args(&["--gates", "docs-sync,docs-sync"]).is_err());
+        assert!(parse_verify_cli_args(&["--unknown"]).is_err());
     }
 
     #[test]

@@ -134,7 +134,7 @@ cargo run                    # 開発ビルドで起動
 cargo xtask verify
 ```
 
-上記 1 コマンドで全 11 ゲートを順に一括実行する（pre-push hook および `.github/workflows/ci.yml` と同一）：
+上記 1 コマンドで全 11 ゲートを一括実行する（pre-push hook と同一。`.github/workflows/ci.yml` は同一の 11 ゲートを並列 Windows MSVC ジョブで実行し、必須チェック `Verify (Windows MSVC)` に集約する）：
 
 | ステップ | ゲート / コマンド | 備考 |
 | :--- | :--- | :--- |

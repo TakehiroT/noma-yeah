@@ -53,7 +53,7 @@ v1 は Tauri 2 + React（WebView2）だった。v2 で画面も Rust の egui �
 
 ## 3. なぜ CI と Release 公開経路を分離し、`cargo xtask release` に集約しているのか
 
-このアプリは NSIS インストーラーのビルドに加えて、実インストール・GUI/MCP 起動確認・アンインストール残骸検査まで Windows 上で行う必要がある。外部 PR に対する品質検証は `.github/workflows/ci.yml`（`pull_request` / `main` push、権限 `contents: read`・秘密値なし）と定期実行の `.github/workflows/security-audit.yml`（`cargo deny check advisories`）が担い、リリース公開権限は PR 実行環境から完全に分離している。リリース実行系は [`xtask/src/release/mod.rs`](../xtask/src/release/mod.rs)（`cargo xtask release`）へ集約し、Windows ローカルまたは保護された `vX.Y.Z` タグに対する手動ワークフロー（`.github/workflows/release.yml` の `workflow_dispatch`、公開 job のみ `contents: write`）から同じパイプラインを呼ぶ。
+このアプリは NSIS インストーラーのビルドに加えて、実インストール・GUI/MCP 起動確認・アンインストール残骸検査まで Windows 上で行う必要がある。外部 PR に対する品質検証は `.github/workflows/ci.yml`（`pull_request` / `main` push、権限 `contents: read`・秘密値なし、`cargo xtask verify` と同一の 11 ゲートを並列 Windows MSVC ジョブで検証し必須チェック `Verify (Windows MSVC)` に集約）と定期実行の `.github/workflows/security-audit.yml`（`ubuntu-latest` 上で `deny.toml` のクロスプラットフォーム設定に従い `cargo deny check advisories` を実行）が担い、リリース公開権限は PR 実行環境から完全に分離している。リリース実行系は [`xtask/src/release/mod.rs`](../xtask/src/release/mod.rs)（`cargo xtask release`）へ集約し、Windows ローカルまたは保護された `vX.Y.Z` タグに対する手動ワークフロー（`.github/workflows/release.yml` の `workflow_dispatch`、公開 job のみ `contents: write`）から同じパイプラインを呼ぶ。
 このコマンドは clean な `vX.Y.Z` tag checkout を要求し、管理者権限・Node・Python・PowerShell を使わずに次を fail-closed で直列実行する。
 
 1. 事前検証（OS、`git`/`gh`/`cargo`/`cargo-deny`/`cargo-packager`、`Cargo.toml` / `Cargo.lock` / `vX.Y.Z` tag の一致、`gh auth`、`GH_REPO` すり替え防止付きの承認済み公開リポジトリ `nayuengin/NomaYeah`・`PUBLIC` 検証、clean checkout、remote tag と default branch 到達性、既公開 Release の不変性）と排他ロック取得

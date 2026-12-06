@@ -12,20 +12,189 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  verify:
-    name: Verify (Windows MSVC)
+  checks:
+    name: Static, Notices, Deny & xtask (Windows MSVC)
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Exclude build paths from Windows Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+          try {
+            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+            Write-Host "Defender exclusions added: $($paths -join ', ')"
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
+
+      - name: Ensure Rust stable MSVC toolchain and rust-lld
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $needInstall = $false
+          if (-not (Get-Command rustc -ErrorAction SilentlyContinue) -or -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $needInstall = $true
+          } else {
+            $active = ((rustup show active-toolchain 2>$null) -join "`n")
+            $installed = @(rustup component list --installed 2>$null)
+            if ($active -notmatch 'stable-x86_64-pc-windows-msvc' -or
+                -not ($installed -match '^rustfmt') -or
+                -not ($installed -match '^clippy')) {
+              $needInstall = $true
+            }
+          }
+          if ($needInstall) {
+            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+            rustup default stable-x86_64-pc-windows-msvc
+          }
+          $sysroot = (rustc --print sysroot).Trim()
+          $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+          if (-not (Test-Path -LiteralPath $rustLld)) {
+            throw "Bundled rust-lld not found at $rustLld"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            xtask -> target
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER
+
+      - name: Check cached cargo-deny
+        id: cargo_deny
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $found = [bool](Get-Command cargo-deny -ErrorAction SilentlyContinue)
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "installed=$($found.ToString().ToLowerInvariant())" -Encoding utf8NoBOM
+
+      - name: Install cargo-deny
+        if: steps.cargo_deny.outputs.installed != 'true'
+        uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
+        with:
+          tool: cargo-deny
+
+      - name: Configure git hooks path
+        shell: pwsh
+        run: cargo xtask install-hooks
+
+      - name: Run static, notices, deny, and xtask quality gates
+        shell: pwsh
+        run: cargo xtask verify --gates stack-policy,docs-sync,third-party-notices,app-rustfmt,app-deny,xtask-rustfmt,xtask-clippy,xtask-test,xtask-deny
+
+  clippy:
+    name: App Clippy (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Exclude build paths from Windows Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+          try {
+            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+            Write-Host "Defender exclusions added: $($paths -join ', ')"
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
+
+      - name: Ensure Rust stable MSVC toolchain and rust-lld
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $needInstall = $false
+          if (-not (Get-Command rustc -ErrorAction SilentlyContinue) -or -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $needInstall = $true
+          } else {
+            $active = ((rustup show active-toolchain 2>$null) -join "`n")
+            $installed = @(rustup component list --installed 2>$null)
+            if ($active -notmatch 'stable-x86_64-pc-windows-msvc' -or
+                -not ($installed -match '^rustfmt') -or
+                -not ($installed -match '^clippy')) {
+              $needInstall = $true
+            }
+          }
+          if ($needInstall) {
+            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+            rustup default stable-x86_64-pc-windows-msvc
+          }
+          $sysroot = (rustc --print sysroot).Trim()
+          $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+          if (-not (Test-Path -LiteralPath $rustLld)) {
+            throw "Bundled rust-lld not found at $rustLld"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER
+
+      - name: Run app-clippy quality gate
+        shell: pwsh
+        run: cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings
+
+  test-unit-matrix:
+    name: App Unit Tests - UI Matrix (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Exclude build paths from Windows Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+          try {
+            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+            Write-Host "Defender exclusions added: $($paths -join ', ')"
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
 
       - name: Verify required Windows UI and Japanese fonts
         shell: pwsh
@@ -56,31 +225,280 @@ jobs:
           }
           Write-Host "Fonts OK: Latin=$($latinRequired -join ', '); JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
 
-      - name: Ensure Rust stable MSVC toolchain
+      - name: Ensure Rust stable MSVC toolchain and rust-lld
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
-          rustup default stable-x86_64-pc-windows-msvc
+          $needInstall = $false
+          if (-not (Get-Command rustc -ErrorAction SilentlyContinue) -or -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $needInstall = $true
+          } else {
+            $active = ((rustup show active-toolchain 2>$null) -join "`n")
+            $installed = @(rustup component list --installed 2>$null)
+            if ($active -notmatch 'stable-x86_64-pc-windows-msvc' -or
+                -not ($installed -match '^rustfmt') -or
+                -not ($installed -match '^clippy')) {
+              $needInstall = $true
+            }
+          }
+          if ($needInstall) {
+            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+            rustup default stable-x86_64-pc-windows-msvc
+          }
+          $sysroot = (rustc --print sysroot).Trim()
+          $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+          if (-not (Test-Path -LiteralPath $rustLld)) {
+            throw "Bundled rust-lld not found at $rustLld"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
           rustc --version
           cargo --version
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: |
-            . -> target
-            xtask -> xtask/target
+          workspaces: . -> target
+          shared-key: app-test-lib
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER
 
-      - name: Install cargo-deny
-        uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
+      - name: Run app-test quality gate (lib UI matrix)
+        shell: pwsh
+        run: cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests
+
+  test-unit-core:
+    name: App Unit Tests - Core & UI (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          tool: cargo-deny
+          persist-credentials: false
 
-      - name: Configure git hooks path
+      - name: Exclude build paths from Windows Defender
         shell: pwsh
-        run: cargo xtask install-hooks
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+          try {
+            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+            Write-Host "Defender exclusions added: $($paths -join ', ')"
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
 
-      - name: Run quality gates (cargo xtask verify)
+      - name: Verify required Windows UI and Japanese fonts
         shell: pwsh
-        run: cargo xtask verify
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fontsDir = Join-Path $env:WINDIR 'Fonts'
+          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
+          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
+          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
+
+          foreach ($font in $latinRequired) {
+            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
+              throw "Missing required Windows Latin font: $fontsDir\$font"
+            }
+          }
+
+          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
+            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
+            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          }
+
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
+          }
+          Write-Host "Fonts OK: Latin=$($latinRequired -join ', '); JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
+
+      - name: Ensure Rust stable MSVC toolchain and rust-lld
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $needInstall = $false
+          if (-not (Get-Command rustc -ErrorAction SilentlyContinue) -or -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $needInstall = $true
+          } else {
+            $active = ((rustup show active-toolchain 2>$null) -join "`n")
+            $installed = @(rustup component list --installed 2>$null)
+            if ($active -notmatch 'stable-x86_64-pc-windows-msvc' -or
+                -not ($installed -match '^rustfmt') -or
+                -not ($installed -match '^clippy')) {
+              $needInstall = $true
+            }
+          }
+          if ($needInstall) {
+            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+            rustup default stable-x86_64-pc-windows-msvc
+          }
+          $sysroot = (rustc --print sysroot).Trim()
+          $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+          if (-not (Test-Path -LiteralPath $rustLld)) {
+            throw "Bundled rust-lld not found at $rustLld"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test-lib
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER
+
+      - name: Run app-test quality gate (lib non-matrix)
+        shell: pwsh
+        run: cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests
+
+  test-integration:
+    name: App Integration & Doc Tests (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Exclude build paths from Windows Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+          try {
+            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+            Write-Host "Defender exclusions added: $($paths -join ', ')"
+          } catch {
+            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+          }
+
+      - name: Verify required Windows UI and Japanese fonts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fontsDir = Join-Path $env:WINDIR 'Fonts'
+          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
+          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
+          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
+
+          foreach ($font in $latinRequired) {
+            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
+              throw "Missing required Windows Latin font: $fontsDir\$font"
+            }
+          }
+
+          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
+            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
+            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          }
+
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
+          }
+          Write-Host "Fonts OK: Latin=$($latinRequired -join ', '); JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
+
+      - name: Ensure Rust stable MSVC toolchain and rust-lld
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $needInstall = $false
+          if (-not (Get-Command rustc -ErrorAction SilentlyContinue) -or -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $needInstall = $true
+          } else {
+            $active = ((rustup show active-toolchain 2>$null) -join "`n")
+            $installed = @(rustup component list --installed 2>$null)
+            if ($active -notmatch 'stable-x86_64-pc-windows-msvc' -or
+                -not ($installed -match '^rustfmt') -or
+                -not ($installed -match '^clippy')) {
+              $needInstall = $true
+            }
+          }
+          if ($needInstall) {
+            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+            rustup default stable-x86_64-pc-windows-msvc
+          }
+          $sysroot = (rustc --print sysroot).Trim()
+          $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+          if (-not (Test-Path -LiteralPath $rustLld)) {
+            throw "Bundled rust-lld not found at $rustLld"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER
+
+      - name: Run app-test quality gate (bins, integration tests, examples, doc-tests)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo test --manifest-path Cargo.toml --bins --test '*' --examples
+          cargo test --manifest-path Cargo.toml --doc
+
+  verify:
+    name: Verify (Windows MSVC)
+    needs:
+      - checks
+      - clippy
+      - test-unit-matrix
+      - test-unit-core
+      - test-integration
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all 11 quality gates passed
+        shell: bash
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          CLIPPY_RESULT: ${{ needs.clippy.result }}
+          TEST_UNIT_MATRIX_RESULT: ${{ needs.test-unit-matrix.result }}
+          TEST_UNIT_CORE_RESULT: ${{ needs.test-unit-core.result }}
+          TEST_INTEGRATION_RESULT: ${{ needs.test-integration.result }}
+        run: |
+          set -euo pipefail
+          echo "Gate job results:"
+          echo "  checks:           ${CHECKS_RESULT}"
+          echo "  clippy:           ${CLIPPY_RESULT}"
+          echo "  test-unit-matrix: ${TEST_UNIT_MATRIX_RESULT}"
+          echo "  test-unit-core:   ${TEST_UNIT_CORE_RESULT}"
+          echo "  test-integration: ${TEST_INTEGRATION_RESULT}"
+          for result in \
+            "${CHECKS_RESULT}" \
+            "${CLIPPY_RESULT}" \
+            "${TEST_UNIT_MATRIX_RESULT}" \
+            "${TEST_UNIT_CORE_RESULT}" \
+            "${TEST_INTEGRATION_RESULT}"; do
+            if [ "${result}" != "success" ]; then
+              echo "::error::One or more required CI verification jobs did not succeed."
+              exit 1
+            fi
+          done
+          echo "All 11 quality gates passed."

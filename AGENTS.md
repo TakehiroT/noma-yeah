@@ -135,7 +135,7 @@ cargo xtask release --tag vX.Y.Z --validate-only
 AI メンテナは PR をレビューする際、以下をすべて確認する。PR での AI 利用申告を確認したら `PR: AI Authored` の付与状態を整え、レビュー完了時に `PR: AI Reviewed` を付与する。[`.github/CODEOWNERS`](.github/CODEOWNERS) に列挙された重要パスに触れる PR や判断に迷う PR には `Status: Needs Human` を付与し、`@nayuengin` の確認・判断へエスカレーションする。
 
 1. **CI・品質ゲートの全通過**:
-   - `.github/workflows/ci.yml`（`Verify (Windows MSVC)`: `cargo xtask verify` 全 11 ゲート — `stack-policy` / `docs-sync` / `third-party-notices` / アプリ＆`xtask` の `fmt`・`clippy --all-targets --all-features -D warnings`・`test`・`cargo deny`）が緑であること。
+   - `.github/workflows/ci.yml`（必須チェック `Verify (Windows MSVC)`: `cargo xtask verify` と同等の全 11 ゲート — `stack-policy` / `docs-sync` / `third-party-notices` / アプリ＆`xtask` の `fmt`・`clippy --all-targets --all-features -D warnings`・`test`・`cargo deny` を並列 Windows MSVC ジョブで検証し `Verify (Windows MSVC)` で集約）が緑であること。
 2. **技術契約と信頼境界**: 2 節の 5 契約および [`docs/WAV_PRESERVATION.md`](docs/WAV_PRESERVATION.md)・[`docs/MCP_REFERENCE.md`](docs/MCP_REFERENCE.md)・[`SECURITY.md`](SECURITY.md) の信頼境界を破っていないこと。
 3. **CODEOWNERS と重要パスの確認**:
    - [`.github/CODEOWNERS`](.github/CODEOWNERS) は重要パスの所有情報（および外部 PR 時の通知先）として管理しており、GitHub のマージ条件としての Code Owner レビュー必須は設けない。

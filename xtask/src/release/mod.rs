@@ -1798,7 +1798,8 @@ mod tests {
             "labeler.yml must read .github/labeler.yml"
         );
 
-        // CI workflow: Windows MSVC verify on PR + main push, read-only, zero secrets, JP fonts checked.
+        // CI workflow: parallel Windows MSVC jobs aggregated by required `Verify (Windows MSVC)`,
+        // read-only, zero secrets, JP fonts checked, full 11-gate parity with `cargo xtask verify`.
         assert!(
             ci.contains("pull_request:"),
             "ci.yml must run on pull_request"
@@ -1806,6 +1807,10 @@ mod tests {
         assert!(
             ci.contains("push:") && ci.contains("- main"),
             "ci.yml must run on main push"
+        );
+        assert!(
+            ci.contains("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}"),
+            "ci.yml must cancel superseded non-main runs while never canceling main pushes"
         );
         assert!(
             ci.contains("runs-on: windows-latest"),
@@ -1834,8 +1839,62 @@ mod tests {
             "ci.yml must configure git hooks path"
         );
         assert!(
-            ci.contains("cargo xtask verify"),
-            "ci.yml must run cargo xtask verify"
+            ci.contains("cargo xtask verify --gates "),
+            "ci.yml must run cargo xtask verify for static/notices/deny/xtask gates"
+        );
+        assert!(
+            ci.contains("name: Verify (Windows MSVC)") && ci.contains("if: always()"),
+            "ci.yml must expose the required `Verify (Windows MSVC)` aggregator job with `if: always()`"
+        );
+        for required_job in [
+            "- checks",
+            "- clippy",
+            "- test-unit-matrix",
+            "- test-unit-core",
+            "- test-integration",
+        ] {
+            assert!(
+                ci.contains(required_job),
+                "ci.yml `Verify (Windows MSVC)` aggregator must depend on `{required_job}`"
+            );
+        }
+        // Verify 11-gate parity: 9 gates in `cargo xtask verify --gates ...`, plus `app-clippy`
+        // and the exact mathematical partition of `app-test` (lib matrix + lib non-matrix + non-lib + doc).
+        let gates_line = ci
+            .lines()
+            .find_map(|line| {
+                line.split_once("cargo xtask verify --gates ")
+                    .map(|(_, rest)| rest.trim())
+            })
+            .expect("ci.yml must pass explicit gate list to `cargo xtask verify --gates`");
+        let mut covered_gates: Vec<&str> = gates_line.split(',').map(str::trim).collect();
+        assert!(
+            ci.contains("cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings"),
+            "ci.yml clippy job must match `app-clippy` gate arguments verbatim"
+        );
+        covered_gates.push("app-clippy");
+        assert!(
+            ci.contains("cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests")
+                && ci.contains("cargo test --manifest-path Cargo.toml --bins --test '*' --examples")
+                && ci.contains("cargo test --manifest-path Cargo.toml --doc"),
+            "ci.yml test jobs must partition 100% of `app-test` (lib matrix + lib non-matrix + bins/integration/examples + doc)"
+        );
+        covered_gates.push("app-test");
+        covered_gates.sort_unstable();
+        let mut expected_gates = verify::all_gate_names();
+        expected_gates.sort_unstable();
+        assert_eq!(
+            covered_gates, expected_gates,
+            "ci.yml must cover every single gate in `verify::GATES` without omission"
+        );
+        assert!(
+            !ci.contains("xtask -> xtask/target") && !release.contains("xtask -> xtask/target"),
+            "rust-cache workspaces must map `xtask -> target` (relative to workspace dir), not `xtask -> xtask/target`"
+        );
+        assert!(
+            ci.contains("cache-on-failure: true") && release.contains("cache-on-failure: true"),
+            "ci.yml and release.yml must preserve dependency caches on failure"
         );
 
         // Scheduled security-audit workflow: cargo-deny advisories on both manifests, read-only, zero secrets.
