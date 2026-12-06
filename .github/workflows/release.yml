@@ -1,14 +1,17 @@
 name: Release
 
 on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Protected release tag to build or publish (format: vX.Y.Z)'
-        required: true
+        description: 'Protected release tag (vX.Y.Z; optional when dispatched on a vX.Y.Z tag or a commit with a unique vX.Y.Z tag)'
+        required: false
         type: string
       publish:
-        description: 'Publish the GitHub Release (unchecked runs read-only dry-run build + smoke without uploading)'
+        description: 'Publish the GitHub Release on manual dispatch (unchecked runs read-only dry-run build + smoke without uploading)'
         required: false
         type: boolean
         default: false
@@ -16,7 +19,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: release
+  group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -27,78 +30,93 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+    outputs:
+      tag: ${{ steps.resolve_tag.outputs.tag }}
     env:
       CARGO_TERM_COLOR: always
     steps:
-      - name: Validate release tag input
-        id: validate_tag
+      - name: Resolve release tag before checkout
+        id: pre_tag
         shell: pwsh
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
-            throw "Invalid release tag '$($env:RELEASE_TAG)': expected vX.Y.Z"
-          }
-          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "tag=$($env:RELEASE_TAG)" -Encoding utf8NoBOM
+          $tagPattern = '^v[0-9]+\.[0-9]+\.[0-9]+$'
+          $resolvedTag = ''
+          $checkoutRef = ''
 
-      - name: Checkout protected release tag
+          if ($env:EVENT_NAME -eq 'push') {
+            if ($env:REF_TYPE -ne 'tag' -or $env:REF_NAME -notmatch $tagPattern) {
+              throw "Push trigger requires a vX.Y.Z tag (got ref_type='$($env:REF_TYPE)', ref_name='$($env:REF_NAME)')"
+            }
+            $resolvedTag = $env:REF_NAME
+            $checkoutRef = "refs/tags/$resolvedTag"
+          } else {
+            $inputTag = if ($env:INPUT_TAG) { $env:INPUT_TAG.Trim() } else { '' }
+            if ($inputTag) {
+              if ($inputTag -notmatch $tagPattern) {
+                throw "Invalid release tag input '$inputTag': expected vX.Y.Z"
+              }
+              if ($env:REF_TYPE -eq 'tag' -and $env:REF_NAME -ne $inputTag) {
+                throw "Dispatched tag ref '$($env:REF_NAME)' does not match input tag '$inputTag'"
+              }
+              $resolvedTag = $inputTag
+              $checkoutRef = "refs/tags/$resolvedTag"
+            } elseif ($env:REF_TYPE -eq 'tag') {
+              if ($env:REF_NAME -notmatch $tagPattern) {
+                throw "Invalid dispatched tag ref '$($env:REF_NAME)': expected vX.Y.Z"
+              }
+              $resolvedTag = $env:REF_NAME
+              $checkoutRef = "refs/tags/$resolvedTag"
+            }
+          }
+
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "tag=$resolvedTag" -Encoding utf8NoBOM
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "ref=$checkoutRef" -Encoding utf8NoBOM
+
+      - name: Checkout protected release tag or ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ steps.validate_tag.outputs.tag }}
+          ref: ${{ steps.pre_tag.outputs.ref }}
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Prepare Windows build environment
+      - name: Finalize release tag
+        id: resolve_tag
         shell: pwsh
+        env:
+          PRE_TAG: ${{ steps.pre_tag.outputs.tag }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
+          $tagPattern = '^v[0-9]+\.[0-9]+\.[0-9]+$'
+          $tag = $env:PRE_TAG
 
-          $fontsDir = Join-Path $env:WINDIR 'Fonts'
-          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
-          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
-          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
-          foreach ($font in $latinRequired) {
-            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
-              throw "Missing required Windows Latin font: $fontsDir\$font"
+          if (-not $tag) {
+            $matchingTags = @(git tag --points-at HEAD | ForEach-Object { $_.Trim() } | Where-Object { $_ -match $tagPattern })
+            if ($matchingTags.Count -ne 1) {
+              throw "Release tag could not be uniquely determined from HEAD (found $($matchingTags.Count) matching vX.Y.Z tag(s)). Dispatch from a vX.Y.Z tag or pass the 'tag' input."
             }
-          }
-          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
-            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
-            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          }
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
+            $tag = $matchingTags[0]
+            git checkout --detach "refs/tags/$tag"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath (Join-Path $sysroot 'bin\rustfmt.exe')) -and
-            (Test-Path -LiteralPath (Join-Path $sysroot 'bin\cargo-clippy.exe'))
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($tag -notmatch $tagPattern) {
+            throw "Invalid resolved release tag '$tag': expected vX.Y.Z"
           }
-          rustc --version
-          cargo --version
+          Write-Host "Resolved release tag: $tag"
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "tag=$tag" -Encoding utf8NoBOM
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          components: rustfmt,clippy
+          linker: default
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -106,6 +124,8 @@ jobs:
           workspaces: |
             . -> target
             xtask -> target
+          shared-key: release-dist
+          save-if: true
           cache-on-failure: true
 
       - name: Check cached cargo-deny
@@ -129,6 +149,7 @@ jobs:
           $current = if (Get-Command cargo-packager -ErrorAction SilentlyContinue) { (cargo-packager --version 2>$null) } else { '' }
           if ($current -notmatch '0\.11\.8') {
             cargo install --locked cargo-packager --version 0.11.8
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           cargo-packager --version
 
@@ -136,28 +157,24 @@ jobs:
         shell: pwsh
         run: cargo xtask install-hooks
 
-      - name: Run release preflight or dry-run build via xtask
+      - name: Run read-only dry-run build and installer smoke via xtask
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.validate_tag.outputs.tag }}
-          PUBLISH_REQUESTED: ${{ inputs.publish }}
+          RELEASE_TAG: ${{ steps.resolve_tag.outputs.tag }}
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:PUBLISH_REQUESTED -eq 'true') {
-            cargo xtask release --tag "$env:RELEASE_TAG" --validate-only
-          } else {
-            cargo xtask release --tag "$env:RELEASE_TAG" --no-upload
-            Get-ChildItem -LiteralPath 'release-assets' -File | Sort-Object Name | ForEach-Object {
-              $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
-              Write-Host "$hash  $($_.Name) ($($_.Length) bytes)"
-            }
+          cargo xtask release --tag "$env:RELEASE_TAG" --no-upload
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem -LiteralPath 'release-assets' -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+            Write-Host "$hash  $($_.Name) ($($_.Length) bytes)"
           }
 
   publish:
     name: Publish Public GitHub Release
     needs: prepare
-    if: ${{ inputs.publish == true && github.repository == 'nayuengin/NomaYeah' }}
+    if: ${{ github.repository == 'nayuengin/NomaYeah' && (github.event_name == 'push' || inputs.publish == true) }}
     environment: release
     runs-on: windows-latest
     timeout-minutes: 60
@@ -166,11 +183,11 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
     steps:
-      - name: Validate release tag input
+      - name: Validate resolved release tag
         id: validate_tag
         shell: pwsh
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
@@ -186,55 +203,11 @@ jobs:
           persist-credentials: false
 
       - name: Prepare Windows build environment
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
-
-          $fontsDir = Join-Path $env:WINDIR 'Fonts'
-          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
-          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
-          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
-          foreach ($font in $latinRequired) {
-            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
-              throw "Missing required Windows Latin font: $fontsDir\$font"
-            }
-          }
-          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
-            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
-            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          }
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
-          }
-
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath (Join-Path $sysroot 'bin\rustfmt.exe')) -and
-            (Test-Path -LiteralPath (Join-Path $sysroot 'bin\cargo-clippy.exe'))
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          rustc --version
-          cargo --version
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          components: rustfmt,clippy
+          linker: default
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -242,6 +215,8 @@ jobs:
           workspaces: |
             . -> target
             xtask -> target
+          shared-key: release-dist
+          save-if: false
           cache-on-failure: true
 
       - name: Check cached cargo-deny
@@ -265,6 +240,7 @@ jobs:
           $current = if (Get-Command cargo-packager -ErrorAction SilentlyContinue) { (cargo-packager --version 2>$null) } else { '' }
           if ($current -notmatch '0\.11\.8') {
             cargo install --locked cargo-packager --version 0.11.8
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           cargo-packager --version
 
@@ -280,3 +256,4 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           cargo xtask release --tag "$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

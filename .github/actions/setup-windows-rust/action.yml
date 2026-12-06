@@ -1,0 +1,154 @@
+name: Setup Windows Rust Build Environment
+description: >-
+  Configures Defender exclusions, optional Windows UI/Japanese fonts, direct
+  Rust stable MSVC toolchain PATH (bypassing rustup proxy shims), optional
+  bundled rust-lld linker, and optional CI-only CARGO_HOME/config.toml
+  opt-level overrides.
+
+inputs:
+  fonts:
+    description: 'Verify Windows Latin + Japanese UI fonts ("true" or "false")'
+    required: false
+    default: 'false'
+  components:
+    description: 'Comma-separated required Rust components (e.g. "rustfmt,clippy", "clippy", or "")'
+    required: false
+    default: ''
+  linker:
+    description: 'Linker selection ("rust-lld" for CI dev/test/clippy, or "default" for MSVC release builds)'
+    required: false
+    default: 'default'
+  opt-profile:
+    description: 'CI-only CARGO_HOME/config.toml profile override ("none", "clippy-opt0", or "test-fast-cold")'
+    required: false
+    default: 'none'
+
+runs:
+  using: composite
+  steps:
+    - name: Prepare Windows Rust environment
+      shell: pwsh
+      env:
+        SETUP_FONTS: ${{ inputs.fonts }}
+        SETUP_COMPONENTS: ${{ inputs.components }}
+        SETUP_LINKER: ${{ inputs.linker }}
+        SETUP_OPT_PROFILE: ${{ inputs.opt-profile }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+
+        $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+        $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+        $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
+        try {
+          Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
+          Write-Host "Defender exclusions added: $($paths -join ', ')"
+        } catch {
+          Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
+        }
+
+        if ($env:SETUP_FONTS -eq 'true') {
+          $fontsDir = Join-Path $env:WINDIR 'Fonts'
+          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
+          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
+          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
+          foreach ($font in $latinRequired) {
+            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
+              throw "Missing required Windows Latin font: $fontsDir\$font"
+            }
+          }
+          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
+            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
+            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          }
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
+          }
+          Write-Host "Fonts OK: JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
+        }
+
+        $components = @($env:SETUP_COMPONENTS -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        $toolchainDir = Join-Path $rustupHome 'toolchains\stable-x86_64-pc-windows-msvc'
+        $toolchainBin = Join-Path $toolchainDir 'bin'
+        $rustcExe = Join-Path $toolchainBin 'rustc.exe'
+        $cargoExe = Join-Path $toolchainBin 'cargo.exe'
+        $rustLld = Join-Path $toolchainDir 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+
+        $ready = (Test-Path -LiteralPath $rustcExe) -and (Test-Path -LiteralPath $cargoExe)
+        if ($ready -and $env:SETUP_LINKER -eq 'rust-lld') {
+          $ready = Test-Path -LiteralPath $rustLld
+        }
+        if ($ready -and ($components -contains 'rustfmt')) {
+          $ready = Test-Path -LiteralPath (Join-Path $toolchainBin 'rustfmt.exe')
+        }
+        if ($ready -and ($components -contains 'clippy')) {
+          $ready = Test-Path -LiteralPath (Join-Path $toolchainBin 'cargo-clippy.exe')
+        }
+
+        if (-not $ready) {
+          $installArgs = @('toolchain', 'install', 'stable', '--target', 'x86_64-pc-windows-msvc', '--profile', 'minimal', '--no-self-update')
+          foreach ($comp in $components) {
+            $installArgs += @('--component', $comp)
+          }
+          & rustup @installArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & rustup default stable-x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $toolchainDir = (rustc --print sysroot).Trim()
+          $toolchainBin = Join-Path $toolchainDir 'bin'
+          $rustcExe = Join-Path $toolchainBin 'rustc.exe'
+          $rustLld = Join-Path $toolchainDir 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
+        }
+
+        # Prepend direct toolchain bin so subsequent steps bypass rustup proxy shims.
+        Add-Content -LiteralPath $env:GITHUB_PATH -Value $toolchainBin -Encoding utf8NoBOM
+        if ($env:SETUP_LINKER -eq 'rust-lld') {
+          if (-not (Test-Path -LiteralPath $rustLld)) {
+            throw "Bundled rust-lld not found at $rustLld"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
+        }
+
+        if ($env:SETUP_OPT_PROFILE -eq 'clippy-opt0') {
+          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
+          @'
+        [profile.dev.package."*"]
+        opt-level = 0
+        '@ | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
+        } elseif ($env:SETUP_OPT_PROFILE -eq 'test-fast-cold') {
+          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
+          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
+          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
+            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
+          }
+          # Compile-time proc-macros/build-deps + dead-at-test-time desktop windowing/OS
+          # host crates and thin Win32 FFI bindings do not execute in headless tests; keep
+          # all active UI/text/DSP/codec/serialization runtime crates at Cargo.toml opt-level=2.
+          $optZeroCrates = @(
+            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
+            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
+            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
+            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
+            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
+            'gl_generator','winresource','xml-rs','cc','built',
+            'glutin_wgl_sys','glutin_egl_sys','glutin','glutin-winit','winit',
+            'egui-winit','egui_glow','glow','accesskit_winit','accesskit_windows',
+            'rfd','arboard','clipboard-win','cpal','opener',
+            'windows','windows-sys','windows-core'
+          )
+          $cfgLines = @()
+          foreach ($c in $optZeroCrates) {
+            if ($lockNames.Contains($c)) {
+              $cfgLines += "[profile.dev.package.`"$c`"]"
+              $cfgLines += 'opt-level = 0'
+            }
+          }
+          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
+        } elseif ($env:SETUP_OPT_PROFILE -ne 'none') {
+          throw "Unsupported opt-profile input: '$($env:SETUP_OPT_PROFILE)'"
+        }
+
+        & $rustcExe --version

@@ -29,41 +29,10 @@ jobs:
           persist-credentials: false
 
       - name: Prepare Windows build environment
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
-
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $rustLld = if ($sysroot) { Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe' } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath $rustLld) -and
-            (Test-Path -LiteralPath (Join-Path $sysroot 'bin\rustfmt.exe')) -and
-            (Test-Path -LiteralPath (Join-Path $sysroot 'bin\cargo-clippy.exe'))
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $sysroot = (rustc --print sysroot).Trim()
-            $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
-          }
-          if (-not (Test-Path -LiteralPath $rustLld)) {
-            throw "Bundled rust-lld not found at $rustLld"
-          }
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
-          rustc --version
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          components: rustfmt,clippy
+          linker: rust-lld
 
       - name: Cache Cargo dependencies
         id: rust_cache
@@ -136,40 +105,11 @@ jobs:
           persist-credentials: false
 
       - name: Prepare Windows build environment
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
-
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $rustLld = if ($sysroot) { Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe' } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath $rustLld) -and
-            (Test-Path -LiteralPath (Join-Path $sysroot 'bin\cargo-clippy.exe'))
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --component clippy --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $sysroot = (rustc --print sysroot).Trim()
-            $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
-          }
-          if (-not (Test-Path -LiteralPath $rustLld)) {
-            throw "Bundled rust-lld not found at $rustLld"
-          }
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
-          rustc --version
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          components: clippy
+          linker: rust-lld
+          opt-profile: clippy-opt0
 
       - name: Cache Cargo dependencies
         id: rust_cache
@@ -185,14 +125,8 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
-          @'
-          [profile.dev.package."*"]
-          opt-level = 0
-          '@ | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
-
           if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -206,14 +140,15 @@ jobs:
           cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-  test-unit-matrix-screens:
-    name: App Unit Tests - UI Matrix Screens (Windows MSVC)
+  test-unit-matrix-ink:
+    name: App Unit Tests - UI Matrix Ink (Windows MSVC)
     runs-on: windows-latest
     timeout-minutes: 25
     env:
       CARGO_TERM_COLOR: always
       CARGO_PROFILE_DEV_DEBUG: "0"
-      CI_CARGO_OPT_PROFILE: test-procmacro-opt0
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: matrix
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -221,61 +156,11 @@ jobs:
           persist-credentials: false
 
       - name: Prepare Windows build environment
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
-
-          $fontsDir = Join-Path $env:WINDIR 'Fonts'
-          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
-          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
-          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
-          foreach ($font in $latinRequired) {
-            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
-              throw "Missing required Windows Latin font: $fontsDir\$font"
-            }
-          }
-          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
-            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
-            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          }
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
-          }
-          Write-Host "Fonts OK: JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
-
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $rustLld = if ($sysroot) { Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe' } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath $rustLld)
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $sysroot = (rustc --print sysroot).Trim()
-            $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
-          }
-          if (-not (Test-Path -LiteralPath $rustLld)) {
-            throw "Bundled rust-lld not found at $rustLld"
-          }
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
-          rustc --version
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
 
       - name: Cache Cargo dependencies
         id: rust_cache
@@ -287,35 +172,14 @@ jobs:
           cache-on-failure: true
           env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
 
-      - name: Run app-test quality gate (lib UI matrix 38-screen sweep)
+      - name: Run app-test quality gate (lib UI matrix 38-screen sweep, Ink theme)
         shell: pwsh
         env:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgLines = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgLines += "[profile.dev.package.`"$c`"]"
-              $cfgLines += 'opt-level = 0'
-            }
-          }
-          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
-
           if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -326,7 +190,60 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes
+          cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_ink
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-unit-matrix-paper:
+    name: App Unit Tests - UI Matrix Paper (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: matrix
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: false
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (lib UI matrix 38-screen sweep, Paper theme)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_paper
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   test-unit-matrix-rest:
@@ -336,7 +253,8 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_PROFILE_DEV_DEBUG: "0"
-      CI_CARGO_OPT_PROFILE: test-procmacro-opt0
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: matrix
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -344,61 +262,11 @@ jobs:
           persist-credentials: false
 
       - name: Prepare Windows build environment
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
-
-          $fontsDir = Join-Path $env:WINDIR 'Fonts'
-          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
-          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
-          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
-          foreach ($font in $latinRequired) {
-            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
-              throw "Missing required Windows Latin font: $fontsDir\$font"
-            }
-          }
-          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
-            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
-            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          }
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
-          }
-          Write-Host "Fonts OK: JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
-
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $rustLld = if ($sysroot) { Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe' } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath $rustLld)
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $sysroot = (rustc --print sysroot).Trim()
-            $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
-          }
-          if (-not (Test-Path -LiteralPath $rustLld)) {
-            throw "Bundled rust-lld not found at $rustLld"
-          }
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
-          rustc --version
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
 
       - name: Cache Cargo dependencies
         id: rust_cache
@@ -416,29 +284,8 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgLines = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgLines += "[profile.dev.package.`"$c`"]"
-              $cfgLines += 'opt-level = 0'
-            }
-          }
-          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
-
           if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -449,17 +296,18 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes
+          cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_ink --skip ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_paper
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-  test-unit-core:
-    name: App Unit Tests - Core & UI (Windows MSVC)
+  test-unit-ui:
+    name: App Unit Tests - UI Suite (Windows MSVC)
     runs-on: windows-latest
     timeout-minutes: 25
     env:
       CARGO_TERM_COLOR: always
       CARGO_PROFILE_DEV_DEBUG: "0"
-      CI_CARGO_OPT_PROFILE: test-procmacro-opt0
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: ui-tests
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -467,61 +315,11 @@ jobs:
           persist-credentials: false
 
       - name: Prepare Windows build environment
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
-
-          $fontsDir = Join-Path $env:WINDIR 'Fonts'
-          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
-          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
-          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
-          foreach ($font in $latinRequired) {
-            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
-              throw "Missing required Windows Latin font: $fontsDir\$font"
-            }
-          }
-          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
-            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
-            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          }
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
-          }
-          Write-Host "Fonts OK: JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
-
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $rustLld = if ($sysroot) { Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe' } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath $rustLld)
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $sysroot = (rustc --print sysroot).Trim()
-            $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
-          }
-          if (-not (Test-Path -LiteralPath $rustLld)) {
-            throw "Bundled rust-lld not found at $rustLld"
-          }
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
-          rustc --version
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
 
       - name: Cache Cargo dependencies
         id: rust_cache
@@ -533,35 +331,14 @@ jobs:
           cache-on-failure: true
           env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
 
-      - name: Run app-test quality gate (lib non-matrix)
+      - name: Run app-test quality gate (lib ui::tests)
         shell: pwsh
         env:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgLines = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgLines += "[profile.dev.package.`"$c`"]"
-              $cfgLines += 'opt-level = 0'
-            }
-          }
-          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
-
           if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -572,7 +349,60 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests
+          cargo test --manifest-path Cargo.toml --lib -- ui::tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-unit-core:
+    name: App Unit Tests - Core, Audio, Metadata & MCP (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: core
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: false
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (lib core non-UI-suite tests)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests --skip ui::tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   test-integration:
@@ -582,7 +412,7 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_PROFILE_DEV_DEBUG: "0"
-      CI_CARGO_OPT_PROFILE: test-procmacro-opt0
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -590,61 +420,11 @@ jobs:
           persist-credentials: false
 
       - name: Prepare Windows build environment
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
-          $paths = @($env:GITHUB_WORKSPACE, $cargoHome, $rustupHome, $env:TEMP, $env:RUNNER_TEMP) | Where-Object { $_ } | Select-Object -Unique
-          try {
-            Add-MpPreference -ExclusionPath $paths -ErrorAction Stop
-            Write-Host "Defender exclusions added: $($paths -join ', ')"
-          } catch {
-            Write-Host "Defender exclusion skipped: $($_.Exception.Message)"
-          }
-
-          $fontsDir = Join-Path $env:WINDIR 'Fonts'
-          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
-          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
-          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
-          foreach ($font in $latinRequired) {
-            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
-              throw "Missing required Windows Latin font: $fontsDir\$font"
-            }
-          }
-          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
-            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
-            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          }
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
-          }
-          Write-Host "Fonts OK: JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
-
-          $sysroot = if (Get-Command rustc -ErrorAction SilentlyContinue) { (rustc --print sysroot 2>$null).Trim() } else { '' }
-          $rustLld = if ($sysroot) { Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe' } else { '' }
-          $needInstall = -not (
-            (Get-Command cargo -ErrorAction SilentlyContinue) -and
-            ($sysroot -match 'stable-x86_64-pc-windows-msvc') -and
-            (Test-Path -LiteralPath $rustLld)
-          )
-          if ($needInstall) {
-            rustup toolchain install stable --target x86_64-pc-windows-msvc --profile minimal --no-self-update
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            rustup default stable-x86_64-pc-windows-msvc
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $sysroot = (rustc --print sysroot).Trim()
-            $rustLld = Join-Path $sysroot 'lib\rustlib\x86_64-pc-windows-msvc\bin\rust-lld.exe'
-          }
-          if (-not (Test-Path -LiteralPath $rustLld)) {
-            throw "Bundled rust-lld not found at $rustLld"
-          }
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$rustLld" -Encoding utf8NoBOM
-          rustc --version
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
 
       - name: Cache Cargo dependencies
         id: rust_cache
@@ -662,29 +442,8 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgLines = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgLines += "[profile.dev.package.`"$c`"]"
-              $cfgLines += 'opt-level = 0'
-            }
-          }
-          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
-
           if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -705,8 +464,10 @@ jobs:
     needs:
       - checks
       - clippy
-      - test-unit-matrix-screens
+      - test-unit-matrix-ink
+      - test-unit-matrix-paper
       - test-unit-matrix-rest
+      - test-unit-ui
       - test-unit-core
       - test-integration
     if: always()
@@ -718,24 +479,30 @@ jobs:
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
           CLIPPY_RESULT: ${{ needs.clippy.result }}
-          TEST_UNIT_MATRIX_SCREENS_RESULT: ${{ needs.test-unit-matrix-screens.result }}
+          TEST_UNIT_MATRIX_INK_RESULT: ${{ needs.test-unit-matrix-ink.result }}
+          TEST_UNIT_MATRIX_PAPER_RESULT: ${{ needs.test-unit-matrix-paper.result }}
           TEST_UNIT_MATRIX_REST_RESULT: ${{ needs.test-unit-matrix-rest.result }}
+          TEST_UNIT_UI_RESULT: ${{ needs.test-unit-ui.result }}
           TEST_UNIT_CORE_RESULT: ${{ needs.test-unit-core.result }}
           TEST_INTEGRATION_RESULT: ${{ needs.test-integration.result }}
         run: |
           set -euo pipefail
           echo "Gate job results:"
-          echo "  checks:                   ${CHECKS_RESULT}"
-          echo "  clippy:                   ${CLIPPY_RESULT}"
-          echo "  test-unit-matrix-screens: ${TEST_UNIT_MATRIX_SCREENS_RESULT}"
-          echo "  test-unit-matrix-rest:    ${TEST_UNIT_MATRIX_REST_RESULT}"
-          echo "  test-unit-core:           ${TEST_UNIT_CORE_RESULT}"
-          echo "  test-integration:         ${TEST_INTEGRATION_RESULT}"
+          echo "  checks:                 ${CHECKS_RESULT}"
+          echo "  clippy:                 ${CLIPPY_RESULT}"
+          echo "  test-unit-matrix-ink:   ${TEST_UNIT_MATRIX_INK_RESULT}"
+          echo "  test-unit-matrix-paper: ${TEST_UNIT_MATRIX_PAPER_RESULT}"
+          echo "  test-unit-matrix-rest:  ${TEST_UNIT_MATRIX_REST_RESULT}"
+          echo "  test-unit-ui:           ${TEST_UNIT_UI_RESULT}"
+          echo "  test-unit-core:         ${TEST_UNIT_CORE_RESULT}"
+          echo "  test-integration:       ${TEST_INTEGRATION_RESULT}"
           for result in \
             "${CHECKS_RESULT}" \
             "${CLIPPY_RESULT}" \
-            "${TEST_UNIT_MATRIX_SCREENS_RESULT}" \
+            "${TEST_UNIT_MATRIX_INK_RESULT}" \
+            "${TEST_UNIT_MATRIX_PAPER_RESULT}" \
             "${TEST_UNIT_MATRIX_REST_RESULT}" \
+            "${TEST_UNIT_UI_RESULT}" \
             "${TEST_UNIT_CORE_RESULT}" \
             "${TEST_INTEGRATION_RESULT}"; do
             if [ "${result}" != "success" ]; then

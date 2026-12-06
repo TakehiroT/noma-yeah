@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use wav_silence_normalizer_lib::audio::normalize::{normalize_file, NormalizeConfig};
 use wav_silence_normalizer_lib::audio::riff::RiffFile;
 
-const FIXTURE: &[u8] = include_bytes!("fixtures/metadata.wav");
+const FIXTURE: &[u8] = include_bytes!("../fixtures/metadata.wav");
 const FIXTURE_SHA256: &str = "9a9c9dc4bcd49c51a3a179a71ee0c2834dd56e080703b634d0c91f6faf43ed19";
 
 fn sha256(bytes: &[u8]) -> String {

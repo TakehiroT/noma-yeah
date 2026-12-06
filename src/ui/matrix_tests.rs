@@ -682,9 +682,13 @@ impl ExecutionRecord {
 }
 
 fn expected_tier1_main_coverage() -> ExecutionRecord {
+    expected_tier1_main_coverage_for_themes(&THEMES)
+}
+
+fn expected_tier1_main_coverage_for_themes(themes: &[ThemeSpec]) -> ExecutionRecord {
     let mut expected = ExecutionRecord::default();
     for vp in VIEWPORTS {
-        for th in THEMES {
+        for &th in themes {
             for entry in MATRIX_TABLE {
                 if entry.narrow_only && !vp.is_narrow() {
                     continue;
@@ -6673,18 +6677,14 @@ fn run_d6_1000_tracks_for_viewport_theme(
 // 5. Tier 1 Matrix Entry-Point Tests (Integrated into Gate 4 `app-test`)
 // ============================================================================
 
-/// Permanent Tier 1 regression gate: all 38 Matrix v2.1 screen states × applicable D1–D5/D7/D8
-/// × all 10 viewports (V1–V10; SC-15 on narrow V1–V4/V8) × both Ink & Paper themes (T1–T2),
-/// with B3 all-parts, painted-outlines, and full-viewport H+V spacing at V6, parallelized across
-/// a CPU-bounded (V, T) worker pool, plus runtime coverage validation against `MATRIX_TABLE` and
-/// mandatory Matrix v2.1 §2.4 sub-states.
-#[test]
-fn tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes() {
-    let pairs: Vec<(ViewportSpec, ThemeSpec)> = VIEWPORTS
-        .iter()
-        .copied()
-        .flat_map(|vp| THEMES.iter().copied().map(move |th| (vp, th)))
-        .collect();
+fn run_tier1_matrix_v2_1_for_theme(theme: ThemeSpec) {
+    assert_eq!(
+        THEMES.len(),
+        2,
+        "update Ink/Paper Tier 1 split entry points if THEMES changes"
+    );
+    let pairs: Vec<(ViewportSpec, ThemeSpec)> =
+        VIEWPORTS.iter().copied().map(|vp| (vp, theme)).collect();
 
     let results = run_matrix_jobs_bounded(pairs, |(vp, th)| run_matrix_for_viewport_theme(vp, th));
     let mut all_bad = Vec::new();
@@ -6694,9 +6694,10 @@ fn tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes() {
         actual_cov.merge(local_cov);
     }
 
+    let label = format!("Matrix v2.1 Tier 1 ({})", theme.id);
     if let Err(err) = validate_matrix_coverage(
-        "Matrix v2.1 Tier 1",
-        &expected_tier1_main_coverage(),
+        &label,
+        &expected_tier1_main_coverage_for_themes(&[theme]),
         &actual_cov,
     ) {
         panic!(
@@ -6708,10 +6709,28 @@ fn tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes() {
 
     assert!(
         all_bad.is_empty(),
-        "Matrix v2.1 Tier 1 detected {} violation(s):\n{}",
+        "{label} detected {} violation(s):\n{}",
         all_bad.len(),
         all_bad.join("\n")
     );
+}
+
+/// Permanent Tier 1 regression gate (T1 / Ink theme): all 38 Matrix v2.1 screen states ×
+/// applicable D1–D5/D7/D8 × all 10 viewports (V1–V10; SC-15 on narrow V1–V4/V8), paired with
+/// `tier1_matrix_v2_1_all_38_screens_10_viewports_paper` so both themes execute in parallel CI
+/// shards with identical coverage validation against `MATRIX_TABLE` and §2.4 sub-states.
+#[test]
+fn tier1_matrix_v2_1_all_38_screens_10_viewports_ink() {
+    assert_eq!(THEMES[0].mode, ThemeMode::Ink);
+    run_tier1_matrix_v2_1_for_theme(THEMES[0]);
+}
+
+/// Permanent Tier 1 regression gate (T2 / Paper theme): sibling of
+/// `tier1_matrix_v2_1_all_38_screens_10_viewports_ink`.
+#[test]
+fn tier1_matrix_v2_1_all_38_screens_10_viewports_paper() {
+    assert_eq!(THEMES[1].mode, ThemeMode::Paper);
+    run_tier1_matrix_v2_1_for_theme(THEMES[1]);
 }
 
 /// Permanent Tier 1 D6 (1000-track) gate across representative 5 viewports (V1, V3, V4, V6, V8)

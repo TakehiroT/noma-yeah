@@ -189,7 +189,7 @@ cargo xtask audit-paths <path>...                  # 任意のファイル／展
 
 `nayuengin/NomaYeah` の各バイナリ GitHub Release は `v<version>` タグ形式（例: `v1.4.1`）で作成され、同じタグから生成した Windows NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`）と LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）の 2 資産を添付します。過去版の受領者が後からでも対応キットを入手できるよう、公開済み Release の自動削除（剪定）は行いません。
 
-メンテナは clean な公開済み `vX.Y.Z` タグから `cargo xtask release --tag vX.Y.Z`（アップロードなしの検証には `--validate-only` / `--no-upload`）または手動の **Release** GitHub Actions ワークフロー（`workflow_dispatch`、公開ジョブのみ `contents: write`）で公開できます。配布ビルドは `[profile.dist]`（`cargo xtask dist-build` / `cargo xtask bundle`）を使い、動的な `--remap-path-prefix`・`/PDBALTPATH:%_PDB%`・`+crt-static` 維持およびビルド後の個人パス／PE 自動監査（fail-closed）を通してビルド機の個人パス混入を防ぎます。
+メンテナは clean な公開済み `vX.Y.Z` タグから `cargo xtask release --tag vX.Y.Z`（アップロードなしの検証には `--validate-only` / `--no-upload`）または **Release** GitHub Actions ワークフロー（`v[0-9]+.[0-9]+.[0-9]+` タグ push または `workflow_dispatch`［タグ一意確定時は `tag` 入力省略可］で起動し、公開前に必ず読み取り専用 `--no-upload` ドライラン検証を通過、公開ジョブのみ `environment: release`・`contents: write`）で公開できます。配布ビルドは `[profile.dist]`（`cargo xtask dist-build` / `cargo xtask bundle`）を使い、動的な `--remap-path-prefix`・`/PDBALTPATH:%_PDB%`・`+crt-static` 維持およびビルド後の個人パス／PE 自動監査（fail-closed）を通してビルド機の個人パス混入を防ぎます。
 
 ## ドキュメント一覧
 

@@ -8,6 +8,7 @@
 pub mod metadata;
 pub mod playback;
 mod settings;
+#[cfg(not(nomayeah_shard_skip_session_tests))]
 #[cfg(test)]
 mod tests;
 pub mod tracksheet;

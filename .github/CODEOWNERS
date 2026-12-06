@@ -7,6 +7,7 @@
 # Code Owner review checks are not required to merge.
 
 # GitHub Actions workflows & repository automation
+/.github/actions/            @nayuengin
 /.github/workflows/          @nayuengin
 /.github/CODEOWNERS          @nayuengin
 /.github/renovate.json       @nayuengin
