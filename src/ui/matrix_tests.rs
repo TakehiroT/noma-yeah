@@ -1283,44 +1283,190 @@ fn add_long_user_presets(h: &mut AppHarness<'_>) {
     settle(h);
 }
 
+const METADATA_WORKER_DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+const METADATA_WORKER_WAIT_SLICE: Duration = Duration::from_millis(50);
+const METADATA_WORKER_MAX_DRAIN_ROUNDS: usize = 16;
+
+const fn matrix_worker_count_for(
+    job_count: usize,
+    available_cpus: usize,
+    test_threads_override: Option<usize>,
+) -> usize {
+    if job_count == 0 {
+        return 0;
+    }
+    let cpu_cap = if available_cpus == 0 {
+        1
+    } else {
+        available_cpus
+    };
+    let cap = match test_threads_override {
+        Some(override_cap) if override_cap > 0 && override_cap < cpu_cap => override_cap,
+        _ => cpu_cap,
+    };
+    if job_count < cap {
+        job_count
+    } else {
+        cap
+    }
+}
+
+fn matrix_worker_count(job_count: usize) -> usize {
+    let cpus = std::thread::available_parallelism()
+        .map(usize::from)
+        .unwrap_or(2);
+    let override_cap = std::env::var("RUST_TEST_THREADS")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+        .filter(|&n| n > 0);
+    matrix_worker_count_for(job_count, cpus, override_cap)
+}
+
+/// Runs matrix viewport/theme jobs with a worker pool bounded to `available_parallelism()`.
+///
+/// Unbounded 1-thread-per-pair fan-out (20 main + 10 D6 + 20 confirm = 50 UI threads, each
+/// spawning 3 background worker threads -> 200+ OS threads) severely starves 2-vCPU CI runners
+/// and causes `MetadataWorker` filesystem jobs (`UndoJournal::open_default`) to miss short
+/// deadlines. Dynamic work-stealing keeps full 20-way speed on high-core dev machines while
+/// keeping thread counts bounded on constrained runners.
+fn run_matrix_jobs_bounded<T, R, F>(jobs: Vec<T>, run_job: F) -> Vec<R>
+where
+    T: Send,
+    R: Send,
+    F: Fn(T) -> R + Sync,
+{
+    let worker_count = matrix_worker_count(jobs.len());
+    if worker_count == 0 {
+        return Vec::new();
+    }
+    if worker_count == 1 {
+        return jobs.into_iter().map(run_job).collect();
+    }
+
+    let queue = std::sync::Mutex::new(jobs.into_iter());
+    let aborted = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..worker_count)
+            .map(|_| {
+                let queue = &queue;
+                let aborted = &aborted;
+                let run_job = &run_job;
+                scope.spawn(move || {
+                    struct AbortOnPanic<'a>(&'a std::sync::atomic::AtomicBool);
+                    impl Drop for AbortOnPanic<'_> {
+                        fn drop(&mut self) {
+                            if std::thread::panicking() {
+                                self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+                            }
+                        }
+                    }
+                    let _abort_guard = AbortOnPanic(aborted);
+                    let mut local = Vec::new();
+                    loop {
+                        if aborted.load(std::sync::atomic::Ordering::Relaxed) {
+                            break;
+                        }
+                        let next = {
+                            let mut guard = queue.lock().unwrap_or_else(|e| e.into_inner());
+                            guard.next()
+                        };
+                        let Some(job) = next else {
+                            break;
+                        };
+                        local.push(run_job(job));
+                    }
+                    local
+                })
+            })
+            .collect();
+
+        let mut collected = Vec::new();
+        for handle in handles {
+            match handle.join() {
+                Ok(mut local) => collected.append(&mut local),
+                Err(payload) => std::panic::resume_unwind(payload),
+            }
+        }
+        collected
+    })
+}
+
+fn wait_metadata_worker_until_idle(
+    worker: &crate::session::worker::MetadataWorker,
+    timeout: Duration,
+) -> bool {
+    if worker.is_idle() {
+        return true;
+    }
+    let deadline = Instant::now() + timeout;
+    loop {
+        let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+            return worker.is_idle();
+        };
+        if remaining.is_zero() {
+            return worker.is_idle();
+        }
+        let slice = remaining.min(METADATA_WORKER_WAIT_SLICE);
+        if worker.wait_idle(slice) || worker.is_idle() {
+            return true;
+        }
+        std::thread::yield_now();
+    }
+}
+
 fn try_wait_metadata_worker(
     h: &mut AppHarness<'_>,
     min_revision: Option<u64>,
     timeout: Duration,
 ) -> Result<(), String> {
-    let deadline = Instant::now() + timeout;
-    loop {
-        let remaining = deadline
-            .checked_duration_since(Instant::now())
-            .unwrap_or_default();
-        if !h.state().metadata_worker.wait_idle(remaining) {
+    let started = Instant::now();
+    for round in 0..METADATA_WORKER_MAX_DRAIN_ROUNDS {
+        if !wait_metadata_worker_until_idle(&h.state().metadata_worker, timeout) {
             return Err(match min_revision {
                 Some(min_rev) => format!(
-                    "timed out waiting for MetadataWorker (rev={}, expected>={min_rev})",
-                    h.state().metadata.revision()
+                    "timed out waiting for MetadataWorker after {:?} (timeout={timeout:?}, round={round}, rev={}, expected>={min_rev}, idle={}, busy={})",
+                    started.elapsed(),
+                    h.state().metadata.revision(),
+                    h.state().metadata_worker.is_idle(),
+                    h.state().metadata.is_busy(),
                 ),
-                None => "timed out waiting for MetadataWorker to become idle".to_owned(),
+                None => format!(
+                    "timed out waiting for MetadataWorker to become idle after {:?} (timeout={timeout:?}, round={round}, rev={}, idle={}, busy={})",
+                    started.elapsed(),
+                    h.state().metadata.revision(),
+                    h.state().metadata_worker.is_idle(),
+                    h.state().metadata.is_busy(),
+                ),
             });
         }
         if min_revision.is_some() {
             h.run();
         } else {
             h.step();
+            if h.state().metadata_worker.is_idle() {
+                h.run();
+            }
         }
         if h.state().metadata_worker.is_idle() {
             if let Some(min_rev) = min_revision {
                 if h.state().metadata.revision() < min_rev || h.state().metadata.is_busy() {
                     return Err(format!(
-                        "MetadataWorker stopped short of expected revision (rev={}, expected>={min_rev})",
-                        h.state().metadata.revision()
+                        "MetadataWorker stopped short of expected revision (rev={}, expected>={min_rev}, busy={})",
+                        h.state().metadata.revision(),
+                        h.state().metadata.is_busy(),
                     ));
                 }
-            } else {
-                h.run();
             }
             return Ok(());
         }
     }
+    Err(format!(
+        "MetadataWorker failed to settle after {METADATA_WORKER_MAX_DRAIN_ROUNDS} drain rounds (elapsed={:?}, rev={}, expected={min_revision:?}, idle={}, busy={})",
+        started.elapsed(),
+        h.state().metadata.revision(),
+        h.state().metadata_worker.is_idle(),
+        h.state().metadata.is_busy(),
+    ))
 }
 
 fn wait_metadata_worker_fail_fast_with_timeout(
@@ -1334,11 +1480,11 @@ fn wait_metadata_worker_fail_fast_with_timeout(
 }
 
 fn wait_metadata_worker_fail_fast(h: &mut AppHarness<'_>, min_revision: u64) {
-    wait_metadata_worker_fail_fast_with_timeout(h, min_revision, Duration::from_secs(5));
+    wait_metadata_worker_fail_fast_with_timeout(h, min_revision, METADATA_WORKER_DEFAULT_TIMEOUT);
 }
 
 fn wait_metadata_worker_idle(h: &mut AppHarness<'_>) {
-    if let Err(err) = try_wait_metadata_worker(h, None, Duration::from_secs(5)) {
+    if let Err(err) = try_wait_metadata_worker(h, None, METADATA_WORKER_DEFAULT_TIMEOUT) {
         panic!("{err}");
     }
 }
@@ -6530,8 +6676,8 @@ fn run_d6_1000_tracks_for_viewport_theme(
 /// Permanent Tier 1 regression gate: all 38 Matrix v2.1 screen states × applicable D1–D5/D7/D8
 /// × all 10 viewports (V1–V10; SC-15 on narrow V1–V4/V8) × both Ink & Paper themes (T1–T2),
 /// with B3 all-parts, painted-outlines, and full-viewport H+V spacing at V6, parallelized across
-/// all 20 (V, T) workers, plus runtime coverage validation against `MATRIX_TABLE` and mandatory
-/// Matrix v2.1 §2.4 sub-states.
+/// a CPU-bounded (V, T) worker pool, plus runtime coverage validation against `MATRIX_TABLE` and
+/// mandatory Matrix v2.1 §2.4 sub-states.
 #[test]
 fn tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes() {
     let pairs: Vec<(ViewportSpec, ThemeSpec)> = VIEWPORTS
@@ -6540,24 +6686,13 @@ fn tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes() {
         .flat_map(|vp| THEMES.iter().copied().map(move |th| (vp, th)))
         .collect();
 
-    let (all_bad, actual_cov): (Vec<String>, ExecutionRecord) = std::thread::scope(|scope| {
-        let handles: Vec<_> = pairs
-            .into_iter()
-            .map(|(vp, th)| scope.spawn(move || run_matrix_for_viewport_theme(vp, th)))
-            .collect();
-        let mut collected = Vec::new();
-        let mut cov = ExecutionRecord::default();
-        for handle in handles {
-            match handle.join() {
-                Ok((mut local_bad, local_cov)) => {
-                    collected.append(&mut local_bad);
-                    cov.merge(local_cov);
-                }
-                Err(payload) => std::panic::resume_unwind(payload),
-            }
-        }
-        (collected, cov)
-    });
+    let results = run_matrix_jobs_bounded(pairs, |(vp, th)| run_matrix_for_viewport_theme(vp, th));
+    let mut all_bad = Vec::new();
+    let mut actual_cov = ExecutionRecord::default();
+    for (mut local_bad, local_cov) in results {
+        all_bad.append(&mut local_bad);
+        actual_cov.merge(local_cov);
+    }
 
     if let Err(err) = validate_matrix_coverage(
         "Matrix v2.1 Tier 1",
@@ -6591,24 +6726,15 @@ fn tier1_matrix_v2_1_d6_1000_tracks_representative_viewports_and_themes() {
         .collect();
     assert_eq!(pairs.len(), 10);
 
-    let (all_bad, actual_cov): (Vec<String>, ExecutionRecord) = std::thread::scope(|scope| {
-        let handles: Vec<_> = pairs
-            .into_iter()
-            .map(|(vp, th)| scope.spawn(move || run_d6_1000_tracks_for_viewport_theme(vp, th)))
-            .collect();
-        let mut collected = Vec::new();
-        let mut cov = ExecutionRecord::default();
-        for handle in handles {
-            match handle.join() {
-                Ok((mut local_bad, local_cov)) => {
-                    collected.append(&mut local_bad);
-                    cov.merge(local_cov);
-                }
-                Err(payload) => std::panic::resume_unwind(payload),
-            }
-        }
-        (collected, cov)
+    let results = run_matrix_jobs_bounded(pairs, |(vp, th)| {
+        run_d6_1000_tracks_for_viewport_theme(vp, th)
     });
+    let mut all_bad = Vec::new();
+    let mut actual_cov = ExecutionRecord::default();
+    for (mut local_bad, local_cov) in results {
+        all_bad.append(&mut local_bad);
+        actual_cov.merge(local_cov);
+    }
 
     if let Err(err) = validate_matrix_coverage(
         "Matrix v2.1 D6 (1000-track)",
@@ -8252,6 +8378,70 @@ fn h12_harness_contracts_keep_max_steps_4_and_fail_fast_worker_timeout() {
     // 3. Releasing the test gate lets the real job complete cleanly without hanging.
     drop(pause);
     wait_metadata_worker_idle(&mut h_worker);
+
+    // 4. Multi-slice wait succeeds cleanly when the worker finishes across slice boundaries
+    //    (> METADATA_WORKER_WAIT_SLICE) without false timeout.
+    let min_rev_delayed = h_worker.state().metadata.revision() + 1;
+    let delayed_pause = h_worker.state().metadata_worker.pause_for_test();
+    h_worker
+        .state()
+        .metadata_worker
+        .execute(MetadataEffect::ListHistory);
+    std::thread::scope(|scope| {
+        scope.spawn(move || {
+            std::thread::sleep(METADATA_WORKER_WAIT_SLICE + Duration::from_millis(30));
+            drop(delayed_pause);
+        });
+        try_wait_metadata_worker(
+            &mut h_worker,
+            Some(min_rev_delayed),
+            METADATA_WORKER_DEFAULT_TIMEOUT,
+        )
+        .expect("chunked MetadataWorker wait must complete cleanly once worker finishes");
+    });
+
+    // 5. Idle worker that did not advance revision still fails fast.
+    let unreachable_rev = h_worker.state().metadata.revision() + 1;
+    let short_err = try_wait_metadata_worker(
+        &mut h_worker,
+        Some(unreachable_rev),
+        Duration::from_millis(50),
+    )
+    .expect_err("idle worker short of expected revision must fail fast");
+    assert!(
+        short_err.contains("MetadataWorker stopped short of expected revision"),
+        "expected revision shortfall message; got: {short_err}"
+    );
+}
+
+#[test]
+fn h12_bounded_matrix_runner_caps_parallelism_and_preserves_all_jobs() {
+    assert_eq!(matrix_worker_count_for(0, 4, None), 0);
+    assert_eq!(matrix_worker_count_for(20, 0, None), 1);
+    assert_eq!(matrix_worker_count_for(20, 1, None), 1);
+    assert_eq!(matrix_worker_count_for(20, 2, None), 2);
+    assert_eq!(matrix_worker_count_for(20, 4, None), 4);
+    assert_eq!(matrix_worker_count_for(20, 24, None), 20);
+    assert_eq!(matrix_worker_count_for(10, 24, None), 10);
+    assert_eq!(matrix_worker_count_for(20, 24, Some(2)), 2);
+    assert_eq!(matrix_worker_count_for(20, 2, Some(8)), 2);
+    assert_eq!(matrix_worker_count_for(20, 4, Some(0)), 4);
+
+    let mut out = run_matrix_jobs_bounded((0_usize..20).collect(), |x| x * 3 + 1);
+    out.sort_unstable();
+    let expected: Vec<usize> = (0_usize..20).map(|x| x * 3 + 1).collect();
+    assert_eq!(out, expected);
+
+    let panic_res = std::panic::catch_unwind(|| {
+        run_matrix_jobs_bounded((0_usize..8).collect(), |x| {
+            assert!(x != 3, "intentional bounded-runner panic canary");
+            x
+        })
+    });
+    assert!(
+        panic_res.is_err(),
+        "run_matrix_jobs_bounded must propagate worker panics"
+    );
 }
 
 /// Static C8 Full-Source Audit (§0 #3, §7.3):
@@ -8688,287 +8878,279 @@ fn tier1_confirm_detail_settings_and_output_folder_regressions() {
         .flat_map(|vp| THEMES.iter().copied().map(move |th| (vp, th)))
         .collect();
 
-    let failures: Vec<String> = std::thread::scope(|scope| {
-        let handles: Vec<_> = jobs
-            .into_iter()
-            .map(|(vp, th)| {
-                let long_dir = long_dir.clone();
-                let short_dir = short_dir.clone();
-                scope.spawn(move || {
-                    let mut bad = Vec::new();
-                    let flags = AuditFlags {
-                        check_b3: vp.is_b3_reference(),
-                        ..AuditFlags::default()
-                    };
+    let failures: Vec<String> = run_matrix_jobs_bounded(jobs, |(vp, th)| {
+        let long_dir = long_dir.clone();
+        let short_dir = short_dir.clone();
+        let mut bad = Vec::new();
+        let flags = AuditFlags {
+            check_b3: vp.is_b3_reference(),
+            ..AuditFlags::default()
+        };
 
-                    let seed_tracks = |h: &mut AppHarness<'_>| {
-                        queue_tracks(
-                            h,
-                            &[
-                                (
-                                    PathBuf::from(r"C:\Music\WinterEP\01_opening.wav"),
-                                    Some("Opening"),
-                                    Some("Nayu"),
-                                ),
-                                (
-                                    PathBuf::from(r"C:\Music\WinterEP\02_night_drive.wav"),
-                                    Some("Night Drive"),
-                                    Some("Nayu"),
-                                ),
-                                (
-                                    PathBuf::from(r"C:\Music\WinterEP\03_ending.wav"),
-                                    None,
-                                    Some("Nayu"),
-                                ),
-                            ],
-                        );
-                        h.state_mut().session.apply(Command::SetBatchMetadataPatch(
-                            Box::new(TagPatch {
-                                album: FieldPatch::Set("Winter EP".to_owned()),
-                                ..TagPatch::default()
-                            }),
-                        ));
-                    };
+        let seed_tracks = |h: &mut AppHarness<'_>| {
+            queue_tracks(
+                h,
+                &[
+                    (
+                        PathBuf::from(r"C:\Music\WinterEP\01_opening.wav"),
+                        Some("Opening"),
+                        Some("Nayu"),
+                    ),
+                    (
+                        PathBuf::from(r"C:\Music\WinterEP\02_night_drive.wav"),
+                        Some("Night Drive"),
+                        Some("Nayu"),
+                    ),
+                    (
+                        PathBuf::from(r"C:\Music\WinterEP\03_ending.wav"),
+                        None,
+                        Some("Nayu"),
+                    ),
+                ],
+            );
+            h.state_mut().session.apply(Command::SetBatchMetadataPatch(
+                Box::new(TagPatch {
+                    album: FieldPatch::Set("Winter EP".to_owned()),
+                    ..TagPatch::default()
+                }),
+            ));
+        };
 
-                    // 1. Detail Settings & Narrow Settings Drawer real-pointer open/scroll/close check
-                    //    across every viewport/theme (wide: Left Panel 「詳細設定…」; narrow: 「無音・詳細を設定…」 -> 「詳細設定…」).
-                    {
-                        let mut h = build_app(vp, th);
-                        seed_tracks(&mut h);
-                        settle(&mut h);
-                        assert!(
-                            h.query_by_role_and_label(Role::Dialog, "詳細設定")
-                                .is_none(),
-                            "{}/{}: SC-03 should start with 詳細設定 closed",
-                            vp.id,
-                            th.id
-                        );
-                        let tag_open = format!("{}/{} SC-09+AdvOpen", vp.id, th.id);
-                        if vp.is_narrow() {
-                            click_control_real_pointer(
-                                &mut h,
-                                Role::Button,
-                                "無音・詳細を設定…",
-                                &format!("{}/{} SC-15+Open", vp.id, th.id),
-                                &mut bad,
-                            );
-                            settle_steps(&mut h, 6);
-                            audit_frame(
-                                &mut h,
-                                &format!("{}/{} SC-15+Drawer", vp.id, th.id),
-                                flags,
-                                &mut bad,
-                            );
-                            // On short narrow viewports, scroll the settings drawer down to reach 「詳細設定…」
-                            if let Some(close_btn) =
-                                h.query_by_role_and_label(Role::Button, "変換設定を閉じる")
-                            {
-                                let r = close_btn.rect();
-                                let pt = pos2(r.left() - 60.0, r.bottom() + 60.0);
-                                scroll_to_bottom(&mut h, pt, 360.0);
-                            }
-                        } else if let Some(lbl) = h.query_by_label("出力先フォルダーを変更") {
-                            if h.query_by_role_and_label(Role::Button, "詳細設定…")
-                                .is_none_or(|n| !h.ctx.content_rect().contains_rect(n.rect()))
-                            {
-                                let pt = lbl.rect().center();
-                                scroll_to_bottom(&mut h, pt, 360.0);
-                            }
-                        }
-                        click_control_real_pointer(
-                            &mut h,
-                            Role::Button,
-                            "詳細設定…",
-                            &tag_open,
-                            &mut bad,
-                        );
-                        settle_steps(&mut h, 6);
-                        if h.query_by_role_and_label(Role::Dialog, "詳細設定")
-                            .is_none()
-                        {
-                            bad.push(format!(
-                                "[DEAD-BTN] {tag_open}: clicking 詳細設定… did not open 詳細設定 dialog"
-                            ));
-                        } else {
-                            if let Some(close_btn) =
-                                h.query_by_role_and_label(Role::Button, "詳細設定を閉じる")
-                            {
-                                let r = close_btn.rect();
-                                let pt = pos2(r.left() - 60.0, r.bottom() + 60.0);
-                                audit_scroll_sweep(
-                                    &mut h,
-                                    &tag_open,
-                                    pt,
-                                    false,
-                                    Some("ID3v2 バージョン"),
-                                    flags,
-                                    &mut bad,
-                                );
-                            } else {
-                                bad.push(format!(
-                                    "[DEAD-BTN] {tag_open}: 詳細設定を閉じる button missing"
-                                ));
-                            }
-                            click_control_real_pointer(
-                                &mut h,
-                                Role::Button,
-                                "詳細設定を閉じる",
-                                &tag_open,
-                                &mut bad,
-                            );
-                            settle_steps(&mut h, 4);
-                            if h.query_by_role_and_label(Role::Dialog, "詳細設定")
-                                .is_some()
-                            {
-                                bad.push(format!(
-                                    "[DEAD-BTN] {tag_open}: 詳細設定を閉じる did not close dialog"
-                                ));
-                            }
-                        }
-                    }
+        // 1. Detail Settings & Narrow Settings Drawer real-pointer open/scroll/close check
+        //    across every viewport/theme (wide: Left Panel 「詳細設定…」; narrow: 「無音・詳細を設定…」 -> 「詳細設定…」).
+        {
+            let mut h = build_app(vp, th);
+            seed_tracks(&mut h);
+            settle(&mut h);
+            assert!(
+                h.query_by_role_and_label(Role::Dialog, "詳細設定")
+                    .is_none(),
+                "{}/{}: SC-03 should start with 詳細設定 closed",
+                vp.id,
+                th.id
+            );
+            let tag_open = format!("{}/{} SC-09+AdvOpen", vp.id, th.id);
+            if vp.is_narrow() {
+                click_control_real_pointer(
+                    &mut h,
+                    Role::Button,
+                    "無音・詳細を設定…",
+                    &format!("{}/{} SC-15+Open", vp.id, th.id),
+                    &mut bad,
+                );
+                settle_steps(&mut h, 6);
+                audit_frame(
+                    &mut h,
+                    &format!("{}/{} SC-15+Drawer", vp.id, th.id),
+                    flags,
+                    &mut bad,
+                );
+                // On short narrow viewports, scroll the settings drawer down to reach 「詳細設定…」
+                if let Some(close_btn) =
+                    h.query_by_role_and_label(Role::Button, "変換設定を閉じる")
+                {
+                    let r = close_btn.rect();
+                    let pt = pos2(r.left() - 60.0, r.bottom() + 60.0);
+                    scroll_to_bottom(&mut h, pt, 360.0);
+                }
+            } else if let Some(lbl) = h.query_by_label("出力先フォルダーを変更") {
+                if h.query_by_role_and_label(Role::Button, "詳細設定…")
+                    .is_none_or(|n| !h.ctx.content_rect().contains_rect(n.rect()))
+                {
+                    let pt = lbl.rect().center();
+                    scroll_to_bottom(&mut h, pt, 360.0);
+                }
+            }
+            click_control_real_pointer(
+                &mut h,
+                Role::Button,
+                "詳細設定…",
+                &tag_open,
+                &mut bad,
+            );
+            settle_steps(&mut h, 6);
+            if h.query_by_role_and_label(Role::Dialog, "詳細設定")
+                .is_none()
+            {
+                bad.push(format!(
+                    "[DEAD-BTN] {tag_open}: clicking 詳細設定… did not open 詳細設定 dialog"
+                ));
+            } else {
+                if let Some(close_btn) =
+                    h.query_by_role_and_label(Role::Button, "詳細設定を閉じる")
+                {
+                    let r = close_btn.rect();
+                    let pt = pos2(r.left() - 60.0, r.bottom() + 60.0);
+                    audit_scroll_sweep(
+                        &mut h,
+                        &tag_open,
+                        pt,
+                        false,
+                        Some("ID3v2 バージョン"),
+                        flags,
+                        &mut bad,
+                    );
+                } else {
+                    bad.push(format!(
+                        "[DEAD-BTN] {tag_open}: 詳細設定を閉じる button missing"
+                    ));
+                }
+                click_control_real_pointer(
+                    &mut h,
+                    Role::Button,
+                    "詳細設定を閉じる",
+                    &tag_open,
+                    &mut bad,
+                );
+                settle_steps(&mut h, 4);
+                if h.query_by_role_and_label(Role::Dialog, "詳細設定")
+                    .is_some()
+                {
+                    bad.push(format!(
+                        "[DEAD-BTN] {tag_open}: 詳細設定を閉じる did not close dialog"
+                    ));
+                }
+            }
+        }
 
-                    // 2. Default output folder visibility on SC-03 and SC-08 (TagToFilename preview)
-                    //    across every viewport (including V4 720x560 @ 150%).
-                    {
-                        let mut h = build_app(vp, th);
-                        seed_tracks(&mut h);
-                        settle(&mut h);
-                        let tag = format!("{}/{} SC-03+DefaultDir", vp.id, th.id);
-                        let mut sheet_flags = flags;
-                        sheet_flags.check_sheet_visible = true;
-                        audit_frame(&mut h, &tag, sheet_flags, &mut bad);
-                        if !frame_contains_visible_text(&h, "入力と同じフォルダー") {
-                            bad.push(format!(
-                                "[DEST] {tag}: default destination label missing or clipped"
-                            ));
-                        }
-                        if h.query_by_role_and_label(Role::Button, "出力先フォルダーを変更")
-                            .is_none()
-                        {
-                            bad.push(format!(
-                                "[DEST] {tag}: 出力先フォルダーを変更 button missing"
-                            ));
-                        }
-                    }
-                    {
-                        let mut h = build_app(vp, th);
-                        seed_tracks(&mut h);
-                        {
-                            h.state_mut().view.convert_mode = super::ConvertViewMode::TagAdjust;
-                            let tools = &mut h.state_mut().view.convert_tools;
-                            tools.active_tool = Some(ToolKind::TagToFilename);
-                            tools.tag2fn_pattern = "%title%".to_owned();
-                        }
-                        settle(&mut h);
-                        let tag = format!("{}/{} SC-08+TagToFilename+DefaultDir", vp.id, th.id);
-                        audit_frame(&mut h, &tag, flags, &mut bad);
-                        if !frame_contains_visible_text(&h, "入力と同じフォルダー") {
-                            bad.push(format!(
-                                "[DEST] {tag}: default destination label missing during output-name preview"
-                            ));
-                        }
-                        if h.query_by_role_and_label(Role::Button, "出力先フォルダーを変更")
-                            .is_none()
-                        {
-                            bad.push(format!(
-                                "[DEST] {tag}: 出力先フォルダーを変更 button missing during output-name preview"
-                            ));
-                        }
-                    }
+        // 2. Default output folder visibility on SC-03 and SC-08 (TagToFilename preview)
+        //    across every viewport (including V4 720x560 @ 150%).
+        {
+            let mut h = build_app(vp, th);
+            seed_tracks(&mut h);
+            settle(&mut h);
+            let tag = format!("{}/{} SC-03+DefaultDir", vp.id, th.id);
+            let mut sheet_flags = flags;
+            sheet_flags.check_sheet_visible = true;
+            audit_frame(&mut h, &tag, sheet_flags, &mut bad);
+            if !frame_contains_visible_text(&h, "入力と同じフォルダー") {
+                bad.push(format!(
+                    "[DEST] {tag}: default destination label missing or clipped"
+                ));
+            }
+            if h.query_by_role_and_label(Role::Button, "出力先フォルダーを変更")
+                .is_none()
+            {
+                bad.push(format!(
+                    "[DEST] {tag}: 出力先フォルダーを変更 button missing"
+                ));
+            }
+        }
+        {
+            let mut h = build_app(vp, th);
+            seed_tracks(&mut h);
+            {
+                h.state_mut().view.convert_mode = super::ConvertViewMode::TagAdjust;
+                let tools = &mut h.state_mut().view.convert_tools;
+                tools.active_tool = Some(ToolKind::TagToFilename);
+                tools.tag2fn_pattern = "%title%".to_owned();
+            }
+            settle(&mut h);
+            let tag = format!("{}/{} SC-08+TagToFilename+DefaultDir", vp.id, th.id);
+            audit_frame(&mut h, &tag, flags, &mut bad);
+            if !frame_contains_visible_text(&h, "入力と同じフォルダー") {
+                bad.push(format!(
+                    "[DEST] {tag}: default destination label missing during output-name preview"
+                ));
+            }
+            if h.query_by_role_and_label(Role::Button, "出力先フォルダーを変更")
+                .is_none()
+            {
+                bad.push(format!(
+                    "[DEST] {tag}: 出力先フォルダーを変更 button missing during output-name preview"
+                ));
+            }
+        }
 
-                    // 3. Custom output folder (normal & 200-char D2 path) across SC-01, SC-03, SC-08, SC-09, SC-11, and SC-11+AdvOpen.
-                    for (dir_tag, dir_path) in [("ShortDir", &short_dir), ("LongDir200", &long_dir)] {
-                        // SC-01 Empty State with active custom output folder
-                        {
-                            let mut h = build_app(vp, th);
-                            h.state_mut().settings.output_dir = Some(dir_path.clone());
-                            settle(&mut h);
-                            let tag = format!("{}/{} SC-01+{dir_tag}", vp.id, th.id);
-                            audit_frame(&mut h, &tag, flags, &mut bad);
-                        }
-                        // SC-03 Track Sheet with custom output folder
-                        {
-                            let mut h = build_app(vp, th);
-                            h.state_mut().settings.output_dir = Some(dir_path.clone());
-                            seed_tracks(&mut h);
-                            settle(&mut h);
-                            let tag = format!("{}/{} SC-03+{dir_tag}", vp.id, th.id);
-                            let mut sheet_flags = flags;
-                            sheet_flags.check_sheet_visible = true;
-                            audit_frame(&mut h, &tag, sheet_flags, &mut bad);
-                        }
-                        // SC-08 TagToFilename output-name preview with custom output folder (ShortDir & 200-char D2)
-                        {
-                            let mut h = build_app(vp, th);
-                            h.state_mut().settings.output_dir = Some(dir_path.clone());
-                            seed_tracks(&mut h);
-                            {
-                                h.state_mut().view.convert_mode = super::ConvertViewMode::TagAdjust;
-                                let tools = &mut h.state_mut().view.convert_tools;
-                                tools.active_tool = Some(ToolKind::TagToFilename);
-                                tools.tag2fn_pattern = "%title%".to_owned();
-                            }
-                            settle(&mut h);
-                            let tag = format!("{}/{} SC-08+TagToFilename+{dir_tag}", vp.id, th.id);
-                            audit_frame(&mut h, &tag, flags, &mut bad);
-                            if dir_tag == "ShortDir"
-                                && !frame_contains_visible_text(&h, r"D:\Exports\WinterEP")
-                            {
-                                bad.push(format!(
-                                    "[DEST] {tag}: custom destination folder missing during preview"
-                                ));
-                            }
-                            if h.query_by_role_and_label(Role::Button, "出力先フォルダーを変更")
-                                .is_none()
-                            {
-                                bad.push(format!(
-                                    "[DEST] {tag}: 出力先フォルダーを変更 button missing during preview"
-                                ));
-                            }
-                        }
-                        // SC-09 Detail Settings with custom output folder
-                        {
-                            let mut h = build_app(vp, th);
-                            h.state_mut().settings.output_dir = Some(dir_path.clone());
-                            seed_tracks(&mut h);
-                            h.state_mut().view.advanced_open = true;
-                            settle(&mut h);
-                            let tag = format!("{}/{} SC-09+{dir_tag}", vp.id, th.id);
-                            audit_frame(&mut h, &tag, flags, &mut bad);
-                        }
-                        // SC-11 Confirmation Screen (with and without read-only 詳細設定 open)
-                        {
-                            let mut h = build_app(vp, th);
-                            h.state_mut().settings.output_dir = Some(dir_path.clone());
-                            seed_tracks(&mut h);
-                            plan_to_ready(&mut h);
-                            settle(&mut h);
-                            let tag = format!("{}/{} SC-11+{dir_tag}", vp.id, th.id);
-                            audit_frame(&mut h, &tag, flags, &mut bad);
-                            if vp.id == "V4" && !frame_contains_visible_text(&h, "nomayeah.wav") {
-                                bad.push(format!(
-                                    "[CONFIRM-ROW1] {tag}: first output filename not visible before scrolling on V4"
-                                ));
-                            }
-                            h.state_mut().view.advanced_open = true;
-                            settle_steps(&mut h, 6);
-                            audit_frame(
-                                &mut h,
-                                &format!("{tag}+AdvOpen"),
-                                flags,
-                                &mut bad,
-                            );
-                        }
-                    }
-                    bad
-                })
-            })
-            .collect();
-        handles
-            .into_iter()
-            .flat_map(|h| h.join().expect("regression worker thread panicked"))
-            .collect()
-    });
+        // 3. Custom output folder (normal & 200-char D2 path) across SC-01, SC-03, SC-08, SC-09, SC-11, and SC-11+AdvOpen.
+        for (dir_tag, dir_path) in [("ShortDir", &short_dir), ("LongDir200", &long_dir)] {
+            // SC-01 Empty State with active custom output folder
+            {
+                let mut h = build_app(vp, th);
+                h.state_mut().settings.output_dir = Some(dir_path.clone());
+                settle(&mut h);
+                let tag = format!("{}/{} SC-01+{dir_tag}", vp.id, th.id);
+                audit_frame(&mut h, &tag, flags, &mut bad);
+            }
+            // SC-03 Track Sheet with custom output folder
+            {
+                let mut h = build_app(vp, th);
+                h.state_mut().settings.output_dir = Some(dir_path.clone());
+                seed_tracks(&mut h);
+                settle(&mut h);
+                let tag = format!("{}/{} SC-03+{dir_tag}", vp.id, th.id);
+                let mut sheet_flags = flags;
+                sheet_flags.check_sheet_visible = true;
+                audit_frame(&mut h, &tag, sheet_flags, &mut bad);
+            }
+            // SC-08 TagToFilename output-name preview with custom output folder (ShortDir & 200-char D2)
+            {
+                let mut h = build_app(vp, th);
+                h.state_mut().settings.output_dir = Some(dir_path.clone());
+                seed_tracks(&mut h);
+                {
+                    h.state_mut().view.convert_mode = super::ConvertViewMode::TagAdjust;
+                    let tools = &mut h.state_mut().view.convert_tools;
+                    tools.active_tool = Some(ToolKind::TagToFilename);
+                    tools.tag2fn_pattern = "%title%".to_owned();
+                }
+                settle(&mut h);
+                let tag = format!("{}/{} SC-08+TagToFilename+{dir_tag}", vp.id, th.id);
+                audit_frame(&mut h, &tag, flags, &mut bad);
+                if dir_tag == "ShortDir"
+                    && !frame_contains_visible_text(&h, r"D:\Exports\WinterEP")
+                {
+                    bad.push(format!(
+                        "[DEST] {tag}: custom destination folder missing during preview"
+                    ));
+                }
+                if h.query_by_role_and_label(Role::Button, "出力先フォルダーを変更")
+                    .is_none()
+                {
+                    bad.push(format!(
+                        "[DEST] {tag}: 出力先フォルダーを変更 button missing during preview"
+                    ));
+                }
+            }
+            // SC-09 Detail Settings with custom output folder
+            {
+                let mut h = build_app(vp, th);
+                h.state_mut().settings.output_dir = Some(dir_path.clone());
+                seed_tracks(&mut h);
+                h.state_mut().view.advanced_open = true;
+                settle(&mut h);
+                let tag = format!("{}/{} SC-09+{dir_tag}", vp.id, th.id);
+                audit_frame(&mut h, &tag, flags, &mut bad);
+            }
+            // SC-11 Confirmation Screen (with and without read-only 詳細設定 open)
+            {
+                let mut h = build_app(vp, th);
+                h.state_mut().settings.output_dir = Some(dir_path.clone());
+                seed_tracks(&mut h);
+                plan_to_ready(&mut h);
+                settle(&mut h);
+                let tag = format!("{}/{} SC-11+{dir_tag}", vp.id, th.id);
+                audit_frame(&mut h, &tag, flags, &mut bad);
+                if vp.id == "V4" && !frame_contains_visible_text(&h, "nomayeah.wav") {
+                    bad.push(format!(
+                        "[CONFIRM-ROW1] {tag}: first output filename not visible before scrolling on V4"
+                    ));
+                }
+                h.state_mut().view.advanced_open = true;
+                settle_steps(&mut h, 6);
+                audit_frame(
+                    &mut h,
+                    &format!("{tag}+AdvOpen"),
+                    flags,
+                    &mut bad,
+                );
+            }
+        }
+        bad
+    })
+    .into_iter()
+    .flatten()
+    .collect();
 
     assert!(
         failures.is_empty(),
