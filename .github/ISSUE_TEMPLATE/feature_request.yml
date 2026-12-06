@@ -1,0 +1,62 @@
+name: Feature Request
+description: Suggest an improvement or discuss a new capability before implementing
+title: "[Feature]: "
+labels: ["Feedback: Feature Request", "Status: Triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your idea!
+        - NomaYeah currently targets **Windows x64** (native Rust `egui` GUI + local `nomayeah-mcp` stdio server). Requests outside this scope are welcome as ideas, though implementation is not guaranteed.
+        - Review and triage are best-effort (no SLA).
+        - **Privacy reminder**: Do not include unredacted personal paths or private media/metadata.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Desktop GUI / Theme / Playback Preview (Scope: GUI)
+        - WAV Silence Normalization / RIFF Preservation / 4-Format Conversion / C2PA (Scope: Audio)
+        - Direct Metadata & Cover Artwork Editing / Templates / Undo Journal / Presets (Scope: Metadata)
+        - Local MCP Server (`nomayeah-mcp`) / PathGuard / PlanStore (Scope: MCP)
+        - NSIS Installer / LGPL Relink Kit / Packaging / xtask (Scope: Packaging)
+        - Documentation (PR: Documentation)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe the concrete workflow or limitation you are running into.
+      placeholder: I am trying to...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should this work from the GUI user's or MCP client's perspective?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / additional context
+      description: Any workarounds, trade-offs, or redacted mockups (no personal paths or private data).
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission checklist
+      options:
+        - label: I searched existing issues to avoid duplicates.
+          required: true
+        - label: I confirmed no secrets or unredacted personal information are included above.
+          required: true

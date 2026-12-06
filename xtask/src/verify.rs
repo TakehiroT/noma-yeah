@@ -1,0 +1,713 @@
+use std::io::Write as _;
+use std::path::Path;
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+use crate::{docs_sync, hooks, notices, repo_root, stack_policy, tool_command};
+
+/// One quality gate: either an in-process Rust check or an external command run from `dir`.
+pub struct Gate {
+    name: &'static str,
+    kind: GateKind,
+}
+
+enum GateKind {
+    Builtin {
+        description: &'static str,
+        run: fn(&Path) -> Result<(), String>,
+    },
+    Command {
+        program: &'static str,
+        args: &'static [&'static str],
+        dir: &'static str,
+    },
+}
+
+const APP_MANIFEST: &str = "Cargo.toml";
+const XTASK_MANIFEST: &str = "xtask/Cargo.toml";
+
+// Pure-Rust quality gates for both the app crate and xtask (no Node/Python/PowerShell).
+const GATES: &[Gate] = &[
+    Gate {
+        name: "stack-policy",
+        kind: GateKind::Builtin {
+            description: "check git-tracked files against Rust-only stack policy",
+            run: stack_policy::check,
+        },
+    },
+    Gate {
+        name: "docs-sync",
+        kind: GateKind::Builtin {
+            description:
+                "check version, MCP tools, formats, MSRV, data paths, labels, and site sync",
+            run: docs_sync::check,
+        },
+    },
+    Gate {
+        name: "third-party-notices",
+        kind: GateKind::Builtin {
+            description: "verify THIRD_PARTY_NOTICES.md matches Cargo.lock Windows runtime crates",
+            run: notices::check,
+        },
+    },
+    Gate {
+        name: "app-rustfmt",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &["fmt", "--manifest-path", APP_MANIFEST, "--", "--check"],
+            dir: ".",
+        },
+    },
+    Gate {
+        name: "app-clippy",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &[
+                "clippy",
+                "--manifest-path",
+                APP_MANIFEST,
+                "--all-targets",
+                "--all-features",
+                "--",
+                "-D",
+                "warnings",
+            ],
+            dir: ".",
+        },
+    },
+    Gate {
+        name: "app-test",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &["test", "--manifest-path", APP_MANIFEST],
+            dir: ".",
+        },
+    },
+    Gate {
+        name: "app-deny",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &[
+                "deny",
+                "--manifest-path",
+                APP_MANIFEST,
+                "check",
+                "advisories",
+                "bans",
+                "licenses",
+                "sources",
+            ],
+            dir: ".",
+        },
+    },
+    Gate {
+        name: "xtask-rustfmt",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &["fmt", "--manifest-path", XTASK_MANIFEST, "--", "--check"],
+            dir: ".",
+        },
+    },
+    Gate {
+        name: "xtask-clippy",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &[
+                "clippy",
+                "--manifest-path",
+                XTASK_MANIFEST,
+                "--all-targets",
+                "--all-features",
+                "--",
+                "-D",
+                "warnings",
+            ],
+            dir: ".",
+        },
+    },
+    Gate {
+        name: "xtask-test",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &["test", "--manifest-path", XTASK_MANIFEST],
+            dir: ".",
+        },
+    },
+    Gate {
+        name: "xtask-deny",
+        kind: GateKind::Command {
+            program: "cargo",
+            args: &[
+                "deny",
+                "--manifest-path",
+                XTASK_MANIFEST,
+                "check",
+                "--config",
+                "deny.toml",
+                "advisories",
+                "bans",
+                "licenses",
+                "sources",
+            ],
+            dir: ".",
+        },
+    },
+];
+
+pub fn run() -> Result<(), String> {
+    run_at(&repo_root())
+}
+
+fn run_at(root: &Path) -> Result<(), String> {
+    check_hooks_path(root)?;
+    execute(root, &GATES.iter().collect::<Vec<_>>())
+}
+
+pub fn run_named(names: &[&str]) -> Result<(), String> {
+    let gates = names
+        .iter()
+        .map(|name| find(name).ok_or_else(|| format!("unknown gate `{name}`")))
+        .collect::<Result<Vec<_>, _>>()?;
+    execute(&repo_root(), &gates)
+}
+
+pub fn find(name: &str) -> Option<&'static Gate> {
+    GATES.iter().find(|gate| gate.name == name)
+}
+
+/// Disjoint execution lanes for command gates. Gates inside the same lane share
+/// mutable state (a Cargo target directory or cargo-deny's advisory DB) and run
+/// sequentially; different lanes run concurrently without lock contention.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Lane {
+    AppFmt,
+    AppCargo,
+    XtaskFmt,
+    XtaskCargo,
+    Deny,
+}
+
+fn gate_lane(name: &str) -> Lane {
+    match name {
+        "app-rustfmt" => Lane::AppFmt,
+        "app-clippy" | "app-test" => Lane::AppCargo,
+        "xtask-rustfmt" => Lane::XtaskFmt,
+        "xtask-clippy" | "xtask-test" => Lane::XtaskCargo,
+        "app-deny" | "xtask-deny" => Lane::Deny,
+        _ => Lane::AppCargo,
+    }
+}
+
+/// Returns the effective CLI arguments for a command gate. When `xtask-deny` runs
+/// immediately after a successful `app-deny` in the same `verify` invocation,
+/// passing `--disable-fetch` avoids a redundant second network fetch of the shared
+/// RustSec advisory database while keeping standalone `xtask-deny` runs fresh.
+fn effective_gate_args(
+    name: &str,
+    args: &[&'static str],
+    advisory_db_fetched: bool,
+) -> Vec<&'static str> {
+    if name == "xtask-deny" && advisory_db_fetched {
+        let mut effective = Vec::with_capacity(args.len() + 1);
+        let mut inserted = false;
+        for &arg in args {
+            effective.push(arg);
+            if !inserted && arg == "check" {
+                effective.push("--disable-fetch");
+                inserted = true;
+            }
+        }
+        return effective;
+    }
+    args.to_vec()
+}
+
+struct GateOutcome {
+    index: usize,
+    name: &'static str,
+    header: String,
+    elapsed: Duration,
+    stdout: Vec<u8>,
+    stderr: Vec<u8>,
+    result: Result<(), String>,
+}
+
+fn execute(root: &Path, gates: &[&Gate]) -> Result<(), String> {
+    let total_start = Instant::now();
+    let total = gates.len();
+
+    // Run builtin gates (notably `stack-policy`) synchronously first so policy
+    // violations fail fast before spawning any Cargo subprocesses.
+    let mut pending_commands: Vec<(usize, &Gate)> = Vec::new();
+    for (index, gate) in gates.iter().enumerate() {
+        match &gate.kind {
+            GateKind::Builtin { description, run } => {
+                let start = Instant::now();
+                eprintln!("==> [{}/{}] {}: {description}", index + 1, total, gate.name);
+                run(root).map_err(|detail| format!("gate `{}` failed:\n{detail}", gate.name))?;
+                eprintln!(
+                    "==> [{}/{}] {}: ok ({:.2}s)",
+                    index + 1,
+                    total,
+                    gate.name,
+                    start.elapsed().as_secs_f64()
+                );
+            }
+            GateKind::Command { .. } => pending_commands.push((index, gate)),
+        }
+    }
+
+    if pending_commands.len() <= 1 {
+        for (index, gate) in pending_commands {
+            let GateKind::Command { program, args, dir } = gate.kind else {
+                unreachable!()
+            };
+            let start = Instant::now();
+            eprintln!(
+                "==> [{}/{}] {}: {program} {}",
+                index + 1,
+                total,
+                gate.name,
+                args.join(" ")
+            );
+            let status = command_for_gate(root, program, args, dir)
+                .status()
+                .map_err(|error| {
+                    format!("gate `{}`: cannot start `{program}`: {error}", gate.name)
+                })?;
+            if !status.success() {
+                return Err(format!("gate `{}` failed ({status})", gate.name));
+            }
+            eprintln!(
+                "==> [{}/{}] {}: ok ({:.2}s)",
+                index + 1,
+                total,
+                gate.name,
+                start.elapsed().as_secs_f64()
+            );
+        }
+        eprintln!(
+            "==> {total} gate(s) passed ({:.2}s)",
+            total_start.elapsed().as_secs_f64()
+        );
+        return Ok(());
+    }
+
+    // Group remaining command gates into disjoint lanes while preserving intra-lane order.
+    let mut lanes: Vec<(Lane, Vec<(usize, &Gate)>)> = Vec::new();
+    for item in pending_commands {
+        let lane = gate_lane(item.1.name);
+        if let Some((_, list)) = lanes.iter_mut().find(|(l, _)| *l == lane) {
+            list.push(item);
+        } else {
+            lanes.push((lane, vec![item]));
+        }
+    }
+
+    eprintln!(
+        "==> running {} command gate(s) across {} parallel lane(s)...",
+        lanes.iter().map(|(_, list)| list.len()).sum::<usize>(),
+        lanes.len()
+    );
+
+    let mut outcomes: Vec<GateOutcome> = std::thread::scope(|scope| {
+        let handles: Vec<_> = lanes
+            .into_iter()
+            .map(|(_, lane_gates)| scope.spawn(move || run_command_lane(root, total, &lane_gates)))
+            .collect();
+
+        let mut collected = Vec::new();
+        for handle in handles {
+            match handle.join() {
+                Ok(mut lane_outcomes) => collected.append(&mut lane_outcomes),
+                Err(payload) => std::panic::resume_unwind(payload),
+            }
+        }
+        collected
+    });
+
+    outcomes.sort_by_key(|outcome| outcome.index);
+
+    let mut first_error: Option<String> = None;
+    for outcome in &outcomes {
+        eprintln!("{}", outcome.header);
+        if !outcome.stderr.is_empty() {
+            let _ = std::io::stderr().write_all(&outcome.stderr);
+        }
+        if !outcome.stdout.is_empty() {
+            let _ = std::io::stdout().write_all(&outcome.stdout);
+        }
+        match &outcome.result {
+            Ok(()) => eprintln!(
+                "==> [{}/{}] {}: ok ({:.2}s)",
+                outcome.index + 1,
+                total,
+                outcome.name,
+                outcome.elapsed.as_secs_f64()
+            ),
+            Err(err) => {
+                eprintln!(
+                    "==> [{}/{}] {}: FAILED ({:.2}s)",
+                    outcome.index + 1,
+                    total,
+                    outcome.name,
+                    outcome.elapsed.as_secs_f64()
+                );
+                if first_error.is_none() {
+                    first_error = Some(err.clone());
+                }
+            }
+        }
+    }
+
+    if let Some(err) = first_error {
+        return Err(err);
+    }
+
+    eprintln!(
+        "==> {total} gate(s) passed ({:.2}s)",
+        total_start.elapsed().as_secs_f64()
+    );
+    Ok(())
+}
+
+fn run_command_lane(root: &Path, total: usize, lane_gates: &[(usize, &Gate)]) -> Vec<GateOutcome> {
+    let mut outcomes = Vec::with_capacity(lane_gates.len());
+    let mut advisory_db_fetched = false;
+
+    for &(index, gate) in lane_gates {
+        let GateKind::Command { program, args, dir } = gate.kind else {
+            unreachable!()
+        };
+        let effective_args = effective_gate_args(gate.name, args, advisory_db_fetched);
+        let header = format!(
+            "==> [{}/{}] {}: {program} {}",
+            index + 1,
+            total,
+            gate.name,
+            effective_args.join(" ")
+        );
+        let start = Instant::now();
+        match command_for_gate(root, program, &effective_args, dir).output() {
+            Ok(output) => {
+                let elapsed = start.elapsed();
+                let success = output.status.success();
+                let result = if success {
+                    if gate.name == "app-deny" {
+                        advisory_db_fetched = true;
+                    }
+                    Ok(())
+                } else {
+                    Err(format!("gate `{}` failed ({})", gate.name, output.status))
+                };
+                outcomes.push(GateOutcome {
+                    index,
+                    name: gate.name,
+                    header,
+                    elapsed,
+                    stdout: output.stdout,
+                    stderr: output.stderr,
+                    result,
+                });
+                if !success {
+                    break;
+                }
+            }
+            Err(error) => {
+                outcomes.push(GateOutcome {
+                    index,
+                    name: gate.name,
+                    header,
+                    elapsed: start.elapsed(),
+                    stdout: Vec::new(),
+                    stderr: Vec::new(),
+                    result: Err(format!(
+                        "gate `{}`: cannot start `{program}`: {error}",
+                        gate.name
+                    )),
+                });
+                break;
+            }
+        }
+    }
+
+    outcomes
+}
+
+fn command_for_gate(root: &Path, program: &str, args: &[&str], dir: &str) -> Command {
+    let mut command = tool_command(program);
+    command.args(args).current_dir(root.join(dir));
+    command
+}
+
+// A clone that still points at husky's `.husky/_` (or at nothing) runs no hooks, silently.
+fn check_hooks_path(root: &Path) -> Result<(), String> {
+    let output = tool_command("git")
+        .args(["config", "--get", "core.hooksPath"])
+        .current_dir(root)
+        .output()
+        .map_err(|error| format!("cannot run git: {error}"))?;
+    // `git config --get` exits 1 when the key is unset.
+    let configured = output
+        .status
+        .success()
+        .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned());
+    match hooks_path_error(configured.as_deref()) {
+        Some(message) => Err(message),
+        None => Ok(()),
+    }
+}
+
+fn hooks_path_error(configured: Option<&str>) -> Option<String> {
+    let current = match configured {
+        Some(hooks::DIR) => return None,
+        Some(other) => format!("`{other}`"),
+        None => "unset".to_owned(),
+    };
+    Some(format!(
+        "core.hooksPath is {current}, not `{}`, so git hooks would not run; \
+         run `cargo xtask install-hooks` first",
+        hooks::DIR
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use tempfile::TempDir;
+
+    use super::*;
+
+    fn command_gates() -> impl Iterator<
+        Item = (
+            &'static str,
+            &'static str,
+            &'static [&'static str],
+            &'static str,
+        ),
+    > {
+        GATES.iter().filter_map(|gate| match gate.kind {
+            GateKind::Command { program, args, dir } => Some((gate.name, program, args, dir)),
+            GateKind::Builtin { .. } => None,
+        })
+    }
+
+    #[test]
+    fn runs_the_rust_gates_in_order() {
+        let names: Vec<&str> = GATES.iter().map(|gate| gate.name).collect();
+        assert_eq!(
+            names,
+            [
+                "stack-policy",
+                "docs-sync",
+                "third-party-notices",
+                "app-rustfmt",
+                "app-clippy",
+                "app-test",
+                "app-deny",
+                "xtask-rustfmt",
+                "xtask-clippy",
+                "xtask-test",
+                "xtask-deny",
+            ]
+        );
+    }
+
+    #[test]
+    fn no_gate_needs_node_python_or_powershell() {
+        for (name, program, _, _) in command_gates() {
+            let program_lower = program.to_ascii_lowercase();
+            assert!(
+                ![
+                    "pnpm",
+                    "npm",
+                    "npx",
+                    "node",
+                    "python",
+                    "python3",
+                    "py",
+                    "pwsh",
+                    "powershell"
+                ]
+                .iter()
+                .any(|tool| program_lower.starts_with(tool)),
+                "{name} runs {program}"
+            );
+        }
+    }
+
+    #[test]
+    fn cargo_deny_runs_every_check() {
+        for name in ["app-deny", "xtask-deny"] {
+            let GateKind::Command { args, .. } = find(name).unwrap().kind else {
+                panic!("{name} must be a command gate");
+            };
+            assert!(
+                args.ends_with(&["advisories", "bans", "licenses", "sources"]),
+                "{name}: {:?}",
+                args
+            );
+            assert!(args.contains(&"check"), "{name}");
+        }
+        let GateKind::Command { args, .. } = find("xtask-deny").unwrap().kind else {
+            panic!("xtask-deny must be a command gate");
+        };
+        assert!(args.windows(2).any(|w| w == ["--config", "deny.toml"]));
+    }
+
+    #[test]
+    fn clippy_gates_deny_warnings_on_all_targets_and_features() {
+        let clippy_gates: Vec<_> = command_gates()
+            .filter(|(_, _, args, _)| args.first() == Some(&"clippy"))
+            .collect();
+        assert_eq!(clippy_gates.len(), 2);
+        for (name, _, args, _) in clippy_gates {
+            assert!(args.ends_with(&["--", "-D", "warnings"]), "{name}");
+            assert!(args.contains(&"--all-targets"), "{name}");
+            assert!(args.contains(&"--all-features"), "{name}");
+        }
+    }
+
+    #[test]
+    fn rustfmt_gates_only_check_and_never_rewrite_files() {
+        let rustfmt_gates: Vec<_> = command_gates()
+            .filter(|(_, _, args, _)| args.first() == Some(&"fmt"))
+            .collect();
+        assert_eq!(rustfmt_gates.len(), 2);
+        for (name, _, args, _) in rustfmt_gates {
+            assert!(args.ends_with(&["--", "--check"]), "{name}");
+        }
+    }
+
+    #[test]
+    fn every_gate_points_at_paths_that_exist() {
+        let root = repo_root();
+        for (name, _, args, dir) in command_gates() {
+            assert!(root.join(dir).is_dir(), "{name}: dir {dir}");
+            if let Some(at) = args.iter().position(|arg| *arg == "--manifest-path") {
+                let manifest = root.join(args[at + 1]);
+                assert!(manifest.is_file(), "{name}: {}", manifest.display());
+            }
+            if let Some(at) = args.iter().position(|arg| *arg == "--config") {
+                let config = root.join(args[at + 1]);
+                assert!(config.is_file(), "{name}: {}", config.display());
+            }
+        }
+    }
+
+    #[test]
+    fn every_gate_runs_without_the_repo_scoped_git_env() {
+        let root = repo_root();
+        for (_, program, args, dir) in command_gates() {
+            crate::assert_repo_scoped_git_env_removed(&command_for_gate(&root, program, args, dir));
+        }
+        crate::assert_repo_scoped_git_env_removed(&stack_policy::ls_files_command(&root));
+        crate::assert_repo_scoped_git_env_removed(&notices::metadata_command(&root));
+    }
+
+    #[test]
+    fn unknown_gate_names_are_rejected_before_anything_runs() {
+        assert_eq!(
+            run_named(&["no-such-gate"]),
+            Err("unknown gate `no-such-gate`".to_owned())
+        );
+    }
+
+    #[test]
+    fn hooks_path_must_be_the_githooks_directory() {
+        assert_eq!(hooks_path_error(Some(".githooks")), None);
+        let husky = hooks_path_error(Some(".husky/_")).unwrap();
+        assert!(husky.contains("`.husky/_`") && husky.contains("cargo xtask install-hooks"));
+        let unset = hooks_path_error(None).unwrap();
+        assert!(unset.contains("unset") && unset.contains("cargo xtask install-hooks"));
+    }
+
+    #[test]
+    fn verify_fails_at_stack_policy_when_prohibited_files_are_tracked() {
+        let temp = TempDir::new().unwrap();
+        let run_git = |args: &[&str]| {
+            let output = tool_command("git")
+                .args(args)
+                .current_dir(temp.path())
+                .output()
+                .expect("git must be runnable");
+            assert!(
+                output.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&output.stderr)
+            );
+        };
+
+        run_git(&["init", "--quiet"]);
+        run_git(&["config", "core.hooksPath", hooks::DIR]);
+        fs::create_dir_all(temp.path().join(".githooks")).unwrap();
+        fs::write(
+            temp.path().join(".githooks/pre-push"),
+            "#!/bin/sh\nexec cargo xtask hook pre-push \"$@\"\n",
+        )
+        .unwrap();
+        fs::write(temp.path().join("package.json"), "{}\n").unwrap();
+        fs::write(temp.path().join("helper.py"), "print('nope')\n").unwrap();
+        fs::write(temp.path().join("deploy.ps1"), "Write-Host 'nope'\n").unwrap();
+        run_git(&[
+            "add",
+            ".githooks/pre-push",
+            "package.json",
+            "helper.py",
+            "deploy.ps1",
+        ]);
+
+        let err = run_at(temp.path()).unwrap_err();
+        assert!(
+            err.starts_with("gate `stack-policy` failed:"),
+            "verify must stop immediately at stack-policy, got:\n{err}"
+        );
+        for file in ["package.json", "helper.py", "deploy.ps1"] {
+            assert!(err.contains(file), "missing `{file}` in:\n{err}");
+        }
+    }
+
+    #[test]
+    fn parallel_lanes_isolate_shared_cargo_targets_and_advisory_db() {
+        assert_eq!(gate_lane("app-clippy"), gate_lane("app-test"));
+        assert_eq!(gate_lane("xtask-clippy"), gate_lane("xtask-test"));
+        assert_ne!(gate_lane("app-test"), gate_lane("xtask-test"));
+        assert_eq!(gate_lane("app-deny"), gate_lane("xtask-deny"));
+        assert_ne!(gate_lane("app-deny"), gate_lane("app-test"));
+        assert_ne!(gate_lane("app-rustfmt"), gate_lane("xtask-rustfmt"));
+    }
+
+    #[test]
+    fn xtask_deny_skips_redundant_fetch_only_after_app_deny_succeeds() {
+        let GateKind::Command {
+            args: xtask_args, ..
+        } = find("xtask-deny").unwrap().kind
+        else {
+            panic!("xtask-deny must be a command gate");
+        };
+        let GateKind::Command { args: app_args, .. } = find("app-deny").unwrap().kind else {
+            panic!("app-deny must be a command gate");
+        };
+
+        // Standalone xtask-deny keeps fetching fresh advisories.
+        let standalone = effective_gate_args("xtask-deny", xtask_args, false);
+        assert_eq!(standalone.as_slice(), xtask_args);
+        assert!(!standalone.contains(&"--disable-fetch"));
+
+        // After app-deny succeeded in the same verify run, xtask-deny reuses the DB.
+        let chained = effective_gate_args("xtask-deny", xtask_args, true);
+        assert!(chained
+            .windows(2)
+            .any(|w| w == ["check", "--disable-fetch"]));
+        assert!(chained.windows(2).any(|w| w == ["--config", "deny.toml"]));
+        assert!(chained.ends_with(&["advisories", "bans", "licenses", "sources"]));
+
+        // app-deny itself never disables fetch.
+        assert_eq!(
+            effective_gate_args("app-deny", app_args, true).as_slice(),
+            app_args
+        );
+    }
+}

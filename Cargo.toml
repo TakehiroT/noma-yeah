@@ -1,0 +1,187 @@
+[package]
+name = "wav-silence-normalizer"
+version = "1.4.1"
+edition = "2021"
+rust-version = "1.95"
+default-run = "nomayeah"
+description = "Normalize silence at WAV head/tail while preserving fidelity and metadata"
+license = "MIT"
+repository = "https://github.com/nayuengin/NomaYeah"
+authors = ["nayuengin <github@nayuengin.dev>"]
+
+[lib]
+name = "wav_silence_normalizer_lib"
+
+[[bin]]
+name = "nomayeah"
+path = "src/main.rs"
+
+[[bin]]
+name = "nomayeah-mcp"
+path = "src/bin/mcp.rs"
+
+[features]
+# Opt-in Tier 2 real-window capture, pixel verification, and B9 scroll benchmark harness.
+# Never enabled in release builds of `nomayeah` or `nomayeah-mcp`.
+tier2-harness = []
+
+[[example]]
+name = "perf_bench"
+test = true
+
+[[example]]
+name = "ui_verify_tier2"
+test = true
+required-features = ["tier2-harness"]
+
+[build-dependencies]
+# Embeds the exe icon and the Windows version resource. Without its default
+# `toml` feature it only reads the CARGO_PKG_* variables Cargo already sets.
+winresource = { version = "=0.1.34", default-features = false }
+
+[dependencies]
+thiserror = "2"
+byteorder = "1.5"
+# MP3 encode pipeline. `mp3lame-sys` bundles LAME 3.100 (primarily
+# LGPL-2.0-or-later, with `libmp3lame/gain_analysis.c`/`.h` under
+# LGPL-2.1-or-later) and statically links the encoder via mp3lame-sys 0.1.11
+# (which builds libmp3lame from source; on Windows its build script invokes the
+# MSVC compiler directly). Both Rust wrapper crates declare LGPL-3.0 (the
+# deprecated SPDX form of LGPL-3.0-only). The same GitHub Release includes their
+# exact source and a deterministic relink kit; see THIRD_PARTY_NOTICES.md and
+# docs/WINDOWS_RELINK.md.
+mp3lame-encoder = "=0.2.5"
+vorbis_rs = "=0.5.6"
+# Pure-Rust lossless FLAC encoder (Apache-2.0, zero C dependencies).
+flacenc = { version = "0.5", default-features = false }
+# Sample-rate conversion for MP3 output when the source exceeds 48 kHz
+# (LAME's upper bound), and real-time playback resampling when the WAV
+# sample rate differs from the WASAPI shared-mode output device rate.
+rubato = "=5.0.0"
+# OS audio output (WASAPI shared mode on Windows) for GUI preview playback.
+# Apache-2.0, zero C dependencies; isolated behind the AudioOutput seam on a
+# dedicated worker thread so COM never touches the winit UI thread.
+cpal = { version = "=0.18.2", default-features = false }
+# Pure-Rust MP3 / OGG Vorbis / FLAC audio decoder (MPL-2.0, zero C dependencies)
+# for completed-output A/B comparison and Tag Edit playback. WAV stays on our
+# byte-exact RIFF + SampleCodec streaming layer. `id3v1`/`id3v2` allow skipping
+# embedded ID3 headers and artwork on MP3/FLAC inputs during probe.
+symphonia = { version = "=0.6.1", default-features = false, features = ["mp3", "ogg", "vorbis", "flac", "id3v1", "id3v2"] }
+# Multi-format audio metadata reading/writing (MP3, OGG Vorbis, FLAC) and
+# ID3v2/VorbisComment helpers. WAV I/O stays on our byte-exact RIFF layer.
+lofty = { version = "0.24", default-features = false }
+# Cover artwork inspection, decoding, resizing and JPEG/PNG/WebP support.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1"
+# Official Rust MCP SDK (stdio server, schema generation, tool annotations).
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-io", "schemars"] }
+tokio = { version = "1", features = ["rt", "io-std", "macros", "sync", "time"] }
+# Bounded regular expressions for batch search/replace and filename-to-tag matching.
+regex = { version = "1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
+sha2 = "0.11"
+base64 = "0.22"
+same-file = "=1.0.6"
+# UI: eframe with the OpenGL (glow) renderer only, no bundled fonts (the
+# Windows system fonts are loaded at runtime, see src/ui/theme.rs).
+eframe = { version = "=0.37.0", default-features = false, features = ["accesskit", "clipboard", "glow"] }
+egui = { version = "=0.37.0", default-features = false }
+# OS clipboard image paste (Ctrl+V cover artwork); already pulled in by eframe's clipboard feature.
+arboard = "3.7"
+rfd = { version = "=0.17.2", default-features = false }
+opener = { version = "=0.9.0", features = ["reveal"] }
+tempfile = "=3.27.0"
+[dev-dependencies]
+egui_kittest = { version = "=0.37.0", features = ["eframe"] }
+# Cross-check ID3v2 parser/fixture generator for C2PA & codec regression tests.
+id3 = "1"
+# Pure-Rust FLAC decoder (Apache-2.0, zero runtime deps) for bit-exact lossless round-trip verification.
+claxon = "0.4"
+# Property-based testing for the RIFF parser / emitter. Exercises the
+# byte-exact round-trip contract over arbitrary chunk layouts and
+# payloads rather than the handful of hand-written fixtures.
+proptest = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+# Keep the binary compact (`opt-level = "s"`) overall while letting the two
+# pure-Rust DSP crates auto-vectorize and unroll their inner loops.
+[profile.release.package.flacenc]
+opt-level = 3
+
+[profile.release.package.rubato]
+opt-level = 3
+
+# Dedicated distribution profile used by `cargo xtask dist-build`, `cargo xtask bundle`,
+# and `cargo xtask release`. Separates shipped artifacts (`target/dist/`) from normal
+# `dev` and local `release` builds; `xtask` pairs this profile with dynamic
+# `--remap-path-prefix` flags and `/PDBALTPATH:%_PDB%` while preserving `+crt-static`
+# so no build-machine personal paths or workspace paths remain in distributed binaries.
+[profile.dist]
+inherits = "release"
+debug = false
+strip = true
+
+[profile.dev]
+incremental = true
+
+# Optimize third-party dependencies (egui/epaint/ab_glyph/image/flacenc/rubato/proptest)
+# and drop their debuginfo so `cargo test` runs near release speed and incremental links stay
+# fast while keeping our own crate unoptimized with full debug symbols.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[lints.rust]
+# MP3 encoding via mp3lame-encoder requires a narrow `Vec::set_len`
+# call after `encode/flush` writes into `spare_capacity_mut()`. We gate
+# that single use-case with `#[allow(unsafe_code)]` + a `// SAFETY:`
+# block. Keeping the lint at `deny` (rather than `forbid`) lets us
+# opt in explicitly where required while still failing the build on
+# any unreviewed `unsafe` elsewhere.
+unsafe_code = "deny"
+
+[lints.clippy]
+# `-D warnings` in CI escalates every clippy warning to a hard error, so we
+# stay on the default group for now. Tighten to pedantic / nursery as the
+# project matures and we can triage their noise.
+all = { level = "warn", priority = -1 }
+
+[package.metadata.packager]
+product-name = "NomaYeah"
+identifier = "io.github.nayuengin.nomayeah"
+publisher = "nayuengin"
+formats = ["nsis"]
+category = "Utility"
+copyright = "Copyright (c) 2026 nayuengin"
+description = "Normalize WAV silence, edit metadata/artwork, and run local MCP server"
+long-description = "Normalizes WAV silence and converts to WAV/MP3/OGG/FLAC while preserving RIFF metadata byte-exactly, provides direct multi-format metadata and artwork editing with Undo, and bundles a full local MCP stdio server."
+binaries = [
+    { path = "nomayeah", main = true },
+    { path = "nomayeah-mcp", main = false },
+]
+icons = ["assets/icons/icon.ico", "assets/icons/128x128.png"]
+resources = [
+    { src = "LICENSE", target = "legal/LICENSE-MIT.txt" },
+    { src = "THIRD_PARTY_NOTICES.md", target = "legal/THIRD_PARTY_NOTICES.md" },
+    { src = "docs/WINDOWS_RELINK.md", target = "legal/WINDOWS_RELINK.md" },
+    { src = "licenses/GNU-GPL-3.0.txt", target = "legal/licenses/GNU-GPL-3.0.txt" },
+    { src = "licenses/GNU-LGPL-2.0.txt", target = "legal/licenses/GNU-LGPL-2.0.txt" },
+    { src = "licenses/GNU-LGPL-2.1.txt", target = "legal/licenses/GNU-LGPL-2.1.txt" },
+    { src = "licenses/GNU-LGPL-3.0.txt", target = "legal/licenses/GNU-LGPL-3.0.txt" },
+]
+
+[package.metadata.packager.windows]
+allow-downgrades = true
+
+[package.metadata.packager.nsis]
+installer-icon = "assets/icons/icon.ico"
+installMode = "currentUser"
+languages = ["English", "Japanese"]
+template = "assets/nsis/installer.nsi"

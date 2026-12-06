@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-nomayeah-version="1.4.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silence Normalization &amp; 4-Format Export — NomaYeah Docs</title>
+<meta name="description" content="Lossless WAV silence trimming and padding, batch export to WAV, MP3, OGG Vorbis, and FLAC, real-time WASAPI A/B preview, no-clobber outputs, and C2PA controls.">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/conversion.html">
+<link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NomaYeah">
+<meta property="og:title" content="Silence Normalization &amp; 4-Format Export — NomaYeah Docs">
+<meta property="og:description" content="Lossless WAV silence trimming and padding, batch export to WAV, MP3, OGG Vorbis, and FLAC, real-time WASAPI A/B preview, no-clobber outputs, and C2PA controls.">
+<meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Silence Normalization &amp; 4-Format Export — NomaYeah Docs">
+<meta name="twitter:description" content="Lossless WAV silence trimming and padding, batch export to WAV, MP3, OGG Vorbis, and FLAC, real-time WASAPI A/B preview, no-clobber outputs, and C2PA controls.">
+<meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"Silence & 4-Format Export","item":"https://nayuengin.github.io/NomaYeah/docs/conversion.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Silence &amp; 4-Format Export","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/conversion.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+</head>
+<body class="is-docs">
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a href="../#trim">Features</a></li>
+        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="../#start">Get Started</a></li>
+        <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="lang"><a href="../ja/docs/conversion.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="conversion.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+  </div>
+</header>
+
+<div class="docs">
+  <aside class="doc-side">
+    <details open data-collapse-narrow>
+      <summary>Documentation menu</summary>
+      <search class="doc-search-wrap">
+        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <p class="doc-search-status" role="status" hidden></p>
+        <ul class="doc-search-results" hidden></ul>
+      </search>
+      <nav class="doc-nav" aria-label="Documentation">
+        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+        <ul aria-labelledby="dn-start">
+          <li><a href="./">Overview</a></li>
+          <li><a href="installation.html">Installation & Build</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <ul aria-labelledby="dn-guide">
+          <li><a href="conversion.html" aria-current="page">Silence & 4-Format Export</a></li>
+          <li><a href="metadata.html">Direct Tag & Art Editing</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <ul aria-labelledby="dn-ref">
+          <li><a href="mcp.html">MCP Server</a></li>
+          <li><a href="wav-preservation.html">WAV Preservation</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <ul aria-labelledby="dn-proj">
+          <li><a href="project.html">License & Support Policy</a></li>
+        </ul>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="main" class="doc-main" tabindex="-1">
+    <article>
+      <header class="doc-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Guides</a></li><li aria-current="page">Silence & 4-Format Export</li></ol></nav>
+        <h1 id="top">Silence &amp; 4-Format Export</h1>
+        <p class="doc-lead">How the Convert workspace aligns uneven leading and trailing WAV silence to the millisecond and exports to WAV, MP3, OGG Vorbis, and FLAC in a single non-destructive pass.</p>
+        <dl class="facts">
+          <div><dt>Input</dt><dd>.wav only</dd></div>
+          <div><dt>Outputs</dt><dd>WAV / MP3 / OGG Vorbis / FLAC</dd></div>
+          <div><dt>Default margins</dt><dd>500 ms lead / 1000 ms tail</dd></div>
+        </dl>
+      </header>
+
+      <section aria-labelledby="silence">
+        <h2 id="silence">How silence normalization works</h2>
+        <p>NomaYeah scans from both ends of each track using windowed multi-channel RMS (default <span class="nw">10 ms</span> window, <span class="nw">-60 dBFS</span> threshold) to locate the first and last audible frames. Excess silence is trimmed to your target margin, and short silence is padded with exact zero samples.</p>
+        <dl class="spec">
+          <div><dt>Byte-exact samples</dt><dd>For WAV output without fade-out, retained PCM and IEEE float samples are copied straight from the input byte slice with no resampling, bit-depth conversion, or re-encoding.</dd></div>
+          <div><dt>Silence zero bytes</dt><dd>8-bit integer PCM pads with unsigned offset-binary <code>0x80</code>; 16/24/32-bit PCM and 32/64-bit IEEE float pad with <code>0x00</code>.</dd></div>
+          <div><dt>Auto fade-out</dt><dd>Optional cosine² trailing fade-out attenuates only the fade tail smoothly.</dd></div>
+          <div><dt>RIFF chunks</dt><dd>When tags are untouched, all chunks outside <code>fmt </code>, <code>data</code>, and stripped C2PA are preserved byte-for-byte including odd-length <code>0x00</code> padding. See <a href="wav-preservation.html">WAV Preservation</a>.</dd></div>
+        </dl>
+        <figure class="shot">
+          <img src="../assets/img/added-ink.webp" width="1920" height="1080" alt="NomaYeah Convert workspace (Japanese UI) showing silence ruler, output format checkboxes, and 12 queued tracks.">
+          <figcaption>Convert workspace (Japanese UI). Presets, silence ruler, and output formats sit on the left; queued tracks and per-track preview controls sit on the right.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="formats">
+        <h2 id="formats">4-format export specifications</h2>
+        <p>Every checked format is exported together in one run. Conversion accepts <code>.wav</code> inputs only and rejects symlinks or NTFS reparse points.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="formats">
+          <table class="formats">
+            <thead><tr><th scope="col">Format</th><th scope="col">Encoder / defaults</th><th scope="col">Details &amp; limits</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">WAV</th><td>Custom RIFF writer</td><td>8 / 16 / 24 / 32-bit integer PCM, 32 / 64-bit IEEE float, WAVE_FORMAT_EXTENSIBLE. Preserves non-<code>data</code> chunks byte-for-byte when tags are untouched.</td></tr>
+              <tr><th scope="row">MP3</th><td>LAME 3.100 (CBR / VBR)</td><td>Default CBR 128 kbps. Tags default to ID3v2.4 (UTF-8), with <span class="nw">ID3v2.3 (UTF-16)</span> selectable. Inputs above 48 kHz are resampled via <code>rubato</code>.</td></tr>
+              <tr><th scope="row">OGG <small>Vorbis</small></th><td>libvorbis (aoTuV / Lancer)</td><td>Quality q0–q10 (default q3) and optional mono downmix. Metadata embedding defaults to <code>None</code> for smaller files (<code>TextOnly</code> and <code>Full</code> available in Advanced settings).</td></tr>
+              <tr><th scope="row">FLAC</th><td>Pure-Rust <code>flacenc</code></td><td>Lossless compression for 8 / 16 / 24-bit integer PCM (up to 96 kHz, 8 ch). 32-bit PCM and 32/64-bit float inputs are explicitly rejected (<code>AppError::UnsupportedFormat</code>) to avoid silent quantization.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="preview">
+        <h2 id="preview">Real-time preview &amp; A/B comparison</h2>
+        <p>Audition silence trimming, padding, and cosine² auto fade-out directly on a zero-temp-file virtual timeline before writing anything to disk (dedicated-thread WASAPI via <code>cpal</code> + <code>symphonia</code>).</p>
+        <ul class="plain">
+          <li>Start or stop track playback with the row play button, <kbd>Ctrl</kbd>+<kbd>Space</kbd>, or <kbd>P</kbd>.</li>
+          <li>Press <kbd>B</kbd> to switch live between original and normalized silence boundaries.</li>
+          <li>After conversion finishes, compare the exported WAV, MP3, OGG, and FLAC files side by side.</li>
+        </ul>
+        <figure class="shot">
+          <img src="../assets/img/done-ink.webp" width="1920" height="1080" alt="Completed conversion summary (Japanese UI) listing before and after silence durations for 12 tracks.">
+          <figcaption>Conversion completion view (Japanese UI), displaying before/after head and tail silence per track with quick links to edit output tags or open the output folder.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="output">
+        <h2 id="output">Output folder &amp; no-clobber rules</h2>
+        <p>Conversion never alters source WAV files. Outputs are validated and created exclusively via <code>atomic::write_noclobber</code>.</p>
+        <dl class="spec">
+          <div><dt>Destination folder</dt><dd>Defaults to the same folder as each input file, or a custom output folder chosen in Convert settings or the confirmation screen.</dd></div>
+          <div><dt>Filename suffix</dt><dd>Appends <code>.nomayeah</code> by default (e.g., <code>01_opening.nomayeah.wav</code>). Toggleable off, and format templates are also supported for output filenames.</dd></div>
+          <div><dt>Collision avoidance</dt><dd>Existing files are never overwritten; collisions automatically receive numbered suffixes such as <code>song (2).wav</code>.</dd></div>
+          <div><dt>Integrated tagging</dt><dd>Optionally stage tag and artwork patches for converted outputs and review planned filenames, tag diffs, and warnings via Review output… (<code>出力内容を確認…</code>).</dd></div>
+        </dl>
+        <figure class="shot">
+          <img src="../assets/img/confirm-ink.webp" width="1920" height="1080" alt="Convert pre-run confirmation screen (Japanese UI) displaying planned filenames and empty-title warnings.">
+          <figcaption>Pre-run review screen (Japanese UI) for verifying destination folder, output filenames, shared tag patches, and warnings before execution.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="c2pa">
+        <h2 id="c2pa">C2PA stripping &amp; opt-out in Convert</h2>
+        <p>By default, conversion structurally strips C2PA provenance stores across WAV (RIFF <code>C2PA</code> and ID3 <code>GEOB</code>/<code>APIC</code>), MP3 ID3v2, OGG <code>METADATA_BLOCK_PICTURE</code>, FLAC <code>PICTURE</code>/leading ID3v2, and PNG <code>caBX</code> / JPEG APP11 JUMBF / WebP <code>C2PA</code> cover artwork.</p>
+        <aside class="note" aria-label="Preserving C2PA">
+          <p class="note-title">How to preserve C2PA during conversion</p>
+          <p>Open <strong>Advanced settings → Keep C2PA</strong> (<code>詳細設定 →「C2PA を残す」</code>; MCP <code>keep_c2pa: true</code>). ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed or encrypted ID3 frames are always left untouched rather than guessed at.</p>
+        </aside>
+      </section>
+
+      <nav class="pager" aria-label="Page navigation">
+        <a class="pager-prev" href="installation.html" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Installation & Build</span></a>
+        <a class="pager-next" href="metadata.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Direct Tag & Art Editing</span></a>
+      </nav>
+      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">View source on GitHub</a></p>
+    </article>
+  </main>
+
+  <nav class="toc" aria-labelledby="toc-label">
+    <p class="toc-label" id="toc-label">On this page</p>
+    <ol>
+      <li><a href="#silence">How silence normalization works</a></li>
+      <li><a href="#formats">4-format export specifications</a></li>
+      <li><a href="#preview">Real-time preview & A/B comparison</a></li>
+      <li><a href="#output">Output folder & no-clobber rules</a></li>
+      <li><a href="#c2pa">C2PA stripping & opt-out in Convert</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer class="site-footer">
+  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+</footer>
+<script src="../assets/js/site.js" type="module"></script>
+</body>
+</html>

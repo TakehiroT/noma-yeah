@@ -1,0 +1,61 @@
+name: Question / Usage Help
+description: Ask a question about using, building, or integrating NomaYeah
+title: "[Question]: "
+labels: ["Feedback: Question", "Status: Triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before asking, please check [`README.md`](https://github.com/nayuengin/NomaYeah/blob/main/README.md) ([日本語](https://github.com/nayuengin/NomaYeah/blob/main/README.ja.md)), [`docs/MCP_REFERENCE.md`](https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md), [`docs/WAV_PRESERVATION.md`](https://github.com/nayuengin/NomaYeah/blob/main/docs/WAV_PRESERVATION.md), and [`docs/TROUBLESHOOTING.md`](https://github.com/nayuengin/NomaYeah/blob/main/docs/TROUBLESHOOTING.md).
+        - Support is best-effort (no SLA).
+        - **Privacy reminder**: Mask Windows usernames/local paths (e.g. `C:\Users\<user>`) before pasting any logs or MCP outputs.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Topic / Area
+      options:
+        - Desktop GUI / Conversion / Playback Preview (Scope: GUI)
+        - WAV RIFF Preservation / C2PA / Format Conversion (Scope: Audio)
+        - Direct Metadata & Cover Artwork Editing / Templates / Undo (Scope: Metadata)
+        - MCP Integration (`nomayeah-mcp`) (Scope: MCP)
+        - Building / NSIS Installer / LGPL Relink Kit (Scope: Packaging)
+        - Contributing / Architecture (PR: Documentation)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Describe what you are trying to do and what is unclear.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment (NomaYeah & Windows version)
+      placeholder: e.g. NomaYeah 1.4.1 / Windows 11 24H2 (x64)
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Relevant redacted config or output (optional)
+      description: Mask local usernames (`C:\Users\<user>`) and private paths.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission checklist
+      options:
+        - label: I checked README / docs and searched existing issues first.
+          required: true
+        - label: I confirmed no secrets or unredacted personal paths are included above.
+          required: true

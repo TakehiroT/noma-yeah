@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-nomayeah-version="1.4.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAV Preservation Contract — NomaYeah Docs</title>
+<meta name="description" content="Byte-exact RIFF non-data chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit IEEE float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence detection algorithm.">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/wav-preservation.html">
+<link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NomaYeah">
+<meta property="og:title" content="WAV Preservation Contract — NomaYeah Docs">
+<meta property="og:description" content="Byte-exact RIFF non-data chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit IEEE float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence detection algorithm.">
+<meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WAV Preservation Contract — NomaYeah Docs">
+<meta name="twitter:description" content="Byte-exact RIFF non-data chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit IEEE float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence detection algorithm.">
+<meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"WAV Preservation","item":"https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WAV Preservation Contract","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+</head>
+<body class="is-docs">
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a href="../#trim">Features</a></li>
+        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="../#start">Get Started</a></li>
+        <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="lang"><a href="../ja/docs/wav-preservation.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="wav-preservation.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+  </div>
+</header>
+
+<div class="docs">
+  <aside class="doc-side">
+    <details open data-collapse-narrow>
+      <summary>Documentation menu</summary>
+      <search class="doc-search-wrap">
+        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <p class="doc-search-status" role="status" hidden></p>
+        <ul class="doc-search-results" hidden></ul>
+      </search>
+      <nav class="doc-nav" aria-label="Documentation">
+        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+        <ul aria-labelledby="dn-start">
+          <li><a href="./">Overview</a></li>
+          <li><a href="installation.html">Installation & Build</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <ul aria-labelledby="dn-guide">
+          <li><a href="conversion.html">Silence & 4-Format Export</a></li>
+          <li><a href="metadata.html">Direct Tag & Art Editing</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <ul aria-labelledby="dn-ref">
+          <li><a href="mcp.html">MCP Server</a></li>
+          <li><a href="wav-preservation.html" aria-current="page">WAV Preservation</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <ul aria-labelledby="dn-proj">
+          <li><a href="project.html">License & Support Policy</a></li>
+        </ul>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="main" class="doc-main" tabindex="-1">
+    <article>
+      <header class="doc-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Reference</a></li><li aria-current="page">WAV Preservation</li></ol></nav>
+        <h1 id="top">WAV Preservation Contract</h1>
+        <p class="doc-lead">The invariants NomaYeah enforces whenever reading or writing WAV files. All WAV I/O routes through NomaYeah's custom RIFF engine (<code>src/audio/riff.rs</code>) rather than <code>hound</code> or <code>lofty</code>.</p>
+        <dl class="facts">
+          <div><dt>RIFF limit</dt><dd>4 GiB (RIFF32)</dd></div>
+          <div><dt>Integer PCM</dt><dd>8 / 16 / 24 / 32-bit</dd></div>
+          <div><dt>IEEE float</dt><dd>32 / 64-bit</dd></div>
+        </dl>
+      </header>
+
+      <section aria-labelledby="contract">
+        <h2 id="contract">Core preservation invariants</h2>
+        <dl class="spec">
+          <div><dt>Untouched tags</dt><dd>Every chunk besides <code>fmt </code>, <code>data</code>, and stripped C2PA (<code>bext</code>, <code>iXML</code>, <code>cue </code>, <code>smpl</code>, <code>LIST</code>, <code>id3 </code>, vendor chunks) is written back byte-for-byte with original order and odd-length <code>0x00</code> pad bytes.</dd></div>
+          <div><dt>Edited tags</dt><dd>Updates touch only <code>id3 </code>/<code>ID3 </code> and (under <code>Id3AndListInfoSync</code>) <code>LIST/INFO</code>. All other chunks and the entire <code>data</code> payload stay untouched; direct edits self-verify <code>data</code> SHA-256 equality before replacing the file.</dd></div>
+          <div><dt>Sample slicing</dt><dd>Internal f32 decoding is used strictly for RMS silence detection. Output WAV <code>data</code> is assembled by slicing raw input bytes and concatenating bit-depth-exact zero bytes (except inside an optional fade-out tail).</dd></div>
+          <div><dt>C2PA exceptions</dt><dd>The standalone Rust API <code>audio::normalize_file</code> does not strip C2PA. ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed/encrypted frames are left intact rather than guessed at.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="riff">
+        <h2 id="riff">RIFF layout &amp; 4 GiB limit</h2>
+        <div class="code" data-lang="text">
+          <div class="code-bar"><span class="code-lang">RIFF/WAVE</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-riff" aria-label="Copy RIFF layout specification"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
+          <pre tabindex="0" role="region" aria-label="RIFF/WAVE binary layout"><code id="code-riff">"RIFF" | u32 LE riff_size | "WAVE" | (chunk*)
+chunk := [4-byte id][u32 LE payload_size][payload bytes]
+         [0x00 pad if payload_size is odd]</code></pre>
+        </div>
+        <ul class="plain">
+          <li>Even-byte alignment is derived automatically from <code>payload.len() % 2 == 1</code> and always emitted on write.</li>
+          <li>RF64, BW64, and Wave64 files (&gt; 4 GiB) are unsupported and explicitly rejected on read with <code>AppError::RiffTooLarge</code> rather than truncated.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="samples">
+        <h2 id="samples">Supported WAV sample formats</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="samples">
+          <table>
+            <thead><tr><th scope="col">format_tag</th><th scope="col" class="num">bits</th><th scope="col">Silence zero</th><th scope="col">Notes</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">8</td><td class="mono-cell" data-label="Silence zero"><code>0x80</code></td><td data-label="Notes">Unsigned offset-binary</td></tr>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">16</td><td class="mono-cell" data-label="Silence zero"><code>0x0000</code></td><td data-label="Notes">Signed LE</td></tr>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">24</td><td class="mono-cell" data-label="Silence zero"><code>0x000000</code></td><td data-label="Notes">Signed LE (sign-extended to i32 during detection)</td></tr>
+              <tr><th scope="row"><code>0x0001</code> PCM</th><td class="num" data-label="bits">32</td><td class="mono-cell" data-label="Silence zero"><code>0x00000000</code></td><td data-label="Notes">Signed LE</td></tr>
+              <tr><th scope="row"><code>0x0003</code> IEEE float</th><td class="num" data-label="bits">32</td><td class="mono-cell" data-label="Silence zero"><code>0x00000000</code></td><td data-label="Notes">f32 LE</td></tr>
+              <tr><th scope="row"><code>0x0003</code> IEEE float</th><td class="num" data-label="bits">64</td><td class="mono-cell" data-label="Silence zero"><code>0x0000000000000000</code></td><td data-label="Notes">f64 LE</td></tr>
+              <tr><th scope="row"><code>0xFFFE</code> EXTENSIBLE</th><td class="num" data-label="bits">—</td><td data-label="Silence zero">Per SubFormat</td><td data-label="Notes">First 2 bytes of SubFormat GUID identify actual tag</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="note" aria-label="FLAC bit-depth restriction">
+          <p class="note-title">FLAC export supports 8 / 16 / 24-bit integer PCM only</p>
+          <p>FLAC output (<code>flacenc</code>) losslessly encodes 8, 16, and 24-bit integer PCM (1–8 ch, up to 96,000 Hz). 32-bit integer PCM and 32/64-bit IEEE float inputs are explicitly rejected with <code>AppError::UnsupportedFormat</code> to prevent silent quantization.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="algorithm">
+        <h2 id="algorithm">Silence detection algorithm</h2>
+        <ol class="steps">
+          <li><strong>Linear threshold</strong><span>Compute <code>threshold_linear = 10^(threshold_dbfs / 20)</code> so detection is bit-depth independent.</span></li>
+          <li><strong>Window length</strong><span>Compute <code>window_frames = sample_rate * window_ms / 1000</code> (default 10 ms).</span></li>
+          <li><strong>Scan both ends</strong><span>Scan concatenated multi-channel windowed RMS from start and end until reaching <code>threshold_linear</code> to find <code>head</code> and <code>tail</code> frame counts.</span></li>
+          <li><strong>Clamp all-silent files</strong><span>When <code>head + tail &gt; total_frames</code>, clamp <code>tail = total_frames - head</code> so slice bounds never cross.</span></li>
+          <li><strong>Assemble output bytes</strong><span>Slice <code>body_bytes</code> on <code>block_align</code> multiples and concatenate <code>silent_bytes(head_ms) + body_bytes + silent_bytes(tail_ms)</code> (with optional trailing cosine² fade-out).</span></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="prohibited">
+        <h2 id="prohibited">Prohibited patterns</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="prohibited">
+          <table>
+            <thead><tr><th scope="col">Disallowed pattern</th><th scope="col">Reason</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Writing WAV via <code>hound</code> or <code>lofty</code></th><td>Drops or alters non-<code>data</code> RIFF chunks, ordering, and odd-length padding.</td></tr>
+              <tr><th scope="row">Round-tripping samples via f32/f64</th><td>Destroys original bit depth and dither noise shaping.</td></tr>
+              <tr><th scope="row">In-place <code>data</code> mutation</th><td>Error-prone for simultaneous head/tail trims; always builds a clean output buffer.</td></tr>
+              <tr><th scope="row">Unreviewed <code>unsafe</code> blocks</th><td>Crate enforces <code>unsafe_code = "deny"</code> (sole exception: documented LAME FFI in <code>src/audio/mp3.rs</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Page navigation">
+        <a class="pager-prev" href="mcp.html" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">MCP Server</span></a>
+        <a class="pager-next" href="troubleshooting.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Troubleshooting</span></a>
+      </nav>
+      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/WAV_PRESERVATION.md" rel="noopener noreferrer">View source on GitHub</a></p>
+    </article>
+  </main>
+
+  <nav class="toc" aria-labelledby="toc-label">
+    <p class="toc-label" id="toc-label">On this page</p>
+    <ol>
+      <li><a href="#contract">Core preservation invariants</a></li>
+      <li><a href="#riff">RIFF layout & 4 GiB limit</a></li>
+      <li><a href="#samples">Supported WAV sample formats</a></li>
+      <li><a href="#algorithm">Silence detection algorithm</a></li>
+      <li><a href="#prohibited">Prohibited patterns</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer class="site-footer">
+  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+</footer>
+<script src="../assets/js/site.js" type="module"></script>
+</body>
+</html>

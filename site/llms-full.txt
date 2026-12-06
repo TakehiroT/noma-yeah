@@ -1,0 +1,136 @@
+# NomaYeah — Complete Documentation Reference (`llms-full.txt`)
+
+> Native Windows desktop application for lossless WAV silence normalization, 4-format batch conversion (WAV / MP3 / OGG Vorbis / FLAC), direct multi-format metadata & cover artwork editing, and a bundled 18-tool local MCP stdio server (`nomayeah-mcp.exe`).
+> WAV の前後無音を無劣化で整えて 4 形式（WAV / MP3 / OGG Vorbis / FLAC）へ一括書き出しし、タグ＆ジャケット直接編集と全 18 ツールのローカル MCP サーバー連携まで 1 つで行える Windows デスクトップアプリ。
+
+- Official Website (EN): https://nayuengin.github.io/NomaYeah/
+- Official Website (JA): https://nayuengin.github.io/NomaYeah/ja/
+- Canonical Facts JSON: https://nayuengin.github.io/NomaYeah/facts.json
+- GitHub Repository: https://github.com/nayuengin/NomaYeah
+- Releases: https://github.com/nayuengin/NomaYeah/releases
+
+---
+
+## 1. Technical Specifications
+
+| Specification | Value |
+| :--- | :--- |
+| Product name | NomaYeah (`nomayeah.exe` / `nomayeah-mcp.exe`) |
+| Cargo package / crate | `wav-silence-normalizer` / `wav_silence_normalizer_lib` |
+| App identifier | `io.github.nayuengin.nomayeah` |
+| Current version | v1.4.1 |
+| License & price | MIT License, free ($0); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with matching `v1.4.1-lgpl-relink-kit.zip` |
+| Supported OS | Windows 10 (22H2+) / Windows 11 (x64), OpenGL 2.0+, standard Windows fonts (`Segoe UI`, `Yu Gothic UI` / `Meiryo UI`) |
+| Build MSRV | Rust 1.95+ stable (`x86_64-pc-windows-msvc`); standalone `xtask/` Rust 1.88+; Visual Studio Build Tools 2022 + Windows SDK |
+| Architecture | Native Rust GUI (`eframe`/`egui` 0.37, OpenGL `glow`, no WebView2), custom RIFF engine (`src/audio/riff.rs`), pure-Rust FLAC (`flacenc`), WASAPI preview (`cpal` + `symphonia`), MCP stdio (`rmcp`), bundled C codecs (LAME 3.100, libvorbis aoTuV/Lancer + libogg) |
+| Conversion input / output | Input `.wav` only -> Batch output WAV / MP3 / OGG Vorbis / FLAC (source WAV never altered; no-clobber) |
+| Direct metadata edit formats | `.wav`, `.mp3`, `.ogg`, `.flac` (19 standard fields, extended tags, multiple artwork slots) |
+| Artwork formats & limits | `.png`, `.jpg` / `.jpeg`, `.webp`; max 32 MiB, 16,384 px edge, 64 MP |
+| C2PA provenance | Structurally stripped by default (WAV RIFF `C2PA` + ID3 `GEOB`/`APIC`, MP3 ID3v2, OGG `METADATA_BLOCK_PICTURE`, FLAC `PICTURE`/leading ID3v2, PNG `caBX`, JPEG APP11 JUMBF, WebP `C2PA`); opt-out via Keep C2PA / `keep_c2pa: true` / `strip_c2pa: false` |
+| Local MCP server | `nomayeah-mcp.exe` (18 tools: 6 read-only, 12 write; 3 Resources; 3 Prompts; stdio JSON-RPC; Fail-Closed allowlist roots; `--read-only`; two-phase `plan_id` commit) |
+| Desktop UI language | Japanese (online docs are bilingual EN / JA) |
+| Telemetry & network | Zero telemetry, no update checker, no HTTP listeners |
+
+---
+
+## 2. Installation, Building from Source & Persistent Data Locations
+
+### Release Assets (when binary distribution begins)
+- `NomaYeah_1.4.1_x64-setup.exe` — Per-user Windows NSIS installer installing `nomayeah.exe`, `nomayeah-mcp.exe`, and `legal/` (7 legal/license documents) into `%LOCALAPPDATA%\NomaYeah\` by default.
+- `v1.4.1-lgpl-relink-kit.zip` — Complete source for tag `v1.4.1`, `mp3lame-encoder-0.2.5`, `mp3lame-sys-0.1.11`, upstream LAME 3.100 source, GNU LGPL/GPL texts, Windows relinking guide, and `SHA256SUMS.txt`.
+
+### Build Commands (Windows x64)
+```powershell
+git clone https://github.com/nayuengin/NomaYeah.git
+cd NomaYeah
+cargo xtask install-hooks
+cargo build --release --locked
+cargo xtask verify
+```
+
+### Persistent Data Locations (all overridable via `NOMAYEAH_DATA_DIR`)
+- Presets (shared by GUI & MCP): `%APPDATA%\nayuengin\NomaYeah\presets.json`
+- UI display & playback preferences: `%APPDATA%\nayuengin\NomaYeah\ui_prefs.json`
+- Direct-edit Undo journal: `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\` (GC limit: 20 batches / 500 MiB)
+
+---
+
+## 3. Silence Normalization, 4-Format Batch Export & WAV Preservation
+
+- **Silence normalization**: Windowed multi-channel RMS detection (default 10 ms window, -60 dBFS threshold, 500 ms lead, 1000 ms tail). Without fade-out, WAV output slices raw input PCM/float sample bytes with zero resampling or bit-depth conversion, padding with `0x80` (8-bit PCM) or `0x00` (all others). Optional cosine² trailing fade-out.
+- **RIFF non-`data` chunk preservation**: Custom `src/audio/riff.rs` preserves all non-`data` chunks (`bext`, `iXML`, `cue `, `smpl`, `LIST`, `id3 `, vendor chunks) and odd-length `0x00` pad bytes byte-for-byte when tags are untouched (aside from default C2PA stripping). When tags are edited, only `id3 `/`ID3 ` and (under `Id3AndListInfoSync`) `LIST/INFO` are modified.
+- **Supported WAV sample formats**: `0x0001` PCM (8, 16, 24, 32-bit), `0x0003` IEEE float (32, 64-bit), `0xFFFE` WAVE_FORMAT_EXTENSIBLE. 4 GiB RIFF32 limit (RF64/BW64/Wave64 explicitly rejected with `AppError::RiffTooLarge`).
+- **4-format export**:
+  - **WAV**: Lossless custom RIFF writer.
+  - **MP3**: LAME 3.100 CBR/VBR (default CBR 128 kbps), ID3v2.4 UTF-8 default / ID3v2.3 UTF-16 selectable, >48 kHz resampled via `rubato`.
+  - **OGG Vorbis**: libvorbis (aoTuV/Lancer) q0–q10 (default q3), optional mono downmix, metadata embedding defaults to `None` (`TextOnly` / `Full` in Advanced settings).
+  - **FLAC**: Pure-Rust `flacenc`, lossless 8 / 16 / 24-bit integer PCM up to 96 kHz / 8 ch; 32-bit PCM & 32/64-bit float explicitly rejected (`AppError::UnsupportedFormat`).
+- **No-clobber output**: Source `.wav` files are never altered. Collisions get numbered suffixes like `song (2).wav`. Default `.nomayeah` suffix is toggleable.
+- **Real-time GUI preview**: Zero-temp-file virtual timeline preview (WASAPI `cpal` + `symphonia`), `Ctrl+Space` / `P` to play, `B` to toggle before/after, plus 4-format post-conversion A/B listening.
+
+---
+
+## 4. Direct Metadata & Cover Artwork Editing
+
+- Draft-edit 19 standard fields, extended tags, and multiple cover artwork slots across WAV / MP3 / OGG / FLAC with 3-state multi-selection.
+- Cover artwork: D&D, `Ctrl+V` paste, one-click optimization (resize, square crop/pad, JPEG conversion, C2PA strip), and extraction.
+- Batch transforms: filename ⇔ tag, tag → tag, tracklist → tag, auto-number (`Ctrl+K`), bounded linear-time regex search/replace (1 MiB limit), text cleanup, WAV `id3 ` ⇔ `LIST/INFO` sync.
+- Format template placeholders: `%title%`, `%artist%`, `%album%`, `%albumartist%`, `%track%`, `%tracktotal%`, `%disc%`, `%disctotal%`, `%year%`, `%date%`, `%genre%`, `%composer%`, `%comment%`, `%bpm%`, `%key%`, `%isrc%`, `%_filename%`, `%_directory%`, `%_parent_directory%`, `%_ext%`, `%dummy%`.
+- Built-in functions (max depth 8, max output 64 KiB, `$num` max width 64): `$num(x, n)`, `$trim(x)`, `$lower(x)`, `$upper(x)`, `$caps(x)`, `$replace(x, from, to)`, `$left(x, n)`, `$right(x, n)`, `$if(cond, then, else)`, `$if2(a, b)`.
+- **7-layer save protection**: (1) Dual symlink/NTFS reparse-point & extension check, (2) draft staging + mandatory pre-save Diff with explicit C2PA removal preview/toggle, (3) `FileRevision` optimistic lock, (4) same-folder temp write + `sync_all()`, (5) post-write self-verification (WAV `data` SHA-256 & untouched chunks; non-WAV audio stream & tags), (6) safe Rust `NamedTempFile::persist()`, (7) persistent disk Undo journal (reverts tags, artwork via `blobs/<sha256>`, and renames without duplicating WAV `data`) + optional `.bak`.
+
+---
+
+## 5. Local MCP Server (`nomayeah-mcp.exe`) — 18 Tools, 3 Resources, 3 Prompts
+
+### CLI Options & Environment Variables
+- `--allow-dir <PATH>` (repeatable absolute path), `--accept-client-roots` (`file://` only, UNC/remote rejected), `--read-only` (removes all 12 write tools and rejects direct calls), `--plan-ttl-secs <SECS>` (default `900`, range `1..=86400`), `-V`/`--version`, `-h`/`--help`.
+- `NOMAYEAH_ALLOWED_DIRS` (`;`-delimited on Windows), `NOMAYEAH_DATA_DIR` (overrides presets & Undo journal root).
+
+### Security Boundaries & Two-Phase Commit
+- **Fail-Closed**: Zero allowed roots configured -> all file tools (including reads) fail with `allowed_roots_not_configured`.
+- **PathGuard**: Absolute paths required; `..` and symlink/NTFS junction traversal anywhere under an allowed root rejected; max 1,000 files per batch (100 for `nomayeah_read_metadata`, 500/page & 10,000 scan limit for `nomayeah_list_files`).
+- **Two-phase commit**: Mutating tools default to `dry_run: true` and issue a one-time `plan_id` (default TTL 15 min, max 32 LRU) applied via `nomayeah_apply_plan`. No-clobber tools (`nomayeah_convert_audio`, `nomayeah_extract_artwork`) and single-file simple tag edits with explicit `expected_revision` may run in one call.
+
+### All 18 Tools
+- `nomayeah_list_files` (read-only)
+- `nomayeah_read_metadata` (read-only)
+- `nomayeah_inspect_artwork` (read-only)
+- `nomayeah_edit_metadata` (write)
+- `nomayeah_transform_tags` (write)
+- `nomayeah_rename_from_tags` (write)
+- `nomayeah_set_artwork` (write)
+- `nomayeah_remove_artwork` (write)
+- `nomayeah_optimize_artwork` (write)
+- `nomayeah_extract_artwork` (write)
+- `nomayeah_plan_convert` (read-only)
+- `nomayeah_convert_audio` (write)
+- `nomayeah_apply_plan` (write)
+- `nomayeah_list_history` (read-only)
+- `nomayeah_undo_batch` (write)
+- `nomayeah_list_presets` (read-only)
+- `nomayeah_save_preset` (write)
+- `nomayeah_delete_preset` (write)
+
+### Resources (3, `application/json`)
+- `nomayeah://capabilities`
+- `nomayeah://presets`
+- `nomayeah://history`
+
+### Prompts (3)
+- `tag_album_folder`
+- `prepare_release_bundle`
+- `prepare_lightweight_ogg`
+
+### Structured Error Codes (`is_error: true`)
+`allowed_roots_not_configured`, `path_outside_allowed_roots`, `read_only_mode`, `plan_required`, `plan_not_found`, `plan_expired`, `stale_file`, `file_locked` (retryable), `verification_failed`, `rename_conflict`, `invalid_template`, `invalid_argument`, `unsupported_image_format`, `image_too_large`.
+
+---
+
+## 6. Troubleshooting, LGPL Relinking & Security
+
+- **OpenGL error dialog**: Update GPU driver or enable 3D acceleration in VM (requires OpenGL 2.0+).
+- **Missing `rc.exe` / `link.exe`**: Install Visual Studio Build Tools 2022 (C++ desktop workload + Windows 10/11 SDK).
+- **Hooks / gates**: Run `cargo xtask install-hooks` once per clone, then `cargo xtask verify` (all 11 gates: `stack-policy`, `docs-sync`, `third-party-notices`, and app + `xtask` `fmt` / `clippy -D warnings` / `test` / `cargo-deny`).
+- **Windows LGPL relink kit**: Extract `v1.4.1-lgpl-relink-kit.zip`, verify `SHA256SUMS.txt` or `cargo xtask relink-kit --verify`, modify `third-party-source/mp3lame-sys-0.1.11/lame-3.100/` or `mp3lame-encoder-0.2.5/src/`, then run `cargo build --release --locked` and `cargo test --release --locked` inside `relink-workspace/`.
+- **Vulnerability reporting**: Never open a public Issue. Report privately via https://github.com/nayuengin/NomaYeah/security/advisories/new (fallback: `github@nayuengin.dev`). Supported: latest `main` and latest 3 GitHub Releases (`1.4.1`+). Best-effort, no SLA.

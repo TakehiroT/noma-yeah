@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/nayuengin/NomaYeah/security/advisories/new
+    about: Report a security issue privately via GitHub Private Vulnerability Reporting.
+  - name: Architecture & Design Decisions
+    url: https://github.com/nayuengin/NomaYeah/blob/main/docs/ARCHITECTURE.md
+    about: Review module architecture, RIFF preservation, 7-layer direct edit safety, and MCP trust boundaries.
+  - name: MCP Tool Reference (18 tools)
+    url: https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md
+    about: Check the complete MCP server specification, CLI flags, and security boundaries before filing a question.
+  - name: Code of Conduct
+    url: https://github.com/nayuengin/NomaYeah/blob/main/CODE_OF_CONDUCT.md
+    about: Review community standards and confidential reporting contact.

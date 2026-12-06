@@ -1,0 +1,6 @@
+# Minimum supported Rust version (MSRV): 1.95 (Cargo.toml); xtask requires 1.88+ (xtask/Cargo.toml).
+# Uses the latest stable channel (>= 1.95) for development and verification.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

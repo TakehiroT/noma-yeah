@@ -1,0 +1,606 @@
+{
+  "en": [
+    {
+      "title": "NomaYeah Documentation",
+      "section": "",
+      "href": "./",
+      "keywords": "NomaYeah Documentation Official guides for NomaYeah — a native Windows desktop app for lossless WAV silence normalization, 4-format batch export, direct tag & cover artwork editing, and local AI-agent workflows via nomayeah-mcp.exe . overview getting started C2PA no-clobber guides Windows"
+    },
+    {
+      "title": "NomaYeah Documentation",
+      "section": "Before you begin",
+      "href": "./#before",
+      "keywords": "Before you begin Before you begin Conversion never alters originals; C2PA is stripped by default Convert mode and Direct Tag Edit enforce distinct file boundaries. Review these four defaults before your first run. C2PA provenance Structurally stripped by default in both Convert and Direct Tag Edit. To preserve C2PA, enable Advanced settings → Keep C2PA ( C2PA を残す ; MCP keep_c2pa: true ) in Convert, or toggle it off on the Tag Edit pre-save Diff screen (MCP strip_c2pa: false ). Convert mode Accepts .wav inputs only and never modifies original files (no-clobber). Name collisions receive numbered suffixes like song (2).wav . Direct Tag Edit Modifies WAV, MP3, OGG, and FLAC files in place only after mandatory pre-save Diff confirmation, protected by FileRevision optimistic locking, post-write self-verification, atomic replace, and a disk Undo journal. Platform & UI Windows 10 (22H2+) / Windows 11 (x64) with OpenGL 2.0+. Desktop GUI labels are currently Japanese-only (English docs include exact Japanese labels in parentheses), while MCP tool descriptions are in English. Zero telemetry or network listeners."
+    },
+    {
+      "title": "NomaYeah Documentation",
+      "section": "Documentation guides",
+      "href": "./#guides",
+      "keywords": "Documentation guides Documentation guides Page Covers Installation & Build Supported OS/OpenGL/font requirements, GitHub Releases assets, building from source (Rust 1.95+), quickstart, and persistent data paths. Silence & 4-Format Export RMS silence normalization, WAV/MP3/OGG Vorbis/FLAC export specs, real-time A/B preview, no-clobber outputs, and C2PA controls. Direct Tag & Art Editing 19 standard fields, artwork optimization, format template syntax & functions, WAV dual tag sync, 7-layer save protection, and disk Undo. MCP Server (nomayeah-mcp) CLI options, Fail-Closed allowlist roots, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, error codes, and workflow example. WAV Preservation Byte-exact non- data RIFF chunk contract, supported WAV sample formats, 4 GiB RIFF32 limit, silence algorithm, and prohibitions. Troubleshooting OpenGL & Windows font errors, MSVC/ rc.exe build fixes, cargo xtask verify gates, and known limitations. License & Support Policy MIT & third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, contributing, and v1.4.1 changelog."
+    },
+    {
+      "title": "NomaYeah Documentation",
+      "section": "Recommended reading order",
+      "href": "./#order",
+      "keywords": "Recommended reading order Recommended reading order Installation & Build Check Windows requirements, build from source (or download the installer once published), and run your first conversion. Silence & 4-Format Export Review default silence margins, encoder specs for all 4 formats, live A/B listening, and no-clobber output rules. Direct Tag & Art Editing Learn format templates, artwork optimization, and how the 7-layer protection and disk Undo journal keep edits safe. MCP Server (nomayeah-mcp) Configure allowed folders and let AI agents inspect, tag, and convert files via two-phase plan_id commits."
+    },
+    {
+      "title": "NomaYeah Documentation",
+      "section": "Canonical repository documents",
+      "href": "./#sources",
+      "keywords": "Canonical repository documents Canonical repository documents Every page on this site is verified against the canonical Markdown files and Rust sources in the GitHub repository. README.md / README.ja.md — Overview, quickstart, and build instructions docs/MCP_REFERENCE.md — Canonical 18-tool MCP reference (Japanese) docs/WAV_PRESERVATION.md — WAV / RIFF byte-exact preservation contract (Japanese) docs/WINDOWS_RELINK.md — Windows libmp3lame replacement & relink guide (Japanese) docs/ARCHITECTURE.md — Architecture Decision Records (Japanese) docs/TROUBLESHOOTING.md — Known build, verification, and runtime fixes (Japanese) SECURITY.md / CONTRIBUTING.md / CHANGELOG.md"
+    },
+    {
+      "title": "Installation & Build",
+      "section": "",
+      "href": "installation.html",
+      "keywords": "Installation & Build Requirements for running NomaYeah on Windows, planned GitHub Releases assets, building both executables from source, and where presets and Undo history are stored. install build Rust MSRV Visual Studio OpenGL fonts NOMAYEAH_DATA_DIR presets.json ui_prefs.json undo"
+    },
+    {
+      "title": "Installation & Build",
+      "section": "Supported environment",
+      "href": "installation.html#env",
+      "keywords": "Supported environment Supported environment OS Windows 10 (22H2 or later) / Windows 11 (x64). Non-Windows operating systems are outside the support scope. Graphics (GUI) OpenGL 2.0 or higher driver (native eframe / glow rendering; no WebView2 required). If unavailable, nomayeah.exe displays a native error dialog on launch. Fonts (GUI) Standard Windows UI fonts ( Segoe UI and Yu Gothic UI , falling back to Meiryo UI ). Fonts are loaded from Windows at runtime rather than bundled. Network Strictly local execution — zero telemetry, no update checker, and no HTTP listener."
+    },
+    {
+      "title": "Installation & Build",
+      "section": "Downloads & release assets",
+      "href": "installation.html#releases",
+      "keywords": "Downloads & release assets Downloads & release assets The current version is v1.4.1 . Once binary distribution starts, each v<version> tag on GitHub Releases ships two matching assets: Asset Contents NomaYeah_1.4.1_x64-setup.exe Per-user ( currentUser ) Windows NSIS installer. Installs nomayeah.exe , nomayeah-mcp.exe , and 7 legal documents under legal/ into %LOCALAPPDATA%\\NomaYeah\\ by default. v1.4.1-lgpl-relink-kit.zip Complete application source for the exact tag, LGPL crates and LAME 3.100 source, license texts, Windows relinking guide, and SHA-256 manifest. Build from source until installers are live Until prebuilt installers appear on GitHub Releases, compile nomayeah.exe and nomayeah-mcp.exe locally using the steps below. Published releases are never pruned so past recipients can always retrieve their matching LGPL relink kit."
+    },
+    {
+      "title": "Installation & Build",
+      "section": "Building from source",
+      "href": "installation.html#build",
+      "keywords": "Building from source Building from source Compiling the Rust binaries, bundled C audio codecs (LAME, libvorbis, libogg), and Windows icon/version resources ( rc.exe ) requires: Rust 1.95 or later stable ( x86_64-pc-windows-msvc ) via rustup default stable . The standalone dev tooling crate xtask/ requires Rust 1.88+ . Build tools Visual Studio Build Tools 2022 with the C++ desktop workload and Windows SDK (required for bundled C codecs and build.rs calling rc.exe ). Optional tools cargo-deny ( cargo install --locked cargo-deny ) for cargo xtask verify ; cargo-packager ( cargo install --locked cargo-packager ) only when building the NSIS installer with cargo xtask bundle . PowerShell Copy git clone https://github.com/nayuengin/NomaYeah.git cd NomaYeah # Enable local git hooks (once per clone) cargo xtask install-hooks # Build GUI (nomayeah.exe) and MCP server (nomayeah-mcp.exe) cargo build --release --locked # Run GUI / local MCP stdio server / all 11 quality gates cargo run cargo run --bin nomayeah-mcp -- --allow-dir <dir> cargo xtask verify For pathless distribution binaries with automated host-path, static-CRT, and bare-PDB auditing, run cargo xtask dist-build (or cargo xtask bundle for the NSIS installer)."
+    },
+    {
+      "title": "Installation & Build",
+      "section": "Quickstart: your first conversion",
+      "href": "installation.html#quickstart",
+      "keywords": "Quickstart: your first conversion Quickstart: your first conversion Launch NomaYeah Start nomayeah.exe . It opens directly in the Convert ( 変換 ) workspace. Add WAV files Drag and drop .wav files into the window or click Add WAV ( WAV を追加 ). Configure silence & formats Choose a preset or adjust leading/trailing silence (defaults: 500 ms lead, 1000 ms tail) and check any combination of WAV, MP3, OGG, and FLAC. Click a track's play button ( Ctrl + Space or P ) and press B to audition before/after silence. Start conversion Click Start Conversion ( 変換を開始 ), or Review output… ( 出力内容を確認… ) to inspect output filenames and tag diffs first. Original WAV files are never altered."
+    },
+    {
+      "title": "Installation & Build",
+      "section": "Persistent data locations",
+      "href": "installation.html#data-paths",
+      "keywords": "Persistent data locations Persistent data locations The application identifier is io.github.nayuengin.nomayeah . Persistent files live under your Windows profile and can all be redirected under a single root via NOMAYEAH_DATA_DIR . Data Default path Notes Presets (GUI & MCP) %APPDATA%\\nayuengin\\NomaYeah\\presets.json Override root via NOMAYEAH_DATA_DIR UI & playback prefs %APPDATA%\\nayuengin\\NomaYeah\\ui_prefs.json Override root via NOMAYEAH_DATA_DIR Direct-edit Undo journal %LOCALAPPDATA%\\nayuengin\\NomaYeah\\undo\\ Override root via NOMAYEAH_DATA_DIR (GC cap: 20 batches / 500 MiB)"
+    },
+    {
+      "title": "Silence & 4-Format Export",
+      "section": "",
+      "href": "conversion.html",
+      "keywords": "Silence & 4-Format Export How the Convert workspace aligns uneven leading and trailing WAV silence to the millisecond and exports to WAV, MP3, OGG Vorbis, and FLAC in a single non-destructive pass. silence normalize WAV MP3 OGG Vorbis FLAC convert preview A/B no-clobber C2PA fade LAME flacenc"
+    },
+    {
+      "title": "Silence & 4-Format Export",
+      "section": "How silence normalization works",
+      "href": "conversion.html#silence",
+      "keywords": "How silence normalization works How silence normalization works NomaYeah scans from both ends of each track using windowed multi-channel RMS (default 10 ms window, -60 dBFS threshold) to locate the first and last audible frames. Excess silence is trimmed to your target margin, and short silence is padded with exact zero samples. Byte-exact samples For WAV output without fade-out, retained PCM and IEEE float samples are copied straight from the input byte slice with no resampling, bit-depth conversion, or re-encoding. Silence zero bytes 8-bit integer PCM pads with unsigned offset-binary 0x80 ; 16/24/32-bit PCM and 32/64-bit IEEE float pad with 0x00 . Auto fade-out Optional cosine² trailing fade-out attenuates only the fade tail smoothly. RIFF chunks When tags are untouched, all chunks outside fmt , data , and stripped C2PA are preserved byte-for-byte including odd-length 0x00 padding. See WAV Preservation . Convert workspace (Japanese UI). Presets, silence ruler, and output formats sit on the left; queued tracks and per-track preview controls sit on the right."
+    },
+    {
+      "title": "Silence & 4-Format Export",
+      "section": "4-format export specifications",
+      "href": "conversion.html#formats",
+      "keywords": "4-format export specifications 4-format export specifications Every checked format is exported together in one run. Conversion accepts .wav inputs only and rejects symlinks or NTFS reparse points. Format Encoder / defaults Details & limits WAV Custom RIFF writer 8 / 16 / 24 / 32-bit integer PCM, 32 / 64-bit IEEE float, WAVE_FORMAT_EXTENSIBLE. Preserves non- data chunks byte-for-byte when tags are untouched. MP3 LAME 3.100 (CBR / VBR) Default CBR 128 kbps. Tags default to ID3v2.4 (UTF-8), with ID3v2.3 (UTF-16) selectable. Inputs above 48 kHz are resampled via rubato . OGG Vorbis libvorbis (aoTuV / Lancer) Quality q0–q10 (default q3) and optional mono downmix. Metadata embedding defaults to None for smaller files ( TextOnly and Full available in Advanced settings). FLAC Pure-Rust flacenc Lossless compression for 8 / 16 / 24-bit integer PCM (up to 96 kHz, 8 ch). 32-bit PCM and 32/64-bit float inputs are explicitly rejected ( AppError::UnsupportedFormat ) to avoid silent quantization."
+    },
+    {
+      "title": "Silence & 4-Format Export",
+      "section": "Real-time preview & A/B comparison",
+      "href": "conversion.html#preview",
+      "keywords": "Real-time preview & A/B comparison Real-time preview & A/B comparison Audition silence trimming, padding, and cosine² auto fade-out directly on a zero-temp-file virtual timeline before writing anything to disk (dedicated-thread WASAPI via cpal + symphonia ). Start or stop track playback with the row play button, Ctrl + Space , or P . Press B to switch live between original and normalized silence boundaries. After conversion finishes, compare the exported WAV, MP3, OGG, and FLAC files side by side. Conversion completion view (Japanese UI), displaying before/after head and tail silence per track with quick links to edit output tags or open the output folder."
+    },
+    {
+      "title": "Silence & 4-Format Export",
+      "section": "Output folder & no-clobber rules",
+      "href": "conversion.html#output",
+      "keywords": "Output folder & no-clobber rules Output folder & no-clobber rules Conversion never alters source WAV files. Outputs are validated and created exclusively via atomic::write_noclobber . Destination folder Defaults to the same folder as each input file, or a custom output folder chosen in Convert settings or the confirmation screen. Filename suffix Appends .nomayeah by default (e.g., 01_opening.nomayeah.wav ). Toggleable off, and format templates are also supported for output filenames. Collision avoidance Existing files are never overwritten; collisions automatically receive numbered suffixes such as song (2).wav . Integrated tagging Optionally stage tag and artwork patches for converted outputs and review planned filenames, tag diffs, and warnings via Review output… ( 出力内容を確認… ). Pre-run review screen (Japanese UI) for verifying destination folder, output filenames, shared tag patches, and warnings before execution."
+    },
+    {
+      "title": "Silence & 4-Format Export",
+      "section": "C2PA stripping & opt-out in Convert",
+      "href": "conversion.html#c2pa",
+      "keywords": "C2PA stripping & opt-out in Convert C2PA stripping & opt-out in Convert By default, conversion structurally strips C2PA provenance stores across WAV (RIFF C2PA and ID3 GEOB / APIC ), MP3 ID3v2, OGG METADATA_BLOCK_PICTURE , FLAC PICTURE /leading ID3v2, and PNG caBX / JPEG APP11 JUMBF / WebP C2PA cover artwork. How to preserve C2PA during conversion Open Advanced settings → Keep C2PA ( 詳細設定 →「C2PA を残す」 ; MCP keep_c2pa: true ). ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed or encrypted ID3 frames are always left untouched rather than guessed at."
+    },
+    {
+      "title": "Direct Metadata & Artwork Editing",
+      "section": "",
+      "href": "metadata.html",
+      "keywords": "Direct Metadata & Artwork Editing Edit tags, cover artwork, and filenames directly across WAV, MP3, OGG, and FLAC files. Changes stay in draft state until confirmed on the pre-save Diff screen and written through 7 layers of protection. metadata tags artwork cover format template placeholders functions auto-number regex Undo journal FileRevision 7-layer C2PA"
+    },
+    {
+      "title": "Direct Metadata & Artwork Editing",
+      "section": "Draft staging & 3-state editing",
+      "href": "metadata.html#workspace",
+      "keywords": "Draft staging & 3-state editing Draft staging & 3-state editing In the Tag Edit ( タグ編集 ) workspace, draft-edit 19 standard fields, extended tags, and multiple artwork slots across mixed WAV, MP3, OGG, and FLAC queues. Multi-selection uses 3-state controls (shared value, mixed across tracks, or empty), and nothing touches disk until you confirm. Tag Edit workspace (Japanese UI) staging a shared album tag across mixed MP3, FLAC, OGG, and WAV tracks."
+    },
+    {
+      "title": "Direct Metadata & Artwork Editing",
+      "section": "Cover artwork & optimization",
+      "href": "metadata.html#artwork",
+      "keywords": "Cover artwork & optimization Cover artwork & optimization Add artwork via drag-and-drop or clipboard paste ( Ctrl + V ), extract embedded images, or run one-click optimization (resize, square crop/pad, JPEG conversion, and C2PA stripping with a size-reduction preview). Supported images .png , .jpg / .jpeg , .webp Decode limits 32 MiB max file size, 16,384 px max edge, 64 MP total pixels, plus bounded decoder memory limits. C2PA stripping PNG caBX , JPEG APP11 JUMBF, and WebP C2PA stores are stripped by default on paste/set (toggleable to preserve)."
+    },
+    {
+      "title": "Direct Metadata & Artwork Editing",
+      "section": "Batch tools & format templates",
+      "href": "metadata.html#templates",
+      "keywords": "Batch tools & format templates Batch tools & format templates Run filename ⇔ tag transforms, tag → tag copies, tracklist → tag imports, auto-numbering ( Ctrl + K ), bounded linear-time regex search & replace (1 MiB compile limit), and case/whitespace/width cleanup — all with live previews before staging. Filename-to-tag transform panel (Japanese UI) ranking candidate patterns by match count with inline table preview. Format template placeholders The same Mp3tag-compatible subset works across GUI transforms, output filename templates, and MCP tools. Group Placeholders Core tags %title% %artist% %album% %albumartist% %track% %tracktotal% %disc% %disctotal% Extended fields %year% %date% %genre% %composer% %comment% %bpm% %key% %isrc% File & skip %_filename% %_directory% %_parent_directory% %_ext% %dummy% Built-in functions All functions are side-effect free with strict safety caps: recursion depth 8, output length 64 KiB, and $num pad width 64. Function Purpose $num(x, n) Zero-pad a number to width n (e.g., $num(%track%,2) → 01 ) $trim(x) Strip leading and trailing whitespace $lower(x) / $upper(x) / $caps(x) Lowercase, uppercase, or title-case words $replace(x, from, to) Replace literal substring matches $left(x, n) / $right(x, n) Take first or last n characters $if(cond, then, else) / $if2(a, b) Conditional branch or first non-empty fallback"
+    },
+    {
+      "title": "Direct Metadata & Artwork Editing",
+      "section": "WAV dual tag synchronization",
+      "href": "metadata.html#wav-sync",
+      "keywords": "WAV dual tag synchronization WAV dual tag synchronization WAV tag writes go exclusively through NomaYeah's custom RIFF parser ( src/audio/riff.rs ). The id3 (or ID3 ) chunk stores all 19 standard fields, extended tags, and artwork; under the default Id3AndListInfoSync policy, core text fields are also mirrored to LIST/INFO so both Windows Explorer and DAWs/players read them consistently. Only id3 / ID3 and (when synced) LIST/INFO are touched. fmt , data , bext , iXML , cue , smpl , LIST/adtl , and unmanaged INFO subchunks remain byte-for-byte untouched."
+    },
+    {
+      "title": "Direct Metadata & Artwork Editing",
+      "section": "7-layer save protection",
+      "href": "metadata.html#safety",
+      "keywords": "7-layer save protection 7-layer save protection Direct writes in both GUI and MCP pass through the same core engine ( src/metadata/edit.rs ): Dual path validation Checks every parent directory and target on add and right before write to reject symlinks, NTFS reparse points, non-regular files, and unsupported extensions. Draft staging & mandatory Diff screen Displays every field change, warning, and C2PA removal before writing, with an inline toggle to preserve C2PA. Optimistic lock ( FileRevision ) Verifies size, mtime, and head/tail 64 KiB SHA-256 right before write; aborts with stale_file if another app modified the file. Same-folder temp write Writes to a temporary file in the same directory and calls sync_all() instead of mutating in place. Post-write self-verification Re-parses the temp file before replacement — checking WAV fmt / data SHA-256 and untouched chunks, or audio stream integrity + expected tags for MP3/OGG/FLAC. Failures abort with the original file intact. Safe atomic replacement Uses safe Rust NamedTempFile::persist() with zero unsafe code. Disk Undo journal & optional .bak Records every committed batch to the persistent Undo journal, plus optional full .bak backups. Pre-save confirmation screen (Japanese UI) displaying per-file changes and the C2PA stripping toggle."
+    },
+    {
+      "title": "Direct Metadata & Artwork Editing",
+      "section": "Persistent disk Undo journal",
+      "href": "metadata.html#undo",
+      "keywords": "Persistent disk Undo journal Persistent disk Undo journal Beyond in-memory Undo/Redo, every saved batch is recorded under %LOCALAPPDATA%\\nayuengin\\NomaYeah\\undo\\ (overridable via NOMAYEAH_DATA_DIR ). Even after restarting NomaYeah, you can revert tags, cover art, and renames per batch from the History panel or via MCP ( nomayeah_list_history and nomayeah_undo_batch ). Compact storage For WAV files, audio data is never duplicated — only prior id3 , LIST/INFO , and C2PA raw chunks are stored, and artwork blobs are deduplicated under blobs/<sha256> . Automatic GC Retains up to 20 recent batches or 500 MiB total before pruning oldest entries."
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "",
+      "href": "mcp.html",
+      "keywords": "MCP Server (nomayeah-mcp) Reference for the bundled local MCP stdio server nomayeah-mcp.exe . It invokes the same Rust library as the GUI so AI agents and MCP clients can inspect files, edit tags and artwork, normalize and convert WAVs to 4 formats, and undo saved batches safely. MCP nomayeah-mcp stdio allow-dir read-only plan_id dry_run Fail-Closed PathGuard 18 tools Resources Prompts error codes"
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Launch & CLI options",
+      "href": "mcp.html#launch",
+      "keywords": "Launch & CLI options Launch & CLI options Transport is MCP stdio ( rmcp transport-io ). stdout carries JSON-RPC frames exclusively; all diagnostic logs go to stderr . text Copy nomayeah-mcp [OPTIONS] Option / Env var Description --allow-dir <PATH> Absolute path of a directory allowed for file operations. Repeatable. --accept-client-roots Accept local directories offered by the MCP client via roots/list ( file:// only; UNC and remote hosts rejected). --read-only Read-only mode. Removes all 12 write tools from tools/list and rejects direct calls with read_only_mode . --plan-ttl-secs <SECS> Lifetime of one-time plan_id tokens. Default 900 s (range 1 – 86400 ). -V / --version Print version and exit ( -h / --help prints CLI help). NOMAYEAH_ALLOWED_DIRS List of allowed root directories ( ; -delimited on Windows). Combinable with --allow-dir . NOMAYEAH_DATA_DIR Override the default root directory for shared presets and the Undo journal."
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Client configuration",
+      "href": "mcp.html#client",
+      "keywords": "Client configuration Client configuration When installed via the NSIS installer, nomayeah-mcp.exe resides under %LOCALAPPDATA%\\NomaYeah\\ by default. For source builds, point to target\\release\\nomayeah-mcp.exe . json Copy { \"mcpServers\": { \"nomayeah\": { \"command\": \"C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\NomaYeah\\\\nomayeah-mcp.exe\", \"args\": [ \"--allow-dir\", \"D:\\\\Audio\\\\Masters\", \"--allow-dir\", \"D:\\\\Audio\\\\Releases\" ] } } }"
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Security boundaries",
+      "href": "mcp.html#security",
+      "keywords": "Security boundaries Security boundaries All operations refused when no allowed folder is set When none of --allow-dir , NOMAYEAH_ALLOWED_DIRS , or --accept-client-roots is configured, every file operation — including reads — fails with allowed_roots_not_configured (Fail-Closed). Path guard Every path argument must be absolute. Paths with .. or any symlink / NTFS junction along the parent chain from an allowed root are rejected. Formats Audio: .wav , .mp3 , .ogg , .flac (conversion input is .wav only). Artwork: .png , .jpg / .jpeg , .webp . Size limits Up to 1,000 files per batch (100 for nomayeah_read_metadata ; 500 per page / 10,000 scan limit for nomayeah_list_files ). Artwork max 32 MiB, 16,384 px edge, 64 MP . Regex compile limit 1 MiB."
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Two-phase commit",
+      "href": "mcp.html#commit",
+      "keywords": "Two-phase commit Two-phase commit Tools that modify existing files default to dry_run: true and apply changes in three steps: Dry-run plan Call the tool with dry_run: true to compute diffs and receive a one-time plan_id binding exact targets, edits, and FileRevision tokens (default TTL 15 minutes, max 32 LRU). Review diffs Inspect returned field changes, warnings, and explicit C2PA removal locations. Commit Pass plan_id to nomayeah_apply_plan to execute optimistic lock check, temp write + self-verification, atomic replace, and disk Undo journaling. Non-destructive no-clobber tools ( nomayeah_convert_audio and nomayeah_extract_artwork ) can execute in one call. Single-file simple tag edits also permit dry_run: false when expected_revision is explicitly supplied."
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Tool reference",
+      "href": "mcp.html#tools",
+      "keywords": "Tool reference Tool reference All 18 tools (6 read-only, 12 write) declare outputSchema and ToolAnnotations , returning both typed JSON ( structuredContent ) and a human-readable summary ( content ). Category Count Tools Discovery & read 3 nomayeah_list_files nomayeah_read_metadata nomayeah_inspect_artwork Tag edit & rename 3 nomayeah_edit_metadata nomayeah_transform_tags nomayeah_rename_from_tags Cover artwork 4 nomayeah_set_artwork nomayeah_remove_artwork nomayeah_optimize_artwork nomayeah_extract_artwork Normalize & convert 2 nomayeah_plan_convert nomayeah_convert_audio Plan, history & presets 6 nomayeah_apply_plan nomayeah_list_history nomayeah_undo_batch nomayeah_list_presets nomayeah_save_preset nomayeah_delete_preset"
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Resources & Prompts",
+      "href": "mcp.html#resources-prompts",
+      "keywords": "Resources & Prompts Resources & Prompts Resources (3, application/json) nomayeah://capabilities Server version, active allowed roots, read_only flag, supported formats, defaults, safety limits, tag mapping table, template grammar, and commit contract. nomayeah://presets Built-in and user presets shared with the GUI ( presets.json ). nomayeah://history Up to 20 recent direct-edit batches recorded in the persistent Undo journal. Prompts (3) tag_album_folder End-to-end album tagging flow: scan folder, show dry_run: true diffs, commit via nomayeah_apply_plan , and report batch_id . prepare_release_bundle Plan WAV silence normalization, artwork optimization (with C2PA strip), tagging, and WAV/MP3/FLAC export. prepare_lightweight_ogg Plan silence normalization, C2PA removal, and tag-free lightweight OGG Vorbis conversion."
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Structured error codes",
+      "href": "mcp.html#errors",
+      "keywords": "Structured error codes Structured error codes Tool execution errors return is_error: true with structured JSON ( code , stage , retryable , suggestion ) rather than raw JSON-RPC protocol errors. code Retryable Cause allowed_roots_not_configured No File operation invoked with zero allowed roots configured path_outside_allowed_roots No Path outside allowed roots, relative path, or symlink / junction traversal read_only_mode No Write tool called while running with --read-only plan_required No dry_run: false passed to an operation requiring a plan_id plan_not_found / plan_expired No Unknown, already-consumed, or expired plan_id stale_file No External process modified the file after planning file_locked Yes Another application currently holds a lock on the file verification_failed No Post-write temp file verification failed (original file untouched) rename_conflict No Target collision, Windows reserved name, or 240 UTF-16 char limit invalid_template / invalid_argument No Template syntax error, unknown function, invalid argument, or regex error unsupported_image_format / image_too_large No Unsupported image format or 32 MiB / 16,384 px / 64 MP limit exceeded"
+    },
+    {
+      "title": "MCP Server (nomayeah-mcp)",
+      "section": "Example workflow",
+      "href": "mcp.html#workflow",
+      "keywords": "Example workflow Example workflow Normalize silence, optimize cover art (stripping C2PA), apply tags, and export WAV, MP3, and FLAC from master WAV files: List WAV masters Call nomayeah_list_files({ \"dir\": \"D:\\\\Audio\\\\Masters\\\\EP01\", \"formats\": [\"wav\"] }) . Plan conversion Call nomayeah_plan_convert with the JSON below and review the planned paths, tag diffs, and C2PA notices. Apply plan Call nomayeah_apply_plan({ \"plan_id\": \"<returned plan_id>\" }) . Source WAVs remain unmodified. json Copy { \"inputs\": [\"D:\\\\Audio\\\\Masters\\\\EP01\\\\01 - Opening.wav\"], \"formats\": [\"wav\", \"mp3\", \"flac\"], \"normalize\": { \"enabled\": true, \"head_ms\": 500, \"tail_ms\": 1000 }, \"keep_c2pa\": false, \"metadata_patch\": { \"album\": { \"op\": \"set\", \"value\": \"Winter EP\" }, \"artist\": { \"op\": \"set\", \"value\": \"Example Artist\" }, \"date\": { \"op\": \"set\", \"value\": \"2026\" }, \"pictures\": { \"op\": \"replace_front\", \"image\": { \"path\": \"D:\\\\Audio\\\\Masters\\\\EP01\\\\cover.png\" }, \"optimize\": { \"max_dimension\": 1400, \"target_format\": \"jpeg\", \"jpeg_quality\": 90 } } }, \"transform_actions\": [ { \"type\": \"filename_to_tag\", \"pattern\": \"%track% - %title%\" }, { \"type\": \"auto_number\", \"set_total\": true } ] }"
+    },
+    {
+      "title": "WAV Preservation Contract",
+      "section": "",
+      "href": "wav-preservation.html",
+      "keywords": "WAV Preservation Contract The invariants NomaYeah enforces whenever reading or writing WAV files. All WAV I/O routes through NomaYeah's custom RIFF engine ( src/audio/riff.rs ) rather than hound or lofty . WAV RIFF byte-exact bext iXML cue smpl 0x0001 0x0003 0xFFFE PCM float padding 4 GiB RF64 C2PA"
+    },
+    {
+      "title": "WAV Preservation Contract",
+      "section": "Core preservation invariants",
+      "href": "wav-preservation.html#contract",
+      "keywords": "Core preservation invariants Core preservation invariants Untouched tags Every chunk besides fmt , data , and stripped C2PA ( bext , iXML , cue , smpl , LIST , id3 , vendor chunks) is written back byte-for-byte with original order and odd-length 0x00 pad bytes. Edited tags Updates touch only id3 / ID3 and (under Id3AndListInfoSync ) LIST/INFO . All other chunks and the entire data payload stay untouched; direct edits self-verify data SHA-256 equality before replacing the file. Sample slicing Internal f32 decoding is used strictly for RMS silence detection. Output WAV data is assembled by slicing raw input bytes and concatenating bit-depth-exact zero bytes (except inside an optional fade-out tail). C2PA exceptions The standalone Rust API audio::normalize_file does not strip C2PA. ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed/encrypted frames are left intact rather than guessed at."
+    },
+    {
+      "title": "WAV Preservation Contract",
+      "section": "RIFF layout & 4 GiB limit",
+      "href": "wav-preservation.html#riff",
+      "keywords": "RIFF layout & 4 GiB limit RIFF layout & 4 GiB limit RIFF/WAVE Copy \"RIFF\" | u32 LE riff_size | \"WAVE\" | (chunk*) chunk := [4-byte id][u32 LE payload_size][payload bytes] [0x00 pad if payload_size is odd] Even-byte alignment is derived automatically from payload.len() % 2 == 1 and always emitted on write. RF64, BW64, and Wave64 files (> 4 GiB) are unsupported and explicitly rejected on read with AppError::RiffTooLarge rather than truncated."
+    },
+    {
+      "title": "WAV Preservation Contract",
+      "section": "Supported WAV sample formats",
+      "href": "wav-preservation.html#samples",
+      "keywords": "Supported WAV sample formats Supported WAV sample formats format_tag bits Silence zero Notes 0x0001 PCM 8 0x80 Unsigned offset-binary 0x0001 PCM 16 0x0000 Signed LE 0x0001 PCM 24 0x000000 Signed LE (sign-extended to i32 during detection) 0x0001 PCM 32 0x00000000 Signed LE 0x0003 IEEE float 32 0x00000000 f32 LE 0x0003 IEEE float 64 0x0000000000000000 f64 LE 0xFFFE EXTENSIBLE — Per SubFormat First 2 bytes of SubFormat GUID identify actual tag FLAC export supports 8 / 16 / 24-bit integer PCM only FLAC output ( flacenc ) losslessly encodes 8, 16, and 24-bit integer PCM (1–8 ch, up to 96,000 Hz). 32-bit integer PCM and 32/64-bit IEEE float inputs are explicitly rejected with AppError::UnsupportedFormat to prevent silent quantization."
+    },
+    {
+      "title": "WAV Preservation Contract",
+      "section": "Silence detection algorithm",
+      "href": "wav-preservation.html#algorithm",
+      "keywords": "Silence detection algorithm Silence detection algorithm Linear threshold Compute threshold_linear = 10^(threshold_dbfs / 20) so detection is bit-depth independent. Window length Compute window_frames = sample_rate * window_ms / 1000 (default 10 ms). Scan both ends Scan concatenated multi-channel windowed RMS from start and end until reaching threshold_linear to find head and tail frame counts. Clamp all-silent files When head + tail > total_frames , clamp tail = total_frames - head so slice bounds never cross. Assemble output bytes Slice body_bytes on block_align multiples and concatenate silent_bytes(head_ms) + body_bytes + silent_bytes(tail_ms) (with optional trailing cosine² fade-out)."
+    },
+    {
+      "title": "WAV Preservation Contract",
+      "section": "Prohibited patterns",
+      "href": "wav-preservation.html#prohibited",
+      "keywords": "Prohibited patterns Prohibited patterns Disallowed pattern Reason Writing WAV via hound or lofty Drops or alters non- data RIFF chunks, ordering, and odd-length padding. Round-tripping samples via f32/f64 Destroys original bit depth and dither noise shaping. In-place data mutation Error-prone for simultaneous head/tail trims; always builds a clean output buffer. Unreviewed unsafe blocks Crate enforces unsafe_code = \"deny\" (sole exception: documented LAME FFI in src/audio/mp3.rs )."
+    },
+    {
+      "title": "Troubleshooting",
+      "section": "",
+      "href": "troubleshooting.html",
+      "keywords": "Troubleshooting Known runtime, source-build, and local quality-gate issues on Windows, along with the current known limitations of v1.4.1. troubleshooting OpenGL rc.exe link.exe Visual Studio hooksPath stack-policy docs-sync notices audit-paths limitations"
+    },
+    {
+      "title": "Troubleshooting",
+      "section": "Runtime & UI issues",
+      "href": "troubleshooting.html#runtime",
+      "keywords": "Runtime & UI issues Runtime & UI issues App exits on launch with an OpenGL display error dialog The GUI renders with eframe / glow (OpenGL 2.0+). Headless VMs, some remote desktop setups, and outdated GPU drivers fail OpenGL initialization. Update your graphics driver or enable 3D acceleration in your VM before launching nomayeah.exe . UI tests panic with missing glyph NomaYeah does not bundle fonts; it loads Segoe UI and Yu Gothic UI (or Meiryo UI ) from %WINDIR%\\Fonts at runtime. Run cargo test on Windows with Japanese supplemental UI fonts installed."
+    },
+    {
+      "title": "Troubleshooting",
+      "section": "Source build issues",
+      "href": "troubleshooting.html#build",
+      "keywords": "Source build issues Source build issues cargo build stops in build.rs looking for rc.exe build.rs embeds icons and PE version metadata into both executables using Windows SDK rc.exe . Install the Windows 11 (or Windows 10) SDK component via Visual Studio Build Tools 2022, or point RC_PATH directly to rc.exe . error: linking with link.exe failed Install the C++ build tools workload from Visual Studio Build Tools 2022 and run from the x64 Native Tools Command Prompt for VS 2022 , or ensure rustup default stable-x86_64-pc-windows-msvc is active. cargo fmt --check fails PowerShell Copy cargo fmt cargo fmt --manifest-path xtask/Cargo.toml"
+    },
+    {
+      "title": "Troubleshooting",
+      "section": "Quality gates & git hooks",
+      "href": "troubleshooting.html#gates",
+      "keywords": "Quality gates & git hooks Quality gates & git hooks cargo xtask verify fails on core.hooksPath Run cargo xtask install-hooks once per clone so local git hooks are active. PowerShell Copy cargo xtask install-hooks git config --get core.hooksPath # should print .githooks cargo xtask verify docs-sync or third-party-notices fails Code, Cargo.toml , or Cargo.lock changed without synchronizing user-facing docs, THIRD_PARTY_NOTICES.md , or site/ . Inspect and regenerate with: PowerShell Copy cargo xtask docs-sync # list every drifted item cargo xtask notices # regenerate THIRD_PARTY_NOTICES.md from Cargo.lock cargo xtask doc-facts # print canonical JSON facts from code & manifests cargo xtask verify # re-run all 11 quality gates stack-policy or audit-paths fails stack-policy The repository enforces a Rust-only stack policy (sole exceptions: POSIX sh wrappers under .githooks/ and static .html / .css / .js GitHub Pages assets under site/ ). Remove other tracked scripts or web build configs. audit-paths Distribution builds ( cargo xtask dist-build / bundle ) fail closed if host personal paths, dynamic CRT imports, or directory-qualified PDB paths appear. Inspect any binary with cargo xtask audit-paths --check-pe <exe> ."
+    },
+    {
+      "title": "Troubleshooting",
+      "section": "Known limitations",
+      "href": "troubleshooting.html#limitations",
+      "keywords": "Known limitations Known limitations Windows x64 only : Supports Windows 10 (22H2+) and Windows 11 with OpenGL 2.0+ and standard Windows UI fonts. Other OSes are outside support scope. RIFF32 4 GiB limit : RF64 / BW64 / Wave64 files (> 4 GiB) are explicitly rejected rather than truncated. FLAC bit depth : 32-bit integer PCM and 32/64-bit IEEE float inputs are rejected for FLAC export to avoid silent quantization; dither to 24-bit first if lossless FLAC is needed. C2PA frame scope : ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed/encrypted ID3 frames are left untouched by the C2PA stripper. Prebuilt installer availability : Public Windows NSIS installers ( NomaYeah_1.4.1_x64-setup.exe ) and matching LGPL relink kits will be published on GitHub Releases after release verification completes; until then, build from source."
+    },
+    {
+      "title": "License, Security & Support Policy",
+      "section": "",
+      "href": "project.html",
+      "keywords": "License, Security & Support Policy Licensing, Windows LGPL relinking for LAME, vulnerability reporting, support policy, contributor workflow, and release history. license MIT LGPL LAME mp3lame-encoder mp3lame-sys relink kit security vulnerability support contributing changelog"
+    },
+    {
+      "title": "License, Security & Support Policy",
+      "section": "License & third-party notices",
+      "href": "project.html#license",
+      "keywords": "License & third-party notices License & third-party notices NomaYeah's source code and original icon assets ( assets/icons/ ) are licensed under the MIT License . Full dependency listings and verbatim license texts live in THIRD_PARTY_NOTICES.md (and in legal/ when installed). Component License Role & notes LAME 3.100 / libmp3lame LGPL-2.0-or-later / LGPL-2.1-or-later MP3 encoding, statically linked via mp3lame-sys 0.1.11 and mp3lame-encoder 0.2.5 ( LGPL-3.0-only ). Optional mpglib decoder disabled. Every binary release ships a matching relink kit. vorbis_rs / libvorbis (aoTuV) / libogg BSD-3-Clause OGG Vorbis encoding (statically linked). flacenc / rmcp / cpal Apache-2.0 Pure-Rust FLAC encoding, MCP stdio server, and WASAPI audio playback. Symphonia 0.6.1 MPL-2.0 (unmodified) Read-only MP3 / OGG / FLAC decoding for GUI preview playback (not linked into nomayeah-mcp.exe ). NSIS 3.09 / nsis_tauri_utils.dll zlib/libpng · CPL-1.0 (LZMA) · MIT / Apache-2.0 Windows installer runtime and process-check plugin ( ApplicationID.dll intentionally excluded). Docs site web fonts SIL OFL 1.1 Subsetted from IBM Plex Sans JP / IBM Plex Mono and renamed NomaYeah Sans / NomaYeah Mono per OFL 1.1 Reserved Font Name terms ( OFL.txt )."
+    },
+    {
+      "title": "License, Security & Support Policy",
+      "section": "Windows LGPL relink kit",
+      "href": "project.html#relink",
+      "keywords": "Windows LGPL relink kit Windows LGPL relink kit Every binary GitHub Release includes v1.4.1-lgpl-relink-kit.zip built from the same tag, containing full application source, mp3lame-encoder-0.2.5 , mp3lame-sys-0.1.11 , LAME 3.100 source, GNU LGPL/GPL license texts, Windows relinking instructions, and a SHA-256 manifest. Prerequisites: Windows 10/11, Rust stable (MSRV 1.95+; xtask 1.88+), and Visual Studio Build Tools 2022 (C++ workload + Windows SDK). Verify the kit Check SHA256SUMS.txt after extracting, or run cargo xtask relink-kit --verify .\\v1.4.1-lgpl-relink-kit.zip . Replace LAME source Modify or replace third-party-source/mp3lame-sys-0.1.11/lame-3.100/ (or crate sources under mp3lame-encoder-0.2.5/src/ ). Build inside relink-workspace Always run Cargo from relink-workspace so .cargo/config.toml ( +crt-static ) is picked up. PowerShell Copy Push-Location .\\relink-workspace try { cargo build --release --locked cargo test --release --locked } finally { Pop-Location }"
+    },
+    {
+      "title": "License, Security & Support Policy",
+      "section": "Security policy & reporting",
+      "href": "project.html#security",
+      "keywords": "Security policy & reporting Security policy & reporting Report vulnerabilities privately — never in public Issues Submit reports via GitHub Private Vulnerability Reporting (or email github@nayuengin.dev if GitHub's advisory form is unavailable). Supported versions Latest main branch and the latest 3 GitHub Releases (starting from 1.4.1 ). Threat model Local-only Windows app with zero network communication or HTTP listeners. Defends against malformed audio/artwork (4 GiB RIFF32 cap, 32 MiB / 16,384 px / 64 MP image cap, 1 MiB regex cap), symlink / NTFS junction escapes, TOCTOU, and MCP boundary violations. Response targets Best-effort with no formal SLA (non-binding target: 7 days acknowledgement, 14 days triage). Reports are reviewed directly by the owner ( @nayuengin )."
+    },
+    {
+      "title": "License, Security & Support Policy",
+      "section": "Support policy & contributing",
+      "href": "project.html#support",
+      "keywords": "Support policy & contributing Support policy & contributing NomaYeah is operated on a best-effort basis (no SLA) by a solo owner ( @nayuengin ) with AI maintainers following AGENTS.md . Both human and AI-assisted contributions are welcome. AI disclosure : Disclose AI tool/model names and scope in the PR template's AI Assistance Disclosure section. Do not place AI attribution trailers (such as Co-Authored-By ) in Git commit messages. Quality gates : Pass cargo xtask verify (all 11 gates) before opening a PR and keep user-facing docs, notices, and site/ synchronized in the same PR. Conventions : Use Conventional Commits (enforced by cargo xtask commit-msg ) and follow the Contributor Covenant v2.1 ."
+    },
+    {
+      "title": "License, Security & Support Policy",
+      "section": "Changelog",
+      "href": "project.html#changelog",
+      "keywords": "Changelog Changelog v1.4.1 (2026-12-06) First open-source release of NomaYeah ( nayuengin/NomaYeah ). See the full CHANGELOG.md . Lossless WAV silence normalization and 4-format batch export (WAV, MP3, OGG Vorbis, FLAC), no-clobber writes, and default C2PA stripping with opt-out controls Direct metadata & cover artwork workspace (19 standard fields, extended tags, format templates, 7-layer protection, and persistent disk Undo journal) Zero-temp-file virtual timeline preview playback and 4-format A/B listening (WASAPI cpal + symphonia ) Local MCP stdio server nomayeah-mcp.exe (18 tools, 3 Resources, 3 Prompts, Fail-Closed roots, two-phase commits) Bilingual EN/JA docs, MSRV 1.95 ( xtask 1.88), audited THIRD_PARTY_NOTICES.md , and pathless distribution build audits"
+    }
+  ],
+  "ja": [
+    {
+      "title": "NomaYeah ドキュメント",
+      "section": "",
+      "href": "./",
+      "keywords": "NomaYeah ドキュメント Windows 向けの無音正規化・4 形式一括変換・タグ直接編集アプリ NomaYeah と、同梱のローカル MCP サーバー nomayeah-mcp.exe の公式ガイドです。導入から WAV のバイト単位保全契約、AI エージェント連携までをまとめています。 概要 はじめに C2PA no-clobber ガイド 一覧 Windows"
+    },
+    {
+      "title": "NomaYeah ドキュメント",
+      "section": "はじめに確認しておく前提",
+      "href": "./#before",
+      "keywords": "はじめに確認しておく前提 はじめに確認しておく前提 変換は元ファイルを変更せず C2PA は既定で取り除く 変換出力とタグ直接編集では、ファイルの扱いと安全境界が異なります。初回利用前に次の 4 点を確認しておくと安心です。 C2PA 来歴情報 変換・タグ直接編集とも構造判定で既定除去します。残したいときは変換の「詳細設定 → C2PA を残す」（MCP は keep_c2pa: true ）、タグ編集の保存前確認画面のトグル（MCP は strip_c2pa: false ）で切り替えられます。 変換モード 入力は .wav のみで、元の WAV は一切変更しません（no-clobber）。同名衝突時は song (2).wav のように連番で避けます。 タグ直接編集 WAV・MP3・OGG・FLAC の既存ファイルを上書きします。必ず保存前の差分確認画面を通り、 FileRevision 楽観ロック・事後自己検証・ディスク Undo ジャーナルを含む 7 段階の保護で守られます。 対応環境と画面言語 Windows 10（22H2 以降）／Windows 11（x64）・OpenGL 2.0 以上。GUI の表示言語は日本語です（MCP ツール説明文は英語）。ネットワーク通信やテレメトリはありません。"
+    },
+    {
+      "title": "NomaYeah ドキュメント",
+      "section": "ガイド一覧",
+      "href": "./#guides",
+      "keywords": "ガイド一覧 ガイド一覧 ページ 内容 動作環境と導入 対応 OS・OpenGL・フォント要件、GitHub Releases 配布物、ソースビルド手順、保存先一覧、最初の変換手順。 無音正規化と 4 形式変換 RMS 無音検出、WAV・MP3・OGG Vorbis・FLAC の出力仕様、試聴と A/B 比較、出力先と C2PA 切替。 タグとジャケットの直接編集 19 標準タグ・ジャケット最適化、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo ジャーナル。 MCP サーバー （nomayeah-mcp） 起動オプション、Fail-Closed 境界、2 段階コミット、全 18 ツール・3 Resources・3 Prompts・エラーコード。 WAV の保全条件 RIFF 非 data チャンクのバイト単位保持、対応サンプル形式表、4 GiB 上限、無音検出アルゴリズム。 トラブルシューティング ビルド（ rc.exe ・MSVC）、品質ゲート、実行時（OpenGL・フォント）の対処法と既知の制約。 ライセンスとサポート方針 MIT・LAME LGPL 再リンクキット手順、脆弱性の非公開報告、サポート範囲、開発参加、v1.4.1 変更履歴。"
+    },
+    {
+      "title": "NomaYeah ドキュメント",
+      "section": "おすすめの読む順番",
+      "href": "./#order",
+      "keywords": "おすすめの読む順番 おすすめの読む順番 動作環境と導入 対応環境を確認し、ソースからのビルドまたは公開後のインストーラーで最初の変換を試します。 無音正規化と 4 形式変換 無音長の既定値、4 形式ごとの特徴、リアルタイム試聴、出力名ルールを把握します。 タグとジャケットの直接編集 書式テンプレートやジャケット最適化の使い方と、上書き保存を守る 7 段階の保護を確認します。 MCP サーバー（nomayeah-mcp） AI エージェントから許可フォルダー内で安全にタグ整理や変換を任せる手順を確認します。"
+    },
+    {
+      "title": "NomaYeah ドキュメント",
+      "section": "リポジトリ内の正本ドキュメント",
+      "href": "./#sources",
+      "keywords": "リポジトリ内の正本ドキュメント リポジトリ内の正本ドキュメント このサイトの記載はすべて GitHub リポジトリ内の正本ドキュメントに基づいています。詳細な設計判断や完全なライセンス本文は各正本を参照してください。 README.ja.md / README.md — プロジェクト概要・初回手順・ビルド docs/MCP_REFERENCE.md — 全 18 ツールの MCP サーバー正本仕様 docs/WAV_PRESERVATION.md — WAV / RIFF 保全契約と音声処理の要件 docs/WINDOWS_RELINK.md — Windows での libmp3lame 再リンク手順 docs/ARCHITECTURE.md — 非自明な設計判断の記録（ADR） docs/TROUBLESHOOTING.md — ビルド・検証・実行時の既知の対処法 SECURITY.md / CONTRIBUTING.md / CHANGELOG.md"
+    },
+    {
+      "title": "動作環境と導入",
+      "section": "",
+      "href": "installation.html",
+      "keywords": "動作環境と導入 NomaYeah を Windows で動かすための前提環境、GitHub Releases の配布構成、ソースからのビルド手順、および設定・履歴の保存先をまとめています。 動作環境 インストール ビルド Rust MSRV Visual Studio OpenGL 保存先 NOMAYEAH_DATA_DIR presets.json ui_prefs.json undo"
+    },
+    {
+      "title": "動作環境と導入",
+      "section": "対応環境",
+      "href": "installation.html#env",
+      "keywords": "対応環境 対応環境 OS Windows 10（22H2 以降）／Windows 11（x64）。Windows 以外の OS はサポート対象外です。 グラフィックス OpenGL 2.0 以上に対応したドライバー（GUI は eframe / glow 描画で、WebView2 は不要です）。不足時は起動時にネイティブダイアログで案内します。 フォント Windows 標準フォント（ Segoe UI と Yu Gothic UI 、なければ Meiryo UI ）。フォント本体は同梱せず、実行時に OS から読み込みます。 ネットワーク 完全ローカル実行です。テレメトリ送信、自動更新通信、HTTP リスナーはありません。"
+    },
+    {
+      "title": "動作環境と導入",
+      "section": "入手方法と配布物",
+      "href": "installation.html#releases",
+      "keywords": "入手方法と配布物 入手方法と配布物 現行バージョンは v1.4.1 です。バイナリ配布の開始後は、 GitHub Releases の各 v<version> タグへ次の 2 資産を公開します。 資産名 内容 NomaYeah_1.4.1_x64-setup.exe ユーザー単位（ currentUser ）の Windows NSIS インストーラー。既定で %LOCALAPPDATA%\\NomaYeah\\ へ GUI（ nomayeah.exe ）、MCP サーバー（ nomayeah-mcp.exe ）、および legal/ 7 文書を配置します。 v1.4.1-lgpl-relink-kit.zip 同じリリースタグの完全なアプリソース、LGPL クレートと LAME 3.100 ソース、ライセンス本文、Windows 再リンク手順、SHA-256 manifest をまとめた再リンクキットです。 インストーラー公開前はソースからビルド バイナリの配布開始前は、下の「ソースからのビルド」手順で nomayeah.exe と nomayeah-mcp.exe をビルドして利用できます。過去版の再リンク権を保つため、公開済み Release の自動削除は行いません。"
+    },
+    {
+      "title": "動作環境と導入",
+      "section": "ソースからのビルド",
+      "href": "installation.html#build",
+      "keywords": "ソースからのビルド ソースからのビルド Rust 本体と C 音声コーデック（LAME・libvorbis・libogg）および Windows リソース埋め込み（ rc.exe ）のため、次の環境が必要です。 Rust 1.95 以降 の stable（ x86_64-pc-windows-msvc ）。 rustup default stable で導入します。開発ツール xtask/ 単体は 1.88 以上 です。 ビルドツール Visual Studio Build Tools 2022（「C++ によるデスクトップ開発」および Windows SDK）。同梱 C コーデックのコンパイルと build.rs のアイコン・バージョン埋め込みに必須です。 任意の検証ツール 品質ゲート cargo xtask verify には cargo-deny （ cargo install --locked cargo-deny ）、NSIS インストーラー生成 cargo xtask bundle には cargo-packager （ cargo install --locked cargo-packager ）が必要です。 PowerShell コピー git clone https://github.com/nayuengin/NomaYeah.git cd NomaYeah # git フックを有効化（clone ごとに初回のみ） cargo xtask install-hooks # GUI（nomayeah.exe）と MCP サーバー（nomayeah-mcp.exe）をビルド cargo build --release --locked # 開発ビルドで GUI・MCP サーバーを起動 / 全 11 品質ゲートを一括実行 cargo run cargo run --bin nomayeah-mcp -- --allow-dir <dir> cargo xtask verify 配布用バイナリの生成と個人パス・静的 CRT・ベア PDB の自動監査には cargo xtask dist-build （およびインストーラー同梱の cargo xtask bundle ）を使います。"
+    },
+    {
+      "title": "動作環境と導入",
+      "section": "最初の変換までの手順",
+      "href": "installation.html#quickstart",
+      "keywords": "最初の変換までの手順 最初の変換までの手順 NomaYeah を起動する nomayeah.exe を開きます。既定で「変換」ワークスペースが表示されます。 WAV ファイルを追加する 整えたい .wav ファイルを変換画面へドラッグ＆ドロップするか、「WAV を追加」から選択します。 無音長と出力形式を決める 用途プリセットを選ぶか、冒頭・末尾の無音長（既定は冒頭 500 ms ・末尾 1000 ms ）と出力形式（WAV・MP3・OGG・FLAC）にチェックを入れます。曲ごとの再生ボタン（ Ctrl + Space または P ）で試聴でき、 B キーで変換前後を切り替えられます。 変換を実行する 「変換を開始」を押します。出力ファイル名やタグの差分を事前に見直したいときは「出力内容を確認…」から実行できます。元の WAV は一切変更されません。"
+    },
+    {
+      "title": "動作環境と導入",
+      "section": "設定と履歴の保存先",
+      "href": "installation.html#data-paths",
+      "keywords": "設定と履歴の保存先 設定と履歴の保存先 アプリ識別子は io.github.nayuengin.nomayeah です。永続データは Windows のユーザープロファイル配下へ保存され、環境変数 NOMAYEAH_DATA_DIR でルートフォルダーをまとめて変更できます。 データ 既定の保存先 備考 プリセット（GUI / MCP 共有） %APPDATA%\\nayuengin\\NomaYeah\\presets.json 環境変数 NOMAYEAH_DATA_DIR で上書き可 UI 表示・試聴設定 %APPDATA%\\nayuengin\\NomaYeah\\ui_prefs.json 環境変数 NOMAYEAH_DATA_DIR で上書き可 直接編集 Undo ジャーナル %LOCALAPPDATA%\\nayuengin\\NomaYeah\\undo\\ 環境変数 NOMAYEAH_DATA_DIR で上書き可（直近 20 バッチ / 500 MiB 上限 GC）"
+    },
+    {
+      "title": "無音正規化と 4 形式変換",
+      "section": "",
+      "href": "conversion.html",
+      "keywords": "無音正規化と 4 形式変換 ばらついた WAV の冒頭と末尾の無音をミリ秒単位でそろえ、WAV・MP3・OGG Vorbis・FLAC の 4 形式へ 1 回の実行でまとめて書き出す変換ワークスペースの仕様です。 無音 正規化 WAV MP3 OGG Vorbis FLAC 変換 試聴 A/B no-clobber C2PA フェードアウト LAME flacenc"
+    },
+    {
+      "title": "無音正規化と 4 形式変換",
+      "section": "無音正規化の仕組み",
+      "href": "conversion.html#silence",
+      "keywords": "無音正規化の仕組み 無音正規化の仕組み 曲の冒頭と末尾から一定幅のウィンドウ（既定 10 ms ）で全チャンネル連結の RMS（dBFS、既定 -60 dBFS ）を走査し、音が始まる位置と終わる位置を検出します。長すぎる無音は指定した長さに削り、足りない無音は形式に合ったゼロ値で補います。 サンプルの保持 フェードアウトを使わない WAV 出力では、残す区間の PCM・float サンプル列をリサンプリングもビット深度変換もせず、入力バイト列からそのまま切り出します。 無音のゼロ値 8-bit 整数 PCM は unsigned offset-binary の 0x80 、16／24／32-bit PCM および 32／64-bit IEEE float は 0x00 で埋めます。 自動フェードアウト 必要に応じて末尾へ cosine² 曲線による滑らかなフェードアウトを適用できます（フェード区間のみサンプルを減衰します）。 RIFF チャンク保持 タグを変更しない変換では、 fmt ・ data ・C2PA（既定除去）以外の全チャンクを順序と奇数長 0x00 パディングごとバイト単位で保持します。詳細は WAV の保全条件 を参照してください。 変換画面。左のパネルで無音の長さと出力形式を選び、右のトラックシートで各曲の長さや試聴を確認できます。"
+    },
+    {
+      "title": "無音正規化と 4 形式変換",
+      "section": "4 形式の出力仕様",
+      "href": "conversion.html#formats",
+      "keywords": "4 形式の出力仕様 4 形式の出力仕様 チェックを入れた出力形式へ 1 回の変換でまとめて書き出せます。入力は .wav のみ受け付け、symlink や NTFS reparse point は安全のため拒否します。 形式 エンコーダー／設定 仕様と注意点 WAV 自作 RIFF ライタ 8／16／24／32-bit 整数 PCM、32／64-bit IEEE float、WAVE_FORMAT_EXTENSIBLE に対応。タグ未変更時は非 data チャンクをバイト単位で保持します。 MP3 LAME 3.100（CBR／VBR） 既定は CBR 128 kbps。タグは ID3v2.4（UTF-8）が既定で、 ID3v2.3（UTF-16） も選べます。48 kHz を超える入力は rubato でリサンプリングします。 OGG Vorbis libvorbis（aoTuV/Lancer） 品質 q0〜q10（既定 q3）とモノラル化に対応。ファイル容量を抑えるため、変換時のタグ埋め込みは既定 None です（詳細設定からテキストのみ／ジャケット込みへ切替可）。 FLAC 純 Rust flacenc 8／16／24-bit 整数 PCM（最大 96 kHz・8 ch）を無劣化で可逆圧縮します。32-bit 整数 PCM や 32／64-bit float 入力はサイレント量子化を避けるため明示エラー（ AppError::UnsupportedFormat ）にします。"
+    },
+    {
+      "title": "無音正規化と 4 形式変換",
+      "section": "リアルタイム試聴と A/B 比較",
+      "href": "conversion.html#preview",
+      "keywords": "リアルタイム試聴と A/B 比較 リアルタイム試聴と A/B 比較 変換を実行する前に、一時ファイルを作らない仮想タイムライン上で WAV の無音トリム・パディング・自動フェードアウトをそのまま聴いて確認できます（WASAPI cpal ＋ symphonia ）。 各曲の再生ボタン、またはキーボードの Ctrl + Space ／ P で試聴を開始・停止します。 B キーで変換前と変換後の無音境界を即座に A/B 切り替えできます。 変換完了後は、書き出した WAV・MP3・OGG・FLAC の 4 形式をそのまま聞き比べることもできます。 変換完了画面。各曲の冒頭・末尾の無音変化と書き出し結果を一覧でき、そのまま出力ファイルのタグ編集や出力先フォルダー表示へ移れます。"
+    },
+    {
+      "title": "無音正規化と 4 形式変換",
+      "section": "出力先と上書き防止",
+      "href": "conversion.html#output",
+      "keywords": "出力先と上書き防止 出力先と上書き防止 変換モードは入力した元の WAV ファイルを一切変更しません。出力ファイルは安全検証のうえで新規ファイルとして書き出します（ atomic::write_noclobber ）。 出力先フォルダー 既定では各入力ファイルと同じフォルダーへ書き出します。変換設定パネルまたは「出力内容を確認…」画面から別の出力先フォルダーも選べます。 出力ファイル名 既定では .nomayeah サフィックス（例: 01_opening.nomayeah.wav ）を付けます。設定からオフにでき、書式テンプレートで出力名を決めることもできます。 同名衝突の回避 出力先に同名ファイルが既にあっても上書きせず、 song (2).wav のように連番を付けて回避します。 変換時のタグ調整 「タグも整える」から変換後の出力ファイルだけにタグやジャケットをまとめて適用でき、実行前に「出力内容を確認…」画面で出力名・タグ変更・注意点を確認できます。 変換内容の確認画面。出力先・出力ファイル名・タグの共通変更・注意点を実行前に確認できます。"
+    },
+    {
+      "title": "無音正規化と 4 形式変換",
+      "section": "変換時の C2PA 除去と温存",
+      "href": "conversion.html#c2pa",
+      "keywords": "変換時の C2PA 除去と温存 変換時の C2PA 除去と温存 変換出力では、音声ファイルや埋め込みジャケットに含まれる C2PA の来歴情報を構造判定で既定除去します。対象は WAV の RIFF C2PA チャンクと id3 内 GEOB ／ APIC 、MP3 の ID3v2、OGG の METADATA_BLOCK_PICTURE 、FLAC の PICTURE ・先頭 ID3v2、および PNG caBX ・JPEG APP11 JUMBF・WebP C2PA です。 C2PA を残したいときの切り替え 変換モードでは 詳細設定 →「C2PA を残す」 をオンにします（MCP では keep_c2pa: true ）。なお ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化フレームは推測で書き換えずそのまま残します。"
+    },
+    {
+      "title": "タグとジャケットの直接編集",
+      "section": "",
+      "href": "metadata.html",
+      "keywords": "タグとジャケットの直接編集 WAV・MP3・OGG・FLAC ファイルのメタデータとジャケット画像を直接編集するワークスペースです。すべての編集は下書きにためてから差分確認画面を通り、7 段階の保護とディスク Undo ジャーナルで安全に書き込みます。 タグ メタデータ ジャケット 書式テンプレート プレースホルダ 関数 連番 正規表現 Undo ジャーナル FileRevision 7段階 C2PA"
+    },
+    {
+      "title": "タグとジャケットの直接編集",
+      "section": "下書き編集と 3 状態操作",
+      "href": "metadata.html#workspace",
+      "keywords": "下書き編集と 3 状態操作 下書き編集と 3 状態操作 「タグ編集」タブでは、WAV・MP3・OGG・FLAC の 19 標準フィールド、拡張タグ、複数のジャケットスロットを一括で下書き編集できます。複数の曲を選んだ状態でも「共通の値／曲ごとに異なる／空欄」の 3 状態で安全に編集でき、保存を実行するまでファイルは書き換わりません。 タグ編集ワークスペース。複数形式が混在した一覧でも、選択した曲の変更点を下書きとして管理できます。"
+    },
+    {
+      "title": "タグとジャケットの直接編集",
+      "section": "ジャケット画像の操作と最適化",
+      "href": "metadata.html#artwork",
+      "keywords": "ジャケット画像の操作と最適化 ジャケット画像の操作と最適化 ジャケット画像はドラッグ＆ドロップまたは Ctrl + V でのクリップボード貼り付けに対応します。ワンクリック最適化では、リサイズ・正方形クロップ／余白追加・JPEG 変換・C2PA 除去を削減率プレビュー付きで実行でき、埋め込みジャケットの抽出保存も行えます。 対応画像形式 .png ・ .jpg ／ .jpeg ・ .webp デコード上限 入力サイズ 32 MiB、最大辺 16,384 px、総画素数 64 MP まで（デコード爆弾・過大メモリ消費を防止）。 C2PA 除去 貼り付け・設定時の PNG caBX ・JPEG APP11 JUMBF・WebP C2PA を既定で除去します（温存切替可）。"
+    },
+    {
+      "title": "タグとジャケットの直接編集",
+      "section": "一括変換ツールと書式テンプレート",
+      "href": "metadata.html#templates",
+      "keywords": "一括変換ツールと書式テンプレート 一括変換ツールと書式テンプレート ファイル名からタグを取り出す処理、タグからファイル名へリネームする処理、曲名リストからの一括入力、連番付与（ Ctrl + K ）、正規表現での検索・置換（コンパイルサイズ上限 1 MiB の線形時間 NFA）、大文字小文字・空白・全角半角の一括整形をライブプレビュー付きで使えます。 「ファイル名からタグ」ツール。候補書式の一致件数と変換後プレビューを確認してから下書きへ適用します。 書式テンプレートのプレースホルダ GUI の変換ツール・出力名テンプレート・MCP ツールで共通の Mp3tag 互換サブセット構文を使えます。 分類 プレースホルダ 基本タグ %title% %artist% %album% %albumartist% %track% %tracktotal% %disc% %disctotal% 詳細タグ %year% %date% %genre% %composer% %comment% %bpm% %key% %isrc% ファイル情報・読み飛ばし %_filename% %_directory% %_parent_directory% %_ext% %dummy% 組み込み関数 すべての関数は副作用なしで動作し、再帰深度上限 8・出力長上限 64 KiB・ $num パディング幅上限 64 を強制します。 関数 用途 $num(x, n) 数値を n 桁でゼロ埋め（例: $num(%track%,2) → 01 ） $trim(x) 前後の空白を取り除く $lower(x) / $upper(x) / $caps(x) 小文字化・大文字化・単語頭の大文字化 $replace(x, from, to) 文字列の一致箇所を置換 $left(x, n) / $right(x, n) 先頭または末尾から n 文字を切り出す $if(cond, then, else) / $if2(a, b) 条件分岐・空欄時のフォールバック選択"
+    },
+    {
+      "title": "タグとジャケットの直接編集",
+      "section": "WAV タグのデュアル同期",
+      "href": "metadata.html#wav-sync",
+      "keywords": "WAV タグのデュアル同期 WAV タグのデュアル同期 WAV ファイルのタグ編集は自作 RIFF パーサ（ src/audio/riff.rs ）経由でのみ行います。 id3 （または ID3 ）チャンクを 19 標準項目・拡張タグ・ジャケットの正本とし、既定の同期設定（ Id3AndListInfoSync ）では主要テキスト項目を LIST/INFO へも同時反映するため、Windows エクスプローラーのプロパティと DAW／再生プレイヤーの双方で正しく読めます。 更新対象は id3 ／ ID3 と同期時の LIST/INFO のみに限定し、 fmt ・ data ・ bext ・ iXML ・ cue ・ smpl ・ LIST/adtl ・非管理 INFO サブチャンクは 1 バイトも変更しません。"
+    },
+    {
+      "title": "タグとジャケットの直接編集",
+      "section": "上書き保存を守る 7 段階の保護",
+      "href": "metadata.html#safety",
+      "keywords": "上書き保存を守る 7 段階の保護 上書き保存を守る 7 段階の保護 タグ編集の上書き保存は GUI・MCP とも共通のコア層（ src/metadata/edit.rs ）を通り、次の 7 段階で既存ファイルを保護します。 パスの二重検証 追加時と書き込み直前の両方で、親フォルダー全階層を含めて symlink・NTFS reparse point・通常ファイル・拡張子（ .wav ・ .mp3 ・ .ogg ・ .flac ）を検査します。 非破壊ステージングと保存前差分確認 すべての変更を下書きにため、保存前の確認画面でファイルごとの差分・注意点・C2PA 除去箇所を必ず表示します。C2PA はこの画面のトグルで温存へ切り替えられます。 楽観ロック（ FileRevision ） サイズ・更新時刻・先頭／末尾 64 KiB の SHA-256 を照合し、読み込み後に他アプリが変更していた場合は stale_file で中止します。 同一フォルダーの一時ファイル書き出し 元ファイルを直接上書きせず、同じフォルダー内の一時ファイルへ書き出して sync_all() します。 書き出し後の自己検証 置き換え直前に一時ファイルを再パースし、WAV は fmt ・ data の SHA-256 と未編集チャンク一致、非 WAV は音声ストリーム不変性と期待タグを検証します。失敗時は置き換えを中止し元ファイルを無傷で残します。 アトミックな置き換え safe Rust の NamedTempFile::persist() で一時ファイルを本体へ置き換えます（ unsafe コード不使用）。 ディスク Undo ジャーナルと任意 .bak 保存が成功したバッチごとにディスク Undo ジャーナルへ記録します。設定により保存前の完全コピー（ .bak ）も残せます。 保存前の確認画面。C2PA 除去の対象数とファイルごとの差分を確認してから上書き保存を実行します。"
+    },
+    {
+      "title": "タグとジャケットの直接編集",
+      "section": "ディスク Undo ジャーナルと履歴復元",
+      "href": "metadata.html#undo",
+      "keywords": "ディスク Undo ジャーナルと履歴復元 ディスク Undo ジャーナルと履歴復元 メモリ内の Undo／Redo に加え、保存済みバッチを %LOCALAPPDATA%\\nayuengin\\NomaYeah\\undo\\ （ NOMAYEAH_DATA_DIR で変更可）へ永続記録します。アプリを再起動したあとでも、履歴パネル（または MCP の nomayeah_list_history ・ nomayeah_undo_batch ）からバッチ単位でタグ・ジャケット・ファイル名を元に戻せます。 容量の節約 WAV の音声本体（ data ）は複製せず、置換前の id3 ・ LIST/INFO ・ C2PA 生チャンクのみを保存します。ジャケット画像は blobs/<sha256> で重複排除します。 自動整理（GC） 直近 20 バッチまたは合計 500 MiB を上限として古い履歴から自動的に整理します。"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "",
+      "href": "mcp.html",
+      "keywords": "MCP サーバー（nomayeah-mcp） NomaYeah 同梱のローカル MCP サーバー nomayeah-mcp.exe のリファレンスです。GUI と同じライブラリを直接呼び出し、AI エージェントや MCP クライアントから安全に音声ファイルを扱えます。ファイルの探索、タグの閲覧・編集、ジャケット操作、WAV の無音正規化と 4 形式変換、保存履歴からの Undo に対応します。 MCP nomayeah-mcp stdio allow-dir read-only plan_id dry_run Fail-Closed PathGuard 18 ツール Resources Prompts エラーコード"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "起動方法と CLI オプション",
+      "href": "mcp.html#launch",
+      "keywords": "起動方法と CLI オプション 起動方法と CLI オプション トランスポートは MCP stdio です。 stdout は JSON-RPC フレーム専用で、診断ログはすべて stderr へ出力します。 text コピー nomayeah-mcp [OPTIONS] オプション／環境変数 内容 --allow-dir <PATH> ファイル操作を許可するフォルダー（絶対パス）。複数回指定できます。 --accept-client-roots MCP クライアントが roots/list で提示するローカルフォルダーも許可ルートに含めます。対象は file:// のみで、UNC やリモートホストは拒否します。 --read-only 読み取り専用モードで起動します。書き込み系の 12 ツールを tools/list から外し、直接の呼び出しも拒否します。 --plan-ttl-secs <SECS> 使い捨ての plan_id の有効期限を設定します。既定は 900 秒 で、 1 〜 86400 秒の範囲で指定できます。 -V / --version バージョンを表示して終了します（ -h / --help はヘルプ表示）。 NOMAYEAH_ALLOWED_DIRS 許可ルートの一覧を環境変数で指定します（Windows は ; 区切り）。 --allow-dir と併用できます。 NOMAYEAH_DATA_DIR 共有プリセットと Undo ジャーナルの既定の保存先を変更します。"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "クライアントの設定例",
+      "href": "mcp.html#client",
+      "keywords": "クライアントの設定例 クライアントの設定例 インストーラーで導入した場合、 nomayeah-mcp.exe は既定で %LOCALAPPDATA%\\NomaYeah\\ に置かれます。ソースからビルドした場合は target\\release\\nomayeah-mcp.exe です。 json コピー { \"mcpServers\": { \"nomayeah\": { \"command\": \"C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\NomaYeah\\\\nomayeah-mcp.exe\", \"args\": [ \"--allow-dir\", \"D:\\\\Audio\\\\Masters\", \"--allow-dir\", \"D:\\\\Audio\\\\Releases\" ] } } }"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "セキュリティ境界",
+      "href": "mcp.html#security",
+      "keywords": "セキュリティ境界 セキュリティ境界 許可フォルダー未設定時は全操作を拒否 --allow-dir 、 NOMAYEAH_ALLOWED_DIRS 、 --accept-client-roots のいずれも未設定の状態では、読み取りを含むすべてのファイル操作を allowed_roots_not_configured で拒否します（Fail-Closed）。 パスの検証 パス引数はすべて絶対パスが必須です。 .. を含むパスや、許可ルートから対象までの間にある symlink・NTFS ジャンクションは拒否します。 扱う形式 音声は .wav ・ .mp3 ・ .ogg ・ .flac （変換の入力は .wav のみ）。ジャケットは .png ・ .jpg ／ .jpeg ・ .webp 。 規模の上限 1 バッチ最大 1,000 ファイル（ nomayeah_read_metadata は 100 件、 nomayeah_list_files は 1 ページ 500 件・走査 10,000 件）。画像は 32 MiB、最大辺 16,384 px、総画素数 64 MP まで。正規表現は 1 MiB まで。"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "2 段階コミット",
+      "href": "mcp.html#commit",
+      "keywords": "2 段階コミット 2 段階コミット 既存のファイルを書き換えるツールは、既定で dry_run: true として動きます。変更は次の手順で適用します。 試行する ツールを dry_run: true で呼ぶと差分を計算し、対象ファイルと変更内容をひも付けた使い捨ての plan_id を返します。有効期限は既定で 15 分です。 差分を確認する 返ってきた差分と警告、C2PA の除去箇所に問題がないか見直します。 適用する nomayeah_apply_plan に plan_id を渡します。楽観ロックの照合、一時ファイルへの書き出しと自己検証、アトミックな置き換え、Undo ジャーナルへの記録を順に行います。 変換（ nomayeah_convert_audio ）とジャケットの抽出（ nomayeah_extract_artwork ）は元のファイルを変更しないため、1 回の呼び出しで実行できます。単一ファイルの単純なタグ更新に限り、 expected_revision を明示した dry_run: false も選べます。"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "ツール一覧",
+      "href": "mcp.html#tools",
+      "keywords": "ツール一覧 ツール一覧 全 18 ツール（読み取り系 6・書き込み系 12）はすべて outputSchema と ToolAnnotations を宣言し、型付き JSON（ structuredContent ）と人間向け要約（ content ）の両方を返します。 分類 数 ツール 探索・読み取り 3 nomayeah_list_files nomayeah_read_metadata nomayeah_inspect_artwork タグ編集・リネーム 3 nomayeah_edit_metadata nomayeah_transform_tags nomayeah_rename_from_tags ジャケット 4 nomayeah_set_artwork nomayeah_remove_artwork nomayeah_optimize_artwork nomayeah_extract_artwork 無音正規化・変換 2 nomayeah_plan_convert nomayeah_convert_audio 計画・履歴・プリセット 6 nomayeah_apply_plan nomayeah_list_history nomayeah_undo_batch nomayeah_list_presets nomayeah_save_preset nomayeah_delete_preset"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "Resources と Prompts",
+      "href": "mcp.html#resources-prompts",
+      "keywords": "Resources と Prompts Resources と Prompts Resources（3 種・application/json） nomayeah://capabilities サーバーバージョン、許可ルート一覧、 read_only フラグ、対応形式、既定設定、各上限値、タグの形式別マッピング、テンプレート構文と 2 段階コミット規約。 nomayeah://presets GUI と共有している組み込みプリセットおよびユーザー保存プリセット一覧（ presets.json ）。 nomayeah://history 永続 Undo ジャーナルに記録された直近 20 件の直接編集バッチ履歴。 Prompts（3 種） tag_album_folder アルバムフォルダーの走査から dry_run: true の差分提示、 nomayeah_apply_plan 適用、 batch_id 報告までの標準ワークフロー。 prepare_release_bundle マスター WAV の無音正規化、ジャケット最適化（C2PA 除去）、タグ付与、WAV・MP3・FLAC 書き出しを一括計画します。 prepare_lightweight_ogg 無音正規化・C2PA 除去・タグなしの軽量 OGG Vorbis 変換計画を作成します。"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "主なエラーコード",
+      "href": "mcp.html#errors",
+      "keywords": "主なエラーコード 主なエラーコード ツール実行時のエラーは JSON-RPC のプロトコルエラーにせず、 is_error: true の結果に構造化 JSON（ code ・ stage ・ retryable ・ suggestion など）として返します。 code 再試行 主な原因 allowed_roots_not_configured 不可 許可フォルダーが未設定のままファイル操作を呼んだ path_outside_allowed_roots 不可 許可ルート外のパス、相対パス、symlink やジャンクション経由のアクセス read_only_mode 不可 --read-only 起動時に書き込み系ツールを呼び出した plan_required 不可 plan_id が必須の操作に dry_run: false を指定した plan_not_found / plan_expired 不可 不明・消費済み・TTL 切れの plan_id を渡した stale_file 不可 計画の作成後にほかのアプリが対象ファイルを変更した file_locked 可 ほかのアプリが対象ファイルをロックしている verification_failed 不可 書き出し後の一時ファイル整合検証に失敗した（元ファイルは無傷） rename_conflict 不可 ファイル名衝突・Windows 予約名・240 UTF-16 文字超過 invalid_template / invalid_argument 不可 テンプレート構文エラー・未知関数・不正引数・正規表現エラー unsupported_image_format / image_too_large 不可 非対応画像形式・32 MiB／16,384 px／ 64 MP の上限超過"
+    },
+    {
+      "title": "MCP サーバー（nomayeah-mcp）",
+      "section": "代表的なワークフロー例",
+      "href": "mcp.html#workflow",
+      "keywords": "代表的なワークフロー例 代表的なワークフロー例 マスター WAV から無音正規化・ジャケット最適化（C2PA 除去）・タグ付与をまとめて行い、WAV・MP3・FLAC を書き出す手順です。 対象 WAV を列挙する nomayeah_list_files({ \"dir\": \"D:\\\\Audio\\\\Masters\\\\EP01\", \"formats\": [\"wav\"] }) で対象ファイルを確認します。 変換計画を作る nomayeah_plan_convert へ下の JSON を渡し、出力パス・タグ差分・C2PA 除去予定を受け取ります。 計画を適用する 問題がなければ nomayeah_apply_plan({ \"plan_id\": \"<返却された plan_id>\" }) で書き出します。元の WAV は変更されません。 json コピー { \"inputs\": [\"D:\\\\Audio\\\\Masters\\\\EP01\\\\01 - Opening.wav\"], \"formats\": [\"wav\", \"mp3\", \"flac\"], \"normalize\": { \"enabled\": true, \"head_ms\": 500, \"tail_ms\": 1000 }, \"keep_c2pa\": false, \"metadata_patch\": { \"album\": { \"op\": \"set\", \"value\": \"Winter EP\" }, \"artist\": { \"op\": \"set\", \"value\": \"Example Artist\" }, \"date\": { \"op\": \"set\", \"value\": \"2026\" }, \"pictures\": { \"op\": \"replace_front\", \"image\": { \"path\": \"D:\\\\Audio\\\\Masters\\\\EP01\\\\cover.png\" }, \"optimize\": { \"max_dimension\": 1400, \"target_format\": \"jpeg\", \"jpeg_quality\": 90 } } }, \"transform_actions\": [ { \"type\": \"filename_to_tag\", \"pattern\": \"%track% - %title%\" }, { \"type\": \"auto_number\", \"set_total\": true } ] }"
+    },
+    {
+      "title": "WAV の保全条件",
+      "section": "",
+      "href": "wav-preservation.html",
+      "keywords": "WAV の保全条件 NomaYeah が WAV ファイルを読み書きするときに必ず守る RIFF チャンク保持とサンプル列の無劣化コピー契約です。WAV の I/O は外部ライブラリに任せず、自作の src/audio/riff.rs を通じて処理します。 WAV RIFF byte-exact bext iXML cue smpl 0x0001 0x0003 0xFFFE PCM float パディング 4 GiB RF64 C2PA"
+    },
+    {
+      "title": "WAV の保全条件",
+      "section": "3 つの基本契約",
+      "href": "wav-preservation.html#contract",
+      "keywords": "3 つの基本契約 3 つの基本契約 タグ未変更時 fmt ・ data ・C2PA（既定除去）以外の全チャンク（ bext ・ iXML ・ cue ・ smpl ・ LIST ・ id3 ・ベンダ独自チャンク）を、中身を解釈せず順序・生バイト・奇数長後の 0x00 パディングごと 1 バイトも変えずに書き戻します。 タグ編集時 更新対象を id3 ／ ID3 チャンクと（同期設定時の） LIST/INFO チャンクのみに限定します。それ以外の全チャンクと data は 1 バイトも変更せず、直接編集時は書き出し後に data の SHA-256 一致を自己検証します。 サンプル列コピー 無音検出のための f32 デコードは境界判定だけに使い、出力 WAV の data は入力バイト列のスライス切り出しと無音ゼロ値の連結で組み立てます（フェードアウト区間を除く）。 C2PA 除去の例外 ライブラリ単体 API audio::normalize_file は C2PA を除去しません。また ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化フラグ付きフレームは推測で書き換えず残します。"
+    },
+    {
+      "title": "WAV の保全条件",
+      "section": "RIFF 構造と 4 GiB 上限",
+      "href": "wav-preservation.html#riff",
+      "keywords": "RIFF 構造と 4 GiB 上限 RIFF 構造と 4 GiB 上限 RIFF/WAVE コピー \"RIFF\" | u32 LE riff_size | \"WAVE\" | (chunk*) chunk := [4-byte id][u32 LE payload_size][payload bytes] [0x00 pad if payload_size is odd] 奇数長ペイロード直後の 0x00 パディングは、 payload.len() % 2 == 1 から自動導出して必ず再現します。 RF64・BW64・Wave64（4 GiB 超）は非対応です。切り捨てによる破壊を避けるため、読み込み時に AppError::RiffTooLarge で明示拒否します。"
+    },
+    {
+      "title": "WAV の保全条件",
+      "section": "対応 WAV サンプル形式",
+      "href": "wav-preservation.html#samples",
+      "keywords": "対応 WAV サンプル形式 対応 WAV サンプル形式 format_tag bits 無音ゼロ値 備考 0x0001 PCM 8 0x80 unsigned offset-binary 0x0001 PCM 16 0x0000 signed LE 0x0001 PCM 24 0x000000 signed LE（検出時は i32 へ符号拡張） 0x0001 PCM 32 0x00000000 signed LE 0x0003 IEEE float 32 0x00000000 f32 LE 0x0003 IEEE float 64 0x0000000000000000 f64 LE 0xFFFE EXTENSIBLE — 上記に準ずる SubFormat GUID の先頭 2 バイトが実タグ FLAC 出力は 8／16／24-bit 整数 PCM に限定 FLAC 出力（ flacenc ）は 8・16・24-bit 整数 PCM（1〜8 ch・最大 96,000 Hz）のみを無劣化変換します。32-bit 整数 PCM や 32／64-bit IEEE float はサイレント量子化を避けるため AppError::UnsupportedFormat で明示拒否します。"
+    },
+    {
+      "title": "WAV の保全条件",
+      "section": "無音検出と正規化手順",
+      "href": "wav-preservation.html#algorithm",
+      "keywords": "無音検出と正規化手順 無音検出と正規化手順 しきい値を線形値へ換算する threshold_linear = 10^(threshold_dbfs / 20) により、ビット深度に依存せず dBFS で判定します。 ウィンドウ幅を決める window_frames = sample_rate * window_ms / 1000 （既定 10 ms）で解析単位を決めます。 冒頭と末尾から RMS を走査する 全チャンネル連結の windowed RMS が threshold_linear 以上になるまでのフレーム数（ head ・ tail ）を求めます。 全無音ファイルを保護する head + tail > total_frames のときは tail = total_frames - head にクランプして境界逆転を防ぎます。 フレーム境界で再構成する block_align の倍数境界で body_bytes を切り出し、 silent_bytes(head_ms) + body_bytes + silent_bytes(tail_ms) で新しい data を組み立てます（任意で末尾に cosine² フェードアウトを適用）。"
+    },
+    {
+      "title": "WAV の保全条件",
+      "section": "禁則事項と安全設計",
+      "href": "wav-preservation.html#prohibited",
+      "keywords": "禁則事項と安全設計 禁則事項と安全設計 避けている実装 理由 hound ・ lofty での WAV 書き戻し 非 data チャンクの順序・生バイト・奇数長パディングの保持が壊れるため。 f32／f64 経由の丸め書き戻し 元のビット深度とディザ情報が失われるため。 data のインプレース書き換え 前後同時操作での境界ミスを防ぐため、新規バッファへ組み立てます。 未レビューの unsafe 追加 クレート全体で unsafe_code = \"deny\" を強制し、LAME FFI の 1 箇所のみ局所許可しています。"
+    },
+    {
+      "title": "トラブルシューティング",
+      "section": "",
+      "href": "troubleshooting.html",
+      "keywords": "トラブルシューティング 実行時の起動エラー、Windows でのソースビルド、ローカル品質ゲート（ cargo xtask verify ）でつまずきやすい原因と対処法をまとめています。 トラブルシューティング OpenGL rc.exe link.exe Visual Studio hooksPath stack-policy docs-sync notices audit-paths 既知の制約"
+    },
+    {
+      "title": "トラブルシューティング",
+      "section": "起動と実行時の問題",
+      "href": "troubleshooting.html#runtime",
+      "keywords": "起動と実行時の問題 起動と実行時の問題 「画面を表示できませんでした」ダイアログが出て終了する GUI は eframe の glow （OpenGL 2.0 以上）で描画します。GPU のない仮想マシン、一部のリモートデスクトップ、古いグラフィックスドライバーでは OpenGL の初期化に失敗します。 グラフィックスドライバーを更新するか、仮想マシンで 3D アクセラレーションを有効にしてから起動してください。 UI テストが missing glyph で panic する アプリはフォントを同梱せず、実行時に %WINDIR%\\Fonts の Segoe UI と Yu Gothic UI （なければ Meiryo UI ）を読み込みます。日本語の Windows フォントが入っていない環境では egui_kittest が描けない文字で停止します。日本語補助フォントを含む Windows 環境で実行してください。"
+    },
+    {
+      "title": "トラブルシューティング",
+      "section": "ソースビルドの問題",
+      "href": "troubleshooting.html#build",
+      "keywords": "ソースビルドの問題 ソースビルドの問題 cargo build が build.rs の rc.exe で止まる build.rs は Windows SDK の rc.exe を使って nomayeah.exe と nomayeah-mcp.exe へアイコンとバージョン情報を埋め込みます。Visual Studio Build Tools 2022 のインストーラーで「Windows 11 SDK」（または Windows 10 SDK）を追加するか、環境変数 RC_PATH で rc.exe のパスを指定してください。 error: linking with link.exe failed が出る MSVC Build Tools が未導入、または link.exe がパスに通っていません。Visual Studio Build Tools 2022 の「C++ によるデスクトップ開発」を導入し、 x64 Native Tools Command Prompt for VS 2022 からビルドするか、 rustup default stable-x86_64-pc-windows-msvc を設定してください。 cargo fmt --check で失敗する PowerShell コピー cargo fmt cargo fmt --manifest-path xtask/Cargo.toml"
+    },
+    {
+      "title": "トラブルシューティング",
+      "section": "品質ゲートと git フック",
+      "href": "troubleshooting.html#gates",
+      "keywords": "品質ゲートと git フック 品質ゲートと git フック core.hooksPath エラーで cargo xtask verify が止まる clone 直後は git フックが未設定のため、初回に 1 回だけフックを登録します。 PowerShell コピー cargo xtask install-hooks git config --get core.hooksPath # .githooks が返れば OK cargo xtask verify docs-sync または third-party-notices で失敗する コード・ Cargo.toml ・ Cargo.lock の変更に対し、利用者向け文書・ THIRD_PARTY_NOTICES.md ・ site/ が未同期のときに停止します。次のコマンドで差分確認と再生成を行えます。 PowerShell コピー cargo xtask docs-sync # ずれのある項目を表示 cargo xtask notices # THIRD_PARTY_NOTICES.md を Cargo.lock から再生成 cargo xtask doc-facts # 正本コードから抽出した JSON ファクトを表示 cargo xtask verify # 全 11 ゲートを再実行 stack-policy または audit-paths で失敗する stack-policy 本リポジトリは Rust-only 方針です（例外は .githooks/ の POSIX sh ラッパーと site/ 配下の静的 .html ／ .css ／ .js のみ）。それ以外のスクリプトや Web ツールチェーン設定を追跡から外してください。 audit-paths 配布ビルド（ cargo xtask dist-build ／ bundle ）でビルド機の個人パス・動的 CRT 依存・ディレクトリ付き PDB パスを検出すると停止します。個別検査は cargo xtask audit-paths --check-pe <exe> で実行できます。"
+    },
+    {
+      "title": "トラブルシューティング",
+      "section": "既知の制約",
+      "href": "troubleshooting.html#limitations",
+      "keywords": "既知の制約 既知の制約 Windows x64 専用 : Windows 10（22H2 以降）と Windows 11（OpenGL 2.0 以上・標準日本語フォント）が対象です。他 OS はサポート対象外です。 RIFF32 の 4 GiB 上限 : RF64・BW64・Wave64 形式（4 GiB 超）の WAV は非対応で、切り捨てず明示拒否します。 FLAC のビット深度 : 32-bit 整数 PCM と 32／64-bit IEEE float はサイレント量子化を避けるため FLAC 変換を拒否します。必要に応じて先に 24-bit へディザしてください。 C2PA 除去の対象外フレーム : ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化 ID3 フレームは推測で改変せずそのまま残します。 事前ビルド済みインストーラー : 公開 Release の NSIS インストーラー（ NomaYeah_1.4.1_x64-setup.exe ）と再リンクキットはバイナリ配布開始後に公開予定です。それまではソースからビルドして利用できます。"
+    },
+    {
+      "title": "ライセンスとサポート方針",
+      "section": "",
+      "href": "project.html",
+      "keywords": "ライセンスとサポート方針 NomaYeah のライセンス体系、LAME（LGPL）の Windows 再リンク手順、脆弱性報告窓口と脅威モデル、サポート方針、変更履歴をまとめています。 ライセンス MIT LGPL LAME mp3lame-encoder mp3lame-sys 再リンクキット セキュリティ 脆弱性 サポート 変更履歴 CHANGELOG"
+    },
+    {
+      "title": "ライセンスとサポート方針",
+      "section": "ライセンスとサードパーティ告知",
+      "href": "project.html#license",
+      "keywords": "ライセンスとサードパーティ告知 ライセンスとサードパーティ告知 NomaYeah 本体のソースコードおよびオリジナルアイコン素材（ assets/icons/ ）は MIT ライセンス で提供されます。完全な依存一覧とライセンス本文は THIRD_PARTY_NOTICES.md （インストール先は legal/ ）を参照してください。 コンポーネント ライセンス 用途と備考 LAME 3.100 / libmp3lame LGPL-2.0-or-later / LGPL-2.1-or-later MP3 エンコード（ mp3lame-sys 0.1.11 ・ mp3lame-encoder 0.2.5 、 LGPL-3.0-only 経由で静的リンク）。任意 mpglib は無効。各 Release に再リンクキットを添付。 vorbis_rs / libvorbis (aoTuV) / libogg BSD-3-Clause OGG Vorbis エンコード（静的リンク）。 flacenc / rmcp / cpal Apache-2.0 純 Rust FLAC エンコード、MCP stdio サーバー、WASAPI 再生。 Symphonia 0.6.1 MPL-2.0（未改変） GUI での MP3・OGG・FLAC 試聴デコード（ nomayeah-mcp.exe には未リンク）。 NSIS 3.09 / nsis_tauri_utils.dll zlib/libpng・CPL-1.0（LZMA 例外）・MIT / Apache-2.0 Windows NSIS インストーラー本体およびプロセス確認プラグイン（ ApplicationID.dll は未同梱）。 ドキュメントサイト用 Web フォント SIL OFL 1.1 IBM Plex Sans JP / IBM Plex Mono をサブセット化し、OFL 1.1 の予約フォント名条項に従い NomaYeah Sans / NomaYeah Mono へ改名して同梱（ OFL.txt ）。"
+    },
+    {
+      "title": "ライセンスとサポート方針",
+      "section": "LGPL 再リンクキットの手順",
+      "href": "project.html#relink",
+      "keywords": "LGPL 再リンクキットの手順 LGPL 再リンクキットの手順 各バイナリ GitHub Release には、同じタグから生成した v1.4.1-lgpl-relink-kit.zip を添付します。完全なアプリソース、 mp3lame-encoder-0.2.5 、 mp3lame-sys-0.1.11 、LAME 3.100 ソース、GNU LGPL/GPL 本文、Windows 再リンク手順、SHA-256 manifest が含まれます。 必要環境は Windows 10/11、Rust stable（MSRV 1.95 以上、 xtask は 1.88 以上）、Visual Studio Build Tools 2022（C++ と Windows SDK）です。 キットを検証する 展開したフォルダーで SHA256SUMS.txt を照合するか、 cargo xtask relink-kit --verify .\\v1.4.1-lgpl-relink-kit.zip でアーカイブ全体を検証します。 LAME を差し替える third-party-source/mp3lame-sys-0.1.11/lame-3.100/ （または mp3lame-encoder-0.2.5/src/ ）を差し替えます。 relink-workspace で再リンクする 必ず relink-workspace へ移動してからビルドし、 .cargo/config.toml （ +crt-static ）を読み込ませます。 PowerShell コピー Push-Location .\\relink-workspace try { cargo build --release --locked cargo test --release --locked } finally { Pop-Location }"
+    },
+    {
+      "title": "ライセンスとサポート方針",
+      "section": "セキュリティ方針と脆弱性の報告",
+      "href": "project.html#security",
+      "keywords": "セキュリティ方針と脆弱性の報告 セキュリティ方針と脆弱性の報告 脆弱性は公開 Issue に投稿せず非公開で報告 セキュリティ上の問題を見つけた場合は、 GitHub Private Vulnerability Reporting （利用できない場合は github@nayuengin.dev ）から非公開でお知らせください。 対象バージョン 最新の main ブランチ、および直近 3 つの GitHub Release（公開初版 1.4.1 以降）。 脅威モデル ローカル実行アプリであり、ネットワーク通信や HTTP リスナーは持ちません。細工された音声・画像（4 GiB RIFF32 上限、32 MiB／16,384 px／ 64 MP 画像上限、1 MiB 正規表現上限）、symlink／NTFS ジャンクション脱出、TOCTOU、MCP 境界違反に対して多層防御を行います。 対応目安 ベストエフォート（正式な SLA なし）。受領確認 7 日以内・トリアージ 14 日以内を非拘束の目安とし、人間オーナー（ @nayuengin ）が直接確認します。"
+    },
+    {
+      "title": "ライセンスとサポート方針",
+      "section": "サポート方針と開発参加",
+      "href": "project.html#support",
+      "keywords": "サポート方針と開発参加 サポート方針と開発参加 本リポジトリはオーナー（ @nayuengin ）の指揮のもと AI メンテナがトリアージ・レビュー・保守を行う体制でベストエフォート運用しています（SLA なし）。人間による貢献も AI を使った貢献も歓迎します。 AI 利用の開示 : AI ツールを使った PR では、PR テンプレートの AI Assistance Disclosure にツール・モデル名と担当範囲を明記してください。コミットメッセージへ Co-Authored-By 等の AI 帰属表記は入れません。 品質ゲート : PR 前に cargo xtask verify （全 11 ゲート）を通し、仕様や版数が変わる変更では利用者向け文書・告知・ site/ を同一 PR で同期します。 規約 : コミットは Conventional Commits 準拠（ cargo xtask commit-msg 検査）、行動規範は Contributor Covenant v2.1 です。"
+    },
+    {
+      "title": "ライセンスとサポート方針",
+      "section": "変更履歴",
+      "href": "project.html#changelog",
+      "keywords": "変更履歴 変更履歴 v1.4.1（2026-12-06） NomaYeah （ nayuengin/NomaYeah ）の最初のオープンソースリリースです。詳細は CHANGELOG.md を参照してください。 無劣化 WAV 無音正規化と 4 形式（WAV・MP3・OGG Vorbis・FLAC）の一括変換、no-clobber 出力、C2PA 既定除去と温存切替 19 標準タグ・拡張タグ・複数ジャケットの直接編集、書式テンプレート、7 段階保護、永続ディスク Undo ジャーナル 一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI cpal ＋ symphonia ） ローカル MCP stdio サーバー nomayeah-mcp.exe （全 18 ツール・3 Resources・3 Prompts・Fail-Closed・2 段階コミット） 日英ドキュメント、MSRV 更新（本体 1.95・ xtask 1.88）、監査済み THIRD_PARTY_NOTICES.md 、パス無し配布ビルド監査"
+    }
+  ]
+}

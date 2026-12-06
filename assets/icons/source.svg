@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Unified top-down satin-machined studio lighting across all 3 luminance tiers (no neon bloom, no outline) -->
+    <!-- Tier 2: Crisp Coral-Vermilion CNC Caliper Jaws (Rec.709 Y 104..144, clearly separated above Ocean-Teal Core) -->
+    <linearGradient id="jawOrange" x1="12%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#FF8438"/>
+      <stop offset="52%" stop-color="#FA681F"/>
+      <stop offset="100%" stop-color="#F35B18"/>
+    </linearGradient>
+    <linearGradient id="jawSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE0C6" stop-opacity="0.26"/>
+      <stop offset="16%" stop-color="#FFA86B" stop-opacity="0.08"/>
+      <stop offset="50%" stop-color="#FA681F" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#7A1C04" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="jawTopRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFDFC2" stop-opacity="0.0"/>
+      <stop offset="16%" stop-color="#FFDFC2" stop-opacity="0.46"/>
+      <stop offset="84%" stop-color="#FFDFC2" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#FFDFC2" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <!-- Tier 1: Unified Anodized Deep Ocean-Teal Studio Core (Rec.709 Y 55..70, WCAG AAA contrast vs wave) -->
+    <linearGradient id="oceanCore" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#1B7698"/>
+      <stop offset="52%" stop-color="#146789"/>
+      <stop offset="100%" stop-color="#125F80"/>
+    </linearGradient>
+    <linearGradient id="coreChamferTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#48DCEF" stop-opacity="0.0"/>
+      <stop offset="8%" stop-color="#58E6F6" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#98F8FF" stop-opacity="0.82"/>
+      <stop offset="92%" stop-color="#58E6F6" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#48DCEF" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="coreChamferBot" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2CC4DC" stop-opacity="0.0"/>
+      <stop offset="8%" stop-color="#3ED4EA" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#5EE4F6" stop-opacity="0.42"/>
+      <stop offset="92%" stop-color="#3ED4EA" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#2CC4DC" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="coreRecess" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0A3A4E" stop-opacity="0.0"/>
+      <stop offset="60%" stop-color="#0A3A4E" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#072D3E" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <!-- Tier 3: Satin-Machined Mint-Aqua Sculpted Audio Wave (calm clamped silence rails -> luminous active crests) -->
+    <linearGradient id="waveFill" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#44D6EA"/>
+      <stop offset="15%" stop-color="#58E2F4"/>
+      <stop offset="22%" stop-color="#F2FFFD"/>
+      <stop offset="54%" stop-color="#DCFFF9"/>
+      <stop offset="78%" stop-color="#CCFBFF"/>
+      <stop offset="85%" stop-color="#58E2F4"/>
+      <stop offset="100%" stop-color="#44D6EA"/>
+    </linearGradient>
+    <linearGradient id="waveVerticalShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="46%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#0C6880" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <clipPath id="coreClip"><rect x="152" y="256" width="720" height="512" rx="28"/></clipPath>
+    <clipPath id="grooveClip"><rect x="152" y="272" width="720" height="480"/></clipPath>
+
+    <!-- Opposing CNC Chamfered Caliper Jaws:
+         - Outer chamfered frame x=64..960, y=64..960 (all 4 square corners cleanly beveled away)
+         - Deep 192u open top/bottom canyons (x=288..736, y=64..256 & 768..960)
+         - Precision inward clamping beaks (x=268 left / x=756 right) aligned to leading/trailing silence rails -->
+    <path id="leftJaw"
+          d="M 184 64
+             H 278
+             C 294 64, 304 76, 300 92
+             L 276 226
+             C 271 246, 258 256, 236 256
+             H 198
+             C 184 256, 176 264, 176 280
+             V 432
+             C 176 446, 183 456, 196 464
+             L 262 500
+             C 272 505, 272 519, 262 524
+             L 196 560
+             C 183 568, 176 578, 176 592
+             V 744
+             C 176 760, 184 768, 198 768
+             H 236
+             C 258 768, 271 778, 276 798
+             L 300 932
+             C 304 948, 294 960, 278 960
+             H 184
+             C 160 960, 140 950, 126 932
+             L 78 866
+             C 68 852, 64 834, 64 814
+             V 210
+             C 64 190, 68 172, 78 158
+             L 126 92
+             C 140 74, 160 64, 184 64 Z"/>
+    <path id="rightJaw"
+          d="M 840 64
+             H 746
+             C 730 64, 720 76, 724 92
+             L 748 226
+             C 753 246, 766 256, 788 256
+             H 826
+             C 840 256, 848 264, 848 280
+             V 432
+             C 848 446, 841 456, 828 464
+             L 762 500
+             C 752 505, 752 519, 762 524
+             L 828 560
+             C 841 568, 848 578, 848 592
+             V 744
+             C 848 760, 840 768, 826 768
+             H 788
+             C 766 768, 753 778, 748 798
+             L 724 932
+             C 720 948, 730 960, 746 960
+             H 840
+             C 864 960, 884 950, 898 932
+             L 946 866
+             C 956 852, 960 834, 960 814
+             V 210
+             C 960 190, 956 172, 946 158
+             L 898 92
+             C 884 74, 864 64, 840 64 Z"/>
+    <clipPath id="leftJawClip"><use href="#leftJaw"/></clipPath>
+    <clipPath id="rightJawClip"><use href="#rightJaw"/></clipPath>
+
+    <!-- Continuous Sculpted Mirrored Twin-Crest Acoustic Wave on Symmetric Flat Clamped Silence Rails -->
+    <path id="waveBody"
+          d="M 282 495
+             H 352
+             C 378 495, 390 470, 404 408
+             C 418 352, 432 306, 454 306
+             C 476 306, 490 352, 504 410
+             C 516 460, 526 474, 540 474
+             C 554 474, 564 458, 578 416
+             C 590 374, 598 354, 616 354
+             C 634 354, 644 384, 656 432
+             C 668 474, 678 495, 700 495
+             H 742
+             V 529
+             H 700
+             C 678 529, 668 550, 656 592
+             C 644 640, 634 670, 616 670
+             C 598 670, 590 650, 578 608
+             C 564 566, 554 550, 540 550
+             C 526 550, 516 564, 504 614
+             C 490 672, 476 718, 454 718
+             C 432 718, 418 672, 404 616
+             C 390 554, 378 529, 352 529
+             H 282 Z"/>
+    <clipPath id="waveClip"><use href="#waveBody"/></clipPath>
+  </defs>
+
+  <!-- LAYER 1: Unified Anodized Deep Ocean-Teal Studio Core + Interlocking Machined Groove -->
+  <g>
+    <rect x="152" y="256" width="720" height="512" rx="28" fill="url(#oceanCore)"/>
+    <g clip-path="url(#coreClip)">
+      <rect x="152" y="256" width="720" height="512" fill="url(#coreRecess)"/>
+      <rect x="236" y="256" width="552" height="16" fill="url(#coreChamferTop)"/>
+      <rect x="236" y="757" width="552" height="11" fill="url(#coreChamferBot)"/>
+      <g clip-path="url(#grooveClip)">
+        <use href="#leftJaw" fill="none" stroke="#062B3C" stroke-width="18" stroke-linejoin="round" opacity="0.52"/>
+        <use href="#rightJaw" fill="none" stroke="#062B3C" stroke-width="18" stroke-linejoin="round" opacity="0.52"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- LAYER 2: Satin-Machined Sculpted Mirrored Acoustic Wave -->
+  <g>
+    <use href="#waveBody" fill="url(#waveFill)"/>
+    <g clip-path="url(#waveClip)">
+      <rect x="282" y="306" width="460" height="412" fill="url(#waveVerticalShade)"/>
+    </g>
+  </g>
+
+  <!-- LAYER 3: Opposing CNC Chamfered Coral-Vermilion Caliper Jaws -->
+  <g>
+    <use href="#leftJaw" fill="url(#jawOrange)"/>
+    <g clip-path="url(#leftJawClip)">
+      <rect x="64" y="64" width="244" height="896" fill="url(#jawSheen)"/>
+      <rect x="160" y="64" width="132" height="8" fill="url(#jawTopRim)"/>
+    </g>
+  </g>
+  <g>
+    <use href="#rightJaw" fill="url(#jawOrange)"/>
+    <g clip-path="url(#rightJawClip)">
+      <rect x="716" y="64" width="244" height="896" fill="url(#jawSheen)"/>
+      <rect x="732" y="64" width="132" height="8" fill="url(#jawTopRim)"/>
+    </g>
+  </g>
+</svg>

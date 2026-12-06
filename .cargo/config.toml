@@ -1,0 +1,11 @@
+[alias]
+xtask = "run --quiet --manifest-path xtask/Cargo.toml --"
+
+# Link the MSVC C runtime statically so packaged binaries (and local release / LGPL relink builds)
+# run on clean Windows installations without requiring the Visual C++ Redistributable.
+# Note: Distribution builds (`cargo xtask dist-build`, `cargo xtask bundle`, `cargo xtask release`)
+# set `CARGO_ENCODED_RUSTFLAGS` to add dynamic `--remap-path-prefix` and `/PDBALTPATH:%_PDB%` flags
+# for `[profile.dist]` and explicitly re-apply `-C target-feature=+crt-static` (verified via PE
+# import inspection after build).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

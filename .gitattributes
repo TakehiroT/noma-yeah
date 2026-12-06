@@ -1,0 +1,22 @@
+# Default to LF line endings
+* text=auto eol=lf
+
+# Batch files need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets
+*.wav binary
+*.mp3 binary
+*.flac binary
+*.ogg binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.wasm binary
+*.woff binary
+*.woff2 binary

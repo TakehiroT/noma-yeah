@@ -1,0 +1,70 @@
+# cargo-mutants configuration for NomaYeah (package: wav-silence-normalizer).
+# See docs/MUTATION_TESTING.md for usage.
+
+# Give tests generous time: proptest cases can be slow under mutations.
+timeout_multiplier = 5.0
+minimum_test_timeout = 60
+
+# Current scope: RIFF I/O, silence detection, normalization, fade, and metadata (Phase 2-a-3).
+# Paths are relative to the crate root (the repository root).
+examine_globs = [
+    "src/audio/riff.rs",
+    "src/audio/silence.rs",
+    "src/audio/normalize.rs",
+    "src/audio/fade.rs",
+    "src/audio/metadata.rs",
+]
+
+# Exclude FFI boundary files — mutating unsafe code risks SEGV
+# during test runs, not useful coverage. Revisit in Phase 2-b.
+exclude_globs = ["src/audio/mp3.rs"]
+
+# Skip any function whose signature starts with `fn fmt(` —
+# this matches Display/Debug `fmt(&self, f:...)` implementations
+# as well as `pub fn fmt(` variants. Adjust the regex if a
+# genuine `fmt(` production function is added to audio/riff.rs.
+#
+# Skip the u32::MAX overflow guards in RiffFile::emit — the mutants
+# generated here (`> → ==` and `> → >=`) protect a code path that
+# is only reachable when the aggregate RIFF payload approaches 4 GiB.
+# Exercising emit() at that boundary would require allocating ~4 GiB
+# in the test process, which is impractical in any normal CI or
+# developer environment.  These guards are therefore unreachable by
+# unit tests; their correctness is enforced by code review rather than
+# automated mutation coverage.  This exclude_re keeps the "missed"
+# count at 0 by removing the allocation-infeasible mutants from the
+# run pool rather than leaving them as acknowledged survivors.
+#
+# Equivalent mutants in silence.rs:
+# - `detect_boundaries` produces the same tail value when head + tail is
+#   exactly equal to total_frames, so `>` and `>=` return the same value.
+# - Overestimating `window_rms` frame_count only adds iterations whose
+#   bounds guard rejects every sample; it cannot change the RMS value.
+# - PCM24 fields occupy disjoint bit ranges, making OR and XOR identical.
+# - PCM8 bias addition/subtraction differ by 256 immediately before the
+#   cast to u8, so both produce the same encoded byte.
+#
+# Equivalent mutants in metadata LIST/INFO parsing:
+# - Note: `src/audio/metadata.rs` now delegates LIST/INFO parsing to
+#   `src/metadata/codec/wav.rs::parse_info_subchunks` (its `extract_list_info`
+#   helper is test-only). The previous `extract_list_info` line exclusions were
+#   removed after that delegation; revisit when expanding `examine_globs` to
+#   `src/metadata/**`.
+#
+# The four loop-control replacements below make the scan cursor stop
+# advancing (or continue after it reaches zero). cargo-mutants records
+# them as timeouts, not useful coverage gaps. They are excluded so the
+# scoped run has only caught or compiler-unviable outcomes.
+exclude_re = [
+    'fn fmt\(',
+    'replace > with == in RiffFile::emit',
+    'replace > with >= in RiffFile::emit',
+    'replace > with >= in detect_boundaries',
+    'src/audio/silence\.rs:[0-9]+:36: replace / with \* in window_rms',
+    'replace \| with \^ in SampleCodec::decode',
+    'replace \+ with - in SampleCodec::encode',
+    'replace window_size_frames -> u64 with 0',
+    'replace < with <= in scan_head',
+    'replace \+ with \* in scan_head',
+    'replace > with >= in scan_tail',
+]

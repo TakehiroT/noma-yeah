@@ -1,0 +1,113 @@
+name: Bug Report
+description: Report a reproducible bug in NomaYeah
+title: "[Bug]: "
+labels: ["Problem: Bug", "Status: Triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug!
+        - Support covers `main` and the latest 3 releases (`1.4.1`+) on a best-effort basis (no SLA).
+        - For security vulnerabilities, **do not** open a public issue — use [Private Vulnerability Reporting](https://github.com/nayuengin/NomaYeah/security/advisories/new).
+        - **Privacy reminder**: Redact Windows usernames/local paths (e.g. `C:\Users\<user>`) and avoid uploading copyrighted or private audio/metadata files.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: Which part of NomaYeah does this bug affect?
+      options:
+        - Desktop GUI / Theme / Playback Preview (Scope: GUI)
+        - WAV Silence Normalization / RIFF Preservation / 4-Format Conversion / C2PA (Scope: Audio)
+        - Direct Metadata & Cover Artwork Editing / Templates / Undo Journal / Presets (Scope: Metadata)
+        - Local MCP Server (`nomayeah-mcp`) / PathGuard / PlanStore (Scope: MCP)
+        - NSIS Installer / LGPL Relink Kit / Packaging / xtask (Scope: Packaging)
+        - Other / Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise summary of the bug and actual behavior.
+      placeholder: e.g. Converting a 24-bit PCM WAV dropped the bext chunk...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal, exact steps to trigger the issue.
+      placeholder: |
+        1. Open NomaYeah (or run nomayeah-mcp) and ...
+        2. Select / edit / convert ...
+        3. Observe error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: NomaYeah version
+      description: Run `nomayeah-mcp.exe --version` or check the installed version.
+      placeholder: e.g. 1.4.1
+    validations:
+      required: true
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version & architecture
+      description: Run `winver` or `cmd /c ver`.
+      placeholder: e.g. Windows 11 24H2 (Build 26100, x64)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: Installation method
+      options:
+        - NSIS installer (NomaYeah_*_x64-setup.exe)
+        - Built from source (cargo)
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample audio / image details (optional)
+      description: Format (WAV/MP3/OGG/FLAC), sample rate, bit depth, channels, approximate duration, non-data RIFF chunks or cover artwork format.
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or redacted output (optional)
+      description: Paste relevant error messages, MCP JSON output, or redacted logs (replace local usernames with `<user>`).
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission checklist
+      options:
+        - label: I tested on a supported release (or latest `main`) of NomaYeah.
+          required: true
+        - label: I searched existing issues to avoid duplicates.
+          required: true
+        - label: I confirmed no secrets, personal paths, or private/unlicensed media files are included above.
+          required: true

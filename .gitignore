@@ -1,0 +1,61 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build artifacts
+dist
+dist-ssr
+release-assets
+*.local
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Test
+coverage
+*.lcov
+.nyc_output
+
+# Rust
+/target
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Caches
+.eslintcache
+__pycache__/
+*.py[cod]
+.cache
+.turbo
+
+# Local WIP planning documents — root-level only.
+/plans/
+
+# cargo-mutants output
+/mutants.out*/
+
+# xtask build output (standalone crate, so it has its own target dir)
+/xtask/target

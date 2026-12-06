@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-nomayeah-version="1.4.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direct Metadata &amp; Artwork Editing — NomaYeah Docs</title>
+<meta name="description" content="Draft-edit 19 standard fields, extended tags, and multiple cover artwork slots across WAV, MP3, OGG, and FLAC with format templates, WAV dual tag sync, 7-layer protection, and disk Undo.">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/metadata.html">
+<link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NomaYeah">
+<meta property="og:title" content="Direct Metadata &amp; Artwork Editing — NomaYeah Docs">
+<meta property="og:description" content="Draft-edit 19 standard fields, extended tags, and multiple cover artwork slots across WAV, MP3, OGG, and FLAC with format templates, WAV dual tag sync, 7-layer protection, and disk Undo.">
+<meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/metadata.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Direct Metadata &amp; Artwork Editing — NomaYeah Docs">
+<meta name="twitter:description" content="Draft-edit 19 standard fields, extended tags, and multiple cover artwork slots across WAV, MP3, OGG, and FLAC with format templates, WAV dual tag sync, 7-layer protection, and disk Undo.">
+<meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"Direct Tag & Art Editing","item":"https://nayuengin.github.io/NomaYeah/docs/metadata.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Direct Metadata &amp; Artwork Editing","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/metadata.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+</head>
+<body class="is-docs">
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a href="../#trim">Features</a></li>
+        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="../#start">Get Started</a></li>
+        <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="lang"><a href="../ja/docs/metadata.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="metadata.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+  </div>
+</header>
+
+<div class="docs">
+  <aside class="doc-side">
+    <details open data-collapse-narrow>
+      <summary>Documentation menu</summary>
+      <search class="doc-search-wrap">
+        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <p class="doc-search-status" role="status" hidden></p>
+        <ul class="doc-search-results" hidden></ul>
+      </search>
+      <nav class="doc-nav" aria-label="Documentation">
+        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+        <ul aria-labelledby="dn-start">
+          <li><a href="./">Overview</a></li>
+          <li><a href="installation.html">Installation & Build</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <ul aria-labelledby="dn-guide">
+          <li><a href="conversion.html">Silence & 4-Format Export</a></li>
+          <li><a href="metadata.html" aria-current="page">Direct Tag & Art Editing</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <ul aria-labelledby="dn-ref">
+          <li><a href="mcp.html">MCP Server</a></li>
+          <li><a href="wav-preservation.html">WAV Preservation</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <ul aria-labelledby="dn-proj">
+          <li><a href="project.html">License & Support Policy</a></li>
+        </ul>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="main" class="doc-main" tabindex="-1">
+    <article>
+      <header class="doc-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Guides</a></li><li aria-current="page">Direct Tag & Art Editing</li></ol></nav>
+        <h1 id="top">Direct Metadata &amp; Artwork Editing</h1>
+        <p class="doc-lead">Edit tags, cover artwork, and filenames directly across WAV, MP3, OGG, and FLAC files. Changes stay in draft state until confirmed on the pre-save Diff screen and written through 7 layers of protection.</p>
+        <dl class="facts">
+          <div><dt>Formats</dt><dd>.wav / .mp3 / .ogg / .flac</dd></div>
+          <div><dt>Fields</dt><dd>19 standard + extended + art</dd></div>
+          <div><dt>Protection</dt><dd>7-layer save + disk Undo journal</dd></div>
+        </dl>
+      </header>
+
+      <section aria-labelledby="workspace">
+        <h2 id="workspace">Draft staging &amp; 3-state editing</h2>
+        <p>In the Tag Edit (<code>タグ編集</code>) workspace, draft-edit 19 standard fields, extended tags, and multiple artwork slots across mixed WAV, MP3, OGG, and FLAC queues. Multi-selection uses 3-state controls (shared value, mixed across tracks, or empty), and nothing touches disk until you confirm.</p>
+        <figure class="shot">
+          <img src="../assets/img/tagedit-ink.webp" width="1920" height="1080" alt="Direct Tag Edit workspace (Japanese UI) showing 4 selected tracks across MP3, FLAC, OGG, and WAV with staged album edits.">
+          <figcaption>Tag Edit workspace (Japanese UI) staging a shared album tag across mixed MP3, FLAC, OGG, and WAV tracks.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="artwork">
+        <h2 id="artwork">Cover artwork &amp; optimization</h2>
+        <p>Add artwork via drag-and-drop or clipboard paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>), extract embedded images, or run one-click optimization (resize, square crop/pad, JPEG conversion, and C2PA stripping with a size-reduction preview).</p>
+        <dl class="spec">
+          <div><dt>Supported images</dt><dd><code>.png</code>, <code>.jpg</code> / <code>.jpeg</code>, <code>.webp</code></dd></div>
+          <div><dt>Decode limits</dt><dd>32 MiB max file size, 16,384 px max edge, <span class="nw">64 MP</span> total pixels, plus bounded decoder memory limits.</dd></div>
+          <div><dt>C2PA stripping</dt><dd>PNG <code>caBX</code>, JPEG APP11 JUMBF, and WebP <code>C2PA</code> stores are stripped by default on paste/set (toggleable to preserve).</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="templates">
+        <h2 id="templates">Batch tools &amp; format templates</h2>
+        <p>Run filename ⇔ tag transforms, tag → tag copies, tracklist → tag imports, auto-numbering (<kbd>Ctrl</kbd>+<kbd>K</kbd>), bounded linear-time regex search &amp; replace (1 MiB compile limit), and case/whitespace/width cleanup — all with live previews before staging.</p>
+        <figure class="shot">
+          <img src="../assets/img/tool-ink.webp" width="1920" height="1080" alt="Filename-to-tag transform panel (Japanese UI) previewing %track%_%title% matching all 12 tracks.">
+          <figcaption>Filename-to-tag transform panel (Japanese UI) ranking candidate patterns by match count with inline table preview.</figcaption>
+        </figure>
+
+        <h3>Format template placeholders</h3>
+        <p>The same Mp3tag-compatible subset works across GUI transforms, output filename templates, and MCP tools.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Format template placeholders">
+          <table>
+            <thead><tr><th scope="col">Group</th><th scope="col">Placeholders</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Core tags</th><td><code>%title%</code> <code>%artist%</code> <code>%album%</code> <code>%albumartist%</code> <code>%track%</code> <code>%tracktotal%</code> <code>%disc%</code> <code>%disctotal%</code></td></tr>
+              <tr><th scope="row">Extended fields</th><td><code>%year%</code> <code>%date%</code> <code>%genre%</code> <code>%composer%</code> <code>%comment%</code> <code>%bpm%</code> <code>%key%</code> <code>%isrc%</code></td></tr>
+              <tr><th scope="row">File &amp; skip</th><td><code>%_filename%</code> <code>%_directory%</code> <code>%_parent_directory%</code> <code>%_ext%</code> <code>%dummy%</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Built-in functions</h3>
+        <p>All functions are side-effect free with strict safety caps: recursion depth 8, output length 64 KiB, and <code>$num</code> pad width 64.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Built-in template functions">
+          <table>
+            <thead><tr><th scope="col">Function</th><th scope="col">Purpose</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>$num(x, n)</code></th><td>Zero-pad a number to width <code>n</code> (e.g., <code>$num(%track%,2)</code> → <code>01</code>)</td></tr>
+              <tr><th scope="row"><code>$trim(x)</code></th><td>Strip leading and trailing whitespace</td></tr>
+              <tr><th scope="row"><code>$lower(x)</code> / <code>$upper(x)</code> / <code>$caps(x)</code></th><td>Lowercase, uppercase, or title-case words</td></tr>
+              <tr><th scope="row"><code>$replace(x, from, to)</code></th><td>Replace literal substring matches</td></tr>
+              <tr><th scope="row"><code>$left(x, n)</code> / <code>$right(x, n)</code></th><td>Take first or last <code>n</code> characters</td></tr>
+              <tr><th scope="row"><code>$if(cond, then, else)</code> / <code>$if2(a, b)</code></th><td>Conditional branch or first non-empty fallback</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="wav-sync">
+        <h2 id="wav-sync">WAV dual tag synchronization</h2>
+        <p>WAV tag writes go exclusively through NomaYeah's custom RIFF parser (<code>src/audio/riff.rs</code>). The <code>id3 </code> (or <code>ID3 </code>) chunk stores all 19 standard fields, extended tags, and artwork; under the default <code>Id3AndListInfoSync</code> policy, core text fields are also mirrored to <code>LIST/INFO</code> so both Windows Explorer and DAWs/players read them consistently.</p>
+        <p class="fine">Only <code>id3 </code>/<code>ID3 </code> and (when synced) <code>LIST/INFO</code> are touched. <code>fmt </code>, <code>data</code>, <code>bext</code>, <code>iXML</code>, <code>cue </code>, <code>smpl</code>, <code>LIST/adtl</code>, and unmanaged INFO subchunks remain byte-for-byte untouched.</p>
+      </section>
+
+      <section aria-labelledby="safety">
+        <h2 id="safety">7-layer save protection</h2>
+        <p>Direct writes in both GUI and MCP pass through the same core engine (<code>src/metadata/edit.rs</code>):</p>
+        <ol class="steps">
+          <li><strong>Dual path validation</strong><span>Checks every parent directory and target on add and right before write to reject symlinks, NTFS reparse points, non-regular files, and unsupported extensions.</span></li>
+          <li><strong>Draft staging &amp; mandatory Diff screen</strong><span>Displays every field change, warning, and C2PA removal before writing, with an inline toggle to preserve C2PA.</span></li>
+          <li><strong>Optimistic lock (<code>FileRevision</code>)</strong><span>Verifies size, mtime, and head/tail 64 KiB SHA-256 right before write; aborts with <code>stale_file</code> if another app modified the file.</span></li>
+          <li><strong>Same-folder temp write</strong><span>Writes to a temporary file in the same directory and calls <code>sync_all()</code> instead of mutating in place.</span></li>
+          <li><strong>Post-write self-verification</strong><span>Re-parses the temp file before replacement — checking WAV <code>fmt </code>/<code>data</code> SHA-256 and untouched chunks, or audio stream integrity + expected tags for MP3/OGG/FLAC. Failures abort with the original file intact.</span></li>
+          <li><strong>Safe atomic replacement</strong><span>Uses safe Rust <code>NamedTempFile::persist()</code> with zero <code>unsafe</code> code.</span></li>
+          <li><strong>Disk Undo journal &amp; optional <code>.bak</code></strong><span>Records every committed batch to the persistent Undo journal, plus optional full <code>.bak</code> backups.</span></li>
+        </ol>
+        <figure class="shot">
+          <img src="../assets/img/saveconfirm-ink.webp" width="1920" height="1080" alt="Direct Edit pre-save confirmation screen (Japanese UI) listing per-file diffs and C2PA removal toggle.">
+          <figcaption>Pre-save confirmation screen (Japanese UI) displaying per-file changes and the C2PA stripping toggle.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="undo">
+        <h2 id="undo">Persistent disk Undo journal</h2>
+        <p>Beyond in-memory Undo/Redo, every saved batch is recorded under <code>%LOCALAPPDATA%\nayuengin\NomaYeah\undo\</code> (overridable via <code>NOMAYEAH_DATA_DIR</code>). Even after restarting NomaYeah, you can revert tags, cover art, and renames per batch from the History panel or via MCP (<code>nomayeah_list_history</code> and <code>nomayeah_undo_batch</code>).</p>
+        <dl class="spec">
+          <div><dt>Compact storage</dt><dd>For WAV files, audio <code>data</code> is never duplicated — only prior <code>id3 </code>, <code>LIST/INFO</code>, and <code>C2PA</code> raw chunks are stored, and artwork blobs are deduplicated under <code>blobs/&lt;sha256&gt;</code>.</dd></div>
+          <div><dt>Automatic GC</dt><dd>Retains up to 20 recent batches or 500 MiB total before pruning oldest entries.</dd></div>
+        </dl>
+      </section>
+
+      <nav class="pager" aria-label="Page navigation">
+        <a class="pager-prev" href="conversion.html" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Silence & 4-Format Export</span></a>
+        <a class="pager-next" href="mcp.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">MCP Server</span></a>
+      </nav>
+      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md" rel="noopener noreferrer">View source on GitHub</a></p>
+    </article>
+  </main>
+
+  <nav class="toc" aria-labelledby="toc-label">
+    <p class="toc-label" id="toc-label">On this page</p>
+    <ol>
+      <li><a href="#workspace">Draft staging & 3-state editing</a></li>
+      <li><a href="#artwork">Cover artwork & optimization</a></li>
+      <li><a href="#templates">Batch tools & format templates</a></li>
+      <li><a href="#wav-sync">WAV dual tag synchronization</a></li>
+      <li><a href="#safety">7-layer save protection</a></li>
+      <li><a href="#undo">Persistent disk Undo journal</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer class="site-footer">
+  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+</footer>
+<script src="../assets/js/site.js" type="module"></script>
+</body>
+</html>

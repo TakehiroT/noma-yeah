@@ -1,0 +1,121 @@
+# Automatic PR labeling rules for actions/labeler v7
+# All label names here must match .github/labels.yml.
+
+"Scope: GUI":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/main.rs"
+          - "src/ui/**"
+          - "src/playback/**"
+          - "src/session/mod.rs"
+          - "src/session/playback.rs"
+          - "src/session/settings.rs"
+          - "src/session/tracksheet.rs"
+          - "src/session/worker.rs"
+          - "src/session/tests.rs"
+          - "examples/ui_verify_tier2.rs"
+
+"Scope: Audio":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/audio/**"
+          - "src/pipeline/**"
+          - "src/selection.rs"
+          - "docs/WAV_PRESERVATION.md"
+          - "examples/perf_bench.rs"
+
+"Scope: Metadata":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/metadata/**"
+          - "src/session/metadata.rs"
+          - "src/preset.rs"
+
+"Scope: MCP":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/mcp/**"
+          - "src/bin/mcp.rs"
+          - "docs/MCP_REFERENCE.md"
+          - "tests/mcp_stdio.rs"
+
+"Scope: Packaging":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "assets/**"
+          - "build.rs"
+          - "licenses/**"
+          - "docs/WINDOWS_RELINK.md"
+          - "xtask/src/bundle.rs"
+          - "xtask/src/dist_build.rs"
+          - "xtask/src/installer_smoke.rs"
+          - "xtask/src/release/**"
+
+"PR: Documentation":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "docs/**"
+          - "site/**"
+
+"PR: CI/Build":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - ".githooks/**"
+          - ".cargo/**"
+          - "Cargo.toml"
+          - "Cargo.lock"
+          - "deny.toml"
+          - "rust-toolchain.toml"
+          - "xtask/**"
+
+"Problem: Security":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "SECURITY.md"
+          - "deny.toml"
+          - ".github/CODEOWNERS"
+          - ".github/workflows/security-audit.yml"
+          - "src/audio/atomic.rs"
+          - "src/audio/c2pa.rs"
+          - "src/mcp/guard.rs"
+          - "src/mcp/plans.rs"
+          - "src/metadata/artwork.rs"
+          - "src/metadata/edit.rs"
+          - "src/selection.rs"
+          - "xtask/src/fs_safety.rs"
+
+"Status: Needs Human":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - ".github/CODEOWNERS"
+          - ".github/renovate.json"
+          - ".github/labels.yml"
+          - ".github/labeler.yml"
+          - ".github/release.yml"
+          - ".githooks/**"
+          - "SECURITY.md"
+          - "AGENTS.md"
+          - "CONTRIBUTING.md"
+          - "CODE_OF_CONDUCT.md"
+          - "LICENSE"
+          - "licenses/**"
+          - "deny.toml"
+          - "src/audio/**"
+          - "src/mcp/guard.rs"
+          - "src/mcp/plans.rs"
+          - "src/metadata/artwork.rs"
+          - "src/metadata/edit.rs"
+          - "src/selection.rs"
+          - "build.rs"
+          - ".cargo/config.toml"
+          - "rust-toolchain.toml"
+          - "assets/nsis/**"
+          - "xtask/src/verify.rs"
+          - "xtask/src/stack_policy.rs"
+          - "xtask/src/fs_safety.rs"
+          - "xtask/src/dist_build.rs"
+          - "xtask/src/bundle.rs"
+          - "xtask/src/release/**"

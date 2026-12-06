@@ -1,0 +1,222 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Protected release tag to build or publish (format: vX.Y.Z)'
+        required: true
+        type: string
+      publish:
+        description: 'Publish the GitHub Release (unchecked runs read-only dry-run build + smoke without uploading)'
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Validate & Dry-Run (read-only)
+    if: ${{ github.repository == 'nayuengin/NomaYeah' }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Validate release tag input
+        id: validate_tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw "Invalid release tag '$($env:RELEASE_TAG)': expected vX.Y.Z"
+          }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "tag=$($env:RELEASE_TAG)" -Encoding utf8NoBOM
+
+      - name: Checkout protected release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.validate_tag.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify required Windows UI and Japanese fonts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fontsDir = Join-Path $env:WINDIR 'Fonts'
+          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
+          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
+          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
+
+          foreach ($font in $latinRequired) {
+            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
+              throw "Missing required Windows Latin font: $fontsDir\$font"
+            }
+          }
+
+          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
+            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
+            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          }
+
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
+          }
+
+      - name: Ensure Rust stable MSVC toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+          rustup default stable-x86_64-pc-windows-msvc
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            xtask -> xtask/target
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
+        with:
+          tool: cargo-deny
+
+      - name: Install cargo-packager
+        shell: pwsh
+        run: cargo install --locked cargo-packager --version 0.11.8
+
+      - name: Configure git hooks path
+        shell: pwsh
+        run: cargo xtask install-hooks
+
+      - name: Run release preflight or dry-run build via xtask
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.validate_tag.outputs.tag }}
+          PUBLISH_REQUESTED: ${{ inputs.publish }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:PUBLISH_REQUESTED -eq 'true') {
+            cargo xtask release --tag "$env:RELEASE_TAG" --validate-only
+          } else {
+            cargo xtask release --tag "$env:RELEASE_TAG" --no-upload
+            Get-ChildItem -LiteralPath 'release-assets' -File | Sort-Object Name | ForEach-Object {
+              $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+              Write-Host "$hash  $($_.Name) ($($_.Length) bytes)"
+            }
+          }
+
+  publish:
+    name: Publish Public GitHub Release
+    needs: prepare
+    if: ${{ inputs.publish == true && github.repository == 'nayuengin/NomaYeah' }}
+    environment: release
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Validate release tag input
+        id: validate_tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw "Invalid release tag '$($env:RELEASE_TAG)': expected vX.Y.Z"
+          }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "tag=$($env:RELEASE_TAG)" -Encoding utf8NoBOM
+
+      - name: Checkout protected release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.validate_tag.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify required Windows UI and Japanese fonts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fontsDir = Join-Path $env:WINDIR 'Fonts'
+          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
+          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
+          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
+
+          foreach ($font in $latinRequired) {
+            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
+              throw "Missing required Windows Latin font: $fontsDir\$font"
+            }
+          }
+
+          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
+            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
+            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
+          }
+
+          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
+            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
+          }
+
+      - name: Ensure Rust stable MSVC toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
+          rustup default stable-x86_64-pc-windows-msvc
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            xtask -> xtask/target
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
+        with:
+          tool: cargo-deny
+
+      - name: Install cargo-packager
+        shell: pwsh
+        run: cargo install --locked cargo-packager --version 0.11.8
+
+      - name: Configure git hooks path
+        shell: pwsh
+        run: cargo xtask install-hooks
+
+      - name: Build, verify, and publish GitHub Release via xtask
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.validate_tag.outputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo xtask release --tag "$env:RELEASE_TAG"

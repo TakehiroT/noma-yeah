@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja" data-nomayeah-version="1.4.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ドキュメント概要 — NomaYeah ドキュメント</title>
+<meta name="description" content="NomaYeah v1.4.1 の公式ドキュメント。動作環境、ソースビルド、無音正規化と 4 形式変換、タグ直接編集、全 18 ツール MCP サーバー、WAV 保全条件、トラブルシューティングを掲載。">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nayuengin.github.io/NomaYeah/ja/docs/">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/">
+<link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="../../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NomaYeah">
+<meta property="og:title" content="ドキュメント概要 — NomaYeah ドキュメント">
+<meta property="og:description" content="NomaYeah v1.4.1 の公式ドキュメント。動作環境、ソースビルド、無音正規化と 4 形式変換、タグ直接編集、全 18 ツール MCP サーバー、WAV 保全条件、トラブルシューティングを掲載。">
+<meta property="og:url" content="https://nayuengin.github.io/NomaYeah/ja/docs/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ドキュメント概要 — NomaYeah ドキュメント">
+<meta name="twitter:description" content="NomaYeah v1.4.1 の公式ドキュメント。動作環境、ソースビルド、無音正規化と 4 形式変換、タグ直接編集、全 18 ツール MCP サーバー、WAV 保全条件、トラブルシューティングを掲載。">
+<meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta name="twitter:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"ばらばらな WAV の前後の無音をミリ秒単位で無劣化にそろえ、WAV・MP3・OGG Vorbis・FLAC へまとめて書き出せる Windows アプリ。タグとジャケットの直接編集や全 18 ツールのローカル MCP サーバーも同梱。","url":"https://nayuengin.github.io/NomaYeah/ja/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/ja/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"featureList":["WAV の前後無音を無劣化・バイト単位保持でミリ秒単位に正規化（8〜32-bit PCM・32/64-bit IEEE float）","WAV・MP3（LAME）・OGG Vorbis（aoTuV）・FLAC（flacenc）への 4 形式一括書き出し（元ファイル非変更・no-clobber）","WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集と 7 段階保存保護・ディスク Undo ジャーナル","変換出力・直接編集・ジャケット画像に対する構造判定ベースの C2PA 既定除去（温存切替可）","一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI）","ローカル MCP stdio サーバー nomayeah-mcp.exe（全 18 ツール・Fail-Closed 許可ルート・2 段階コミット）"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://nayuengin.github.io/NomaYeah/ja/"},{"@type":"ListItem","position":2,"name":"ドキュメント","item":"https://nayuengin.github.io/NomaYeah/ja/docs/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NomaYeah ドキュメント","inLanguage":"ja","url":"https://nayuengin.github.io/NomaYeah/ja/docs/","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+</head>
+<body class="is-docs">
+<a class="skip" href="#main">本文へ移動</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
+    <nav class="site-nav" aria-label="メイン">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">メニュー</button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a href="../#trim">機能</a></li>
+        <li><a href="./" aria-current="page">ドキュメント</a></li>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="../#start">はじめかた</a></li>
+        <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="lang"><a href="./" aria-current="true" lang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="../../docs/" lang="en" hreflang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+  </div>
+</header>
+
+<div class="docs">
+  <aside class="doc-side">
+    <details open data-collapse-narrow>
+      <summary>ドキュメントの目次</summary>
+      <search class="doc-search-wrap">
+        <label class="doc-search"><span>検索</span><input type="search" placeholder="ドキュメントを検索" aria-label="ドキュメントを検索" data-search-index="../../assets/data/search-index.json"></label>
+        <p class="doc-search-status" role="status" hidden></p>
+        <ul class="doc-search-results" hidden></ul>
+      </search>
+      <nav class="doc-nav" aria-label="ドキュメント">
+        <p class="doc-nav-label" id="dn-start">はじめに</p>
+        <ul aria-labelledby="dn-start">
+          <li><a href="./" aria-current="page">ドキュメント概要</a></li>
+          <li><a href="installation.html">動作環境と導入</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-guide">ガイド</p>
+        <ul aria-labelledby="dn-guide">
+          <li><a href="conversion.html">無音正規化と 4 形式変換</a></li>
+          <li><a href="metadata.html">タグとジャケットの直接編集</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-ref">リファレンス</p>
+        <ul aria-labelledby="dn-ref">
+          <li><a href="mcp.html">MCP サーバー</a></li>
+          <li><a href="wav-preservation.html">WAV の保全条件</a></li>
+          <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-proj">プロジェクト</p>
+        <ul aria-labelledby="dn-proj">
+          <li><a href="project.html">ライセンスとサポート方針</a></li>
+        </ul>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="main" class="doc-main" tabindex="-1">
+    <article>
+      <header class="doc-head">
+        <nav class="crumbs" aria-label="パンくずリスト"><ol><li><a href="../">ホーム</a></li><li aria-current="page">ドキュメント</li></ol></nav>
+        <h1 id="top">NomaYeah ドキュメント</h1>
+        <p class="doc-lead">Windows 向けの無音正規化・4 形式一括変換・タグ直接編集アプリ NomaYeah と、同梱のローカル MCP サーバー <code class="nw">nomayeah-mcp.exe</code> の公式ガイドです。導入から WAV のバイト単位保全契約、AI エージェント連携までをまとめています。</p>
+        <dl class="facts">
+          <div><dt>対象</dt><dd>v1.4.1</dd></div>
+          <div><dt>動作環境</dt><dd>Windows 10（22H2 以降）／11（x64）</dd></div>
+          <div><dt>ライセンス</dt><dd>MIT（MP3 に LAME LGPL を静的リンク）</dd></div>
+        </dl>
+      </header>
+
+      <section aria-labelledby="before">
+        <h2 id="before">はじめに確認しておく前提</h2>
+        <aside class="note" aria-label="ファイルの扱いと既定動作">
+          <p class="note-title">変換は元ファイルを変更せず C2PA は既定で取り除く</p>
+          <p>変換出力とタグ直接編集では、ファイルの扱いと安全境界が異なります。初回利用前に次の 4 点を確認しておくと安心です。</p>
+        </aside>
+        <dl class="spec">
+          <div><dt>C2PA 来歴情報</dt><dd>変換・タグ直接編集とも構造判定で既定除去します。残したいときは変換の「詳細設定 → C2PA を残す」（MCP は <code>keep_c2pa: true</code>）、タグ編集の保存前確認画面のトグル（MCP は <code>strip_c2pa: false</code>）で切り替えられます。</dd></div>
+          <div><dt>変換モード</dt><dd>入力は <code>.wav</code> のみで、元の WAV は一切変更しません（no-clobber）。同名衝突時は <code>song (2).wav</code> のように連番で避けます。</dd></div>
+          <div><dt>タグ直接編集</dt><dd>WAV・MP3・OGG・FLAC の既存ファイルを上書きします。必ず保存前の差分確認画面を通り、<code>FileRevision</code> 楽観ロック・事後自己検証・ディスク Undo ジャーナルを含む 7 段階の保護で守られます。</dd></div>
+          <div><dt>対応環境と画面言語</dt><dd>Windows 10（22H2 以降）／Windows 11（x64）・OpenGL 2.0 以上。GUI の表示言語は日本語です（MCP ツール説明文は英語）。ネットワーク通信やテレメトリはありません。</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="guides">
+        <h2 id="guides">ガイド一覧</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="guides">
+          <table>
+            <thead><tr><th scope="col">ページ</th><th scope="col">内容</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="installation.html">動作環境と導入</a></th><td>対応 OS・OpenGL・フォント要件、GitHub Releases 配布物、ソースビルド手順、保存先一覧、最初の変換手順。</td></tr>
+              <tr><th scope="row"><a href="conversion.html">無音正規化と 4 形式変換</a></th><td>RMS 無音検出、WAV・MP3・OGG Vorbis・FLAC の出力仕様、試聴と A/B 比較、出力先と C2PA 切替。</td></tr>
+              <tr><th scope="row"><a href="metadata.html">タグとジャケットの直接編集</a></th><td>19 標準タグ・ジャケット最適化、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo ジャーナル。</td></tr>
+              <tr><th scope="row"><a href="mcp.html">MCP サーバー<span class="nw">（nomayeah-mcp）</span></a></th><td>起動オプション、Fail-Closed 境界、2 段階コミット、全 18 ツール・3 Resources・3 Prompts・エラーコード。</td></tr>
+              <tr><th scope="row"><a href="wav-preservation.html">WAV の保全条件</a></th><td>RIFF 非 <code>data</code> チャンクのバイト単位保持、対応サンプル形式表、4 GiB 上限、無音検出アルゴリズム。</td></tr>
+              <tr><th scope="row"><a href="troubleshooting.html">トラブルシューティング</a></th><td>ビルド（<code>rc.exe</code>・MSVC）、品質ゲート、実行時（OpenGL・フォント）の対処法と既知の制約。</td></tr>
+              <tr><th scope="row"><a href="project.html">ライセンスとサポート方針</a></th><td>MIT・LAME LGPL 再リンクキット手順、脆弱性の非公開報告、サポート範囲、開発参加、v1.4.1 変更履歴。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="order">
+        <h2 id="order">おすすめの読む順番</h2>
+        <ol class="steps">
+          <li><strong><a href="installation.html">動作環境と導入</a></strong><span>対応環境を確認し、ソースからのビルドまたは公開後のインストーラーで最初の変換を試します。</span></li>
+          <li><strong><a href="conversion.html">無音正規化と 4 形式変換</a></strong><span>無音長の既定値、4 形式ごとの特徴、リアルタイム試聴、出力名ルールを把握します。</span></li>
+          <li><strong><a href="metadata.html">タグとジャケットの直接編集</a></strong><span>書式テンプレートやジャケット最適化の使い方と、上書き保存を守る 7 段階の保護を確認します。</span></li>
+          <li><strong><a href="mcp.html">MCP サーバー（nomayeah-mcp）</a></strong><span>AI エージェントから許可フォルダー内で安全にタグ整理や変換を任せる手順を確認します。</span></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="sources">
+        <h2 id="sources">リポジトリ内の正本ドキュメント</h2>
+        <p>このサイトの記載はすべて GitHub リポジトリ内の正本ドキュメントに基づいています。詳細な設計判断や完全なライセンス本文は各正本を参照してください。</p>
+        <ul class="plain">
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/README.ja.md" rel="noopener noreferrer">README.ja.md</a> / <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">README.md</a> — プロジェクト概要・初回手順・ビルド</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md" rel="noopener noreferrer">docs/MCP_REFERENCE.md</a> — 全 18 ツールの MCP サーバー正本仕様</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/WAV_PRESERVATION.md" rel="noopener noreferrer">docs/WAV_PRESERVATION.md</a> — WAV / RIFF 保全契約と音声処理の要件</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/WINDOWS_RELINK.md" rel="noopener noreferrer">docs/WINDOWS_RELINK.md</a> — Windows での <code>libmp3lame</code> 再リンク手順</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/ARCHITECTURE.md" rel="noopener noreferrer">docs/ARCHITECTURE.md</a> — 非自明な設計判断の記録（ADR）</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/TROUBLESHOOTING.md" rel="noopener noreferrer">docs/TROUBLESHOOTING.md</a> — ビルド・検証・実行時の既知の対処法</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> / <a href="https://github.com/nayuengin/NomaYeah/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">CONTRIBUTING.md</a> / <a href="https://github.com/nayuengin/NomaYeah/blob/main/CHANGELOG.md" rel="noopener noreferrer">CHANGELOG.md</a></li>
+        </ul>
+      </section>
+
+      <nav class="pager" aria-label="前後のページ">
+        <a class="pager-next" href="installation.html" rel="next"><span class="pager-dir">次へ</span><span class="pager-title">動作環境と導入</span></a>
+      </nav>
+      <p class="doc-foot">最終更新 2026-12-06 ・ <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.ja.md" rel="noopener noreferrer">GitHub で正本を見る</a></p>
+    </article>
+  </main>
+
+  <nav class="toc" aria-labelledby="toc-label">
+    <p class="toc-label" id="toc-label">このページの内容</p>
+    <ol>
+      <li><a href="#before">はじめに確認しておく前提</a></li>
+      <li><a href="#guides">ガイド一覧</a></li>
+      <li><a href="#order">おすすめの読む順番</a></li>
+      <li><a href="#sources">リポジトリ内の正本ドキュメント</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer class="site-footer">
+  <div class="foot-grid"><p class="copyright">© nayuengin ・ MIT ライセンス</p></div>
+</footer>
+<script src="../../assets/js/site.js" type="module"></script>
+</body>
+</html>

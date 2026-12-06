@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-nomayeah-version="1.4.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentation Overview — NomaYeah Docs</title>
+<meta name="description" content="Official documentation for NomaYeah v1.4.1: Windows setup, source builds, lossless WAV silence normalization, 4-format export, direct tag editing, 18-tool MCP server, and WAV preservation contract.">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/">
+<link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NomaYeah">
+<meta property="og:title" content="Documentation Overview — NomaYeah Docs">
+<meta property="og:description" content="Official documentation for NomaYeah v1.4.1: Windows setup, source builds, lossless WAV silence normalization, 4-format export, direct tag editing, 18-tool MCP server, and WAV preservation contract.">
+<meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Documentation Overview — NomaYeah Docs">
+<meta name="twitter:description" content="Official documentation for NomaYeah v1.4.1: Windows setup, source builds, lossless WAV silence normalization, 4-format export, direct tag editing, 18-tool MCP server, and WAV preservation contract.">
+<meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NomaYeah Documentation","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+</head>
+<body class="is-docs">
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a href="../#trim">Features</a></li>
+        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="../#start">Get Started</a></li>
+        <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="lang"><a href="../ja/docs/" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="./" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+  </div>
+</header>
+
+<div class="docs">
+  <aside class="doc-side">
+    <details open data-collapse-narrow>
+      <summary>Documentation menu</summary>
+      <search class="doc-search-wrap">
+        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <p class="doc-search-status" role="status" hidden></p>
+        <ul class="doc-search-results" hidden></ul>
+      </search>
+      <nav class="doc-nav" aria-label="Documentation">
+        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+        <ul aria-labelledby="dn-start">
+          <li><a href="./" aria-current="page">Overview</a></li>
+          <li><a href="installation.html">Installation & Build</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <ul aria-labelledby="dn-guide">
+          <li><a href="conversion.html">Silence & 4-Format Export</a></li>
+          <li><a href="metadata.html">Direct Tag & Art Editing</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <ul aria-labelledby="dn-ref">
+          <li><a href="mcp.html">MCP Server</a></li>
+          <li><a href="wav-preservation.html">WAV Preservation</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <ul aria-labelledby="dn-proj">
+          <li><a href="project.html">License & Support Policy</a></li>
+        </ul>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="main" class="doc-main" tabindex="-1">
+    <article>
+      <header class="doc-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li aria-current="page">Docs</li></ol></nav>
+        <h1 id="top">NomaYeah Documentation</h1>
+        <p class="doc-lead">Official guides for NomaYeah — a native Windows desktop app for lossless WAV silence normalization, 4-format batch export, direct tag &amp; cover artwork editing, and local AI-agent workflows via <code>nomayeah-mcp.exe</code>.</p>
+        <dl class="facts">
+          <div><dt>Version</dt><dd>v1.4.1</dd></div>
+          <div><dt>Platform</dt><dd>Windows 10 (22H2+) / 11 (x64)</dd></div>
+          <div><dt>License</dt><dd>MIT (statically links LAME LGPL)</dd></div>
+        </dl>
+      </header>
+
+      <section aria-labelledby="before">
+        <h2 id="before">Before you begin</h2>
+        <aside class="note" aria-label="File handling and default behavior">
+          <p class="note-title">Conversion never alters originals; C2PA is stripped by default</p>
+          <p>Convert mode and Direct Tag Edit enforce distinct file boundaries. Review these four defaults before your first run.</p>
+        </aside>
+        <dl class="spec">
+          <div><dt>C2PA provenance</dt><dd>Structurally stripped by default in both Convert and Direct Tag Edit. To preserve C2PA, enable <strong>Advanced settings → Keep C2PA</strong> (<code>C2PA を残す</code>; MCP <code>keep_c2pa: true</code>) in Convert, or toggle it off on the Tag Edit pre-save Diff screen (MCP <code>strip_c2pa: false</code>).</dd></div>
+          <div><dt>Convert mode</dt><dd>Accepts <code>.wav</code> inputs only and never modifies original files (no-clobber). Name collisions receive numbered suffixes like <code>song (2).wav</code>.</dd></div>
+          <div><dt>Direct Tag Edit</dt><dd>Modifies WAV, MP3, OGG, and FLAC files in place only after mandatory pre-save Diff confirmation, protected by <code>FileRevision</code> optimistic locking, post-write self-verification, atomic replace, and a disk Undo journal.</dd></div>
+          <div><dt>Platform &amp; UI</dt><dd>Windows 10 (22H2+) / Windows 11 (x64) with OpenGL 2.0+. Desktop GUI labels are currently Japanese-only (English docs include exact Japanese labels in parentheses), while MCP tool descriptions are in English. Zero telemetry or network listeners.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="guides">
+        <h2 id="guides">Documentation guides</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="guides">
+          <table>
+            <thead><tr><th scope="col">Page</th><th scope="col">Covers</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="installation.html">Installation &amp; Build</a></th><td>Supported OS/OpenGL/font requirements, GitHub Releases assets, building from source (Rust 1.95+), quickstart, and persistent data paths.</td></tr>
+              <tr><th scope="row"><a href="conversion.html">Silence &amp; 4-Format Export</a></th><td>RMS silence normalization, WAV/MP3/OGG Vorbis/FLAC export specs, real-time A/B preview, no-clobber outputs, and C2PA controls.</td></tr>
+              <tr><th scope="row"><a href="metadata.html">Direct Tag &amp; Art Editing</a></th><td>19 standard fields, artwork optimization, format template syntax &amp; functions, WAV dual tag sync, 7-layer save protection, and disk Undo.</td></tr>
+              <tr><th scope="row"><a href="mcp.html">MCP Server (nomayeah-mcp)</a></th><td>CLI options, Fail-Closed allowlist roots, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, error codes, and workflow example.</td></tr>
+              <tr><th scope="row"><a href="wav-preservation.html">WAV Preservation</a></th><td>Byte-exact non-<code>data</code> RIFF chunk contract, supported WAV sample formats, 4 GiB RIFF32 limit, silence algorithm, and prohibitions.</td></tr>
+              <tr><th scope="row"><a href="troubleshooting.html">Troubleshooting</a></th><td>OpenGL &amp; Windows font errors, MSVC/<code>rc.exe</code> build fixes, <code>cargo xtask verify</code> gates, and known limitations.</td></tr>
+              <tr><th scope="row"><a href="project.html">License &amp; Support Policy</a></th><td>MIT &amp; third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, contributing, and v1.4.1 changelog.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="order">
+        <h2 id="order">Recommended reading order</h2>
+        <ol class="steps">
+          <li><strong><a href="installation.html">Installation &amp; Build</a></strong><span>Check Windows requirements, build from source (or download the installer once published), and run your first conversion.</span></li>
+          <li><strong><a href="conversion.html">Silence &amp; 4-Format Export</a></strong><span>Review default silence margins, encoder specs for all 4 formats, live A/B listening, and no-clobber output rules.</span></li>
+          <li><strong><a href="metadata.html">Direct Tag &amp; Art Editing</a></strong><span>Learn format templates, artwork optimization, and how the 7-layer protection and disk Undo journal keep edits safe.</span></li>
+          <li><strong><a href="mcp.html">MCP Server (nomayeah-mcp)</a></strong><span>Configure allowed folders and let AI agents inspect, tag, and convert files via two-phase <code>plan_id</code> commits.</span></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="sources">
+        <h2 id="sources">Canonical repository documents</h2>
+        <p>Every page on this site is verified against the canonical Markdown files and Rust sources in the GitHub repository.</p>
+        <ul class="plain">
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">README.md</a> / <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.ja.md" rel="noopener noreferrer">README.ja.md</a> — Overview, quickstart, and build instructions</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md" rel="noopener noreferrer">docs/MCP_REFERENCE.md</a> — Canonical 18-tool MCP reference (Japanese)</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/WAV_PRESERVATION.md" rel="noopener noreferrer">docs/WAV_PRESERVATION.md</a> — WAV / RIFF byte-exact preservation contract (Japanese)</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/WINDOWS_RELINK.md" rel="noopener noreferrer">docs/WINDOWS_RELINK.md</a> — Windows <code>libmp3lame</code> replacement &amp; relink guide (Japanese)</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/ARCHITECTURE.md" rel="noopener noreferrer">docs/ARCHITECTURE.md</a> — Architecture Decision Records (Japanese)</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/TROUBLESHOOTING.md" rel="noopener noreferrer">docs/TROUBLESHOOTING.md</a> — Known build, verification, and runtime fixes (Japanese)</li>
+          <li><a href="https://github.com/nayuengin/NomaYeah/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> / <a href="https://github.com/nayuengin/NomaYeah/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">CONTRIBUTING.md</a> / <a href="https://github.com/nayuengin/NomaYeah/blob/main/CHANGELOG.md" rel="noopener noreferrer">CHANGELOG.md</a></li>
+        </ul>
+      </section>
+
+      <nav class="pager" aria-label="Page navigation">
+        <a class="pager-next" href="installation.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Installation & Build</span></a>
+      </nav>
+      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">View source on GitHub</a></p>
+    </article>
+  </main>
+
+  <nav class="toc" aria-labelledby="toc-label">
+    <p class="toc-label" id="toc-label">On this page</p>
+    <ol>
+      <li><a href="#before">Before you begin</a></li>
+      <li><a href="#guides">Documentation guides</a></li>
+      <li><a href="#order">Recommended reading order</a></li>
+      <li><a href="#sources">Canonical repository documents</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer class="site-footer">
+  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+</footer>
+<script src="../assets/js/site.js" type="module"></script>
+</body>
+</html>

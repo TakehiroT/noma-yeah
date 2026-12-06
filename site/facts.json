@@ -1,0 +1,145 @@
+{
+  "product_name": "NomaYeah",
+  "package_name": "wav-silence-normalizer",
+  "identifier": "io.github.nayuengin.nomayeah",
+  "version": "1.4.1",
+  "release_repository": "nayuengin/NomaYeah",
+  "installer_asset_pattern": "NomaYeah_<version>_x64-setup.exe",
+  "relink_kit_asset_pattern": "v<version>-lgpl-relink-kit.zip",
+  "msrv": {
+    "app": "1.95",
+    "xtask": "1.88"
+  },
+  "mcp": {
+    "total_tools": 18,
+    "read_only_tools": 6,
+    "write_tools": 12,
+    "tools": [
+      {
+        "name": "nomayeah_list_files",
+        "read_only": true
+      },
+      {
+        "name": "nomayeah_read_metadata",
+        "read_only": true
+      },
+      {
+        "name": "nomayeah_inspect_artwork",
+        "read_only": true
+      },
+      {
+        "name": "nomayeah_edit_metadata",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_transform_tags",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_rename_from_tags",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_set_artwork",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_remove_artwork",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_optimize_artwork",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_extract_artwork",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_plan_convert",
+        "read_only": true
+      },
+      {
+        "name": "nomayeah_convert_audio",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_apply_plan",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_list_history",
+        "read_only": true
+      },
+      {
+        "name": "nomayeah_undo_batch",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_list_presets",
+        "read_only": true
+      },
+      {
+        "name": "nomayeah_save_preset",
+        "read_only": false
+      },
+      {
+        "name": "nomayeah_delete_preset",
+        "read_only": false
+      }
+    ],
+    "resources": [
+      "nomayeah://capabilities",
+      "nomayeah://presets",
+      "nomayeah://history"
+    ],
+    "prompts": [
+      "tag_album_folder",
+      "prepare_release_bundle",
+      "prepare_lightweight_ogg"
+    ]
+  },
+  "formats": {
+    "convert_input": [
+      "wav"
+    ],
+    "convert_output": [
+      "wav",
+      "mp3",
+      "ogg",
+      "flac"
+    ],
+    "metadata_edit": [
+      "wav",
+      "mp3",
+      "ogg",
+      "flac"
+    ],
+    "artwork_input": [
+      "png",
+      "jpg",
+      "jpeg",
+      "webp"
+    ],
+    "wav_pcm_bits": [
+      8,
+      16,
+      24,
+      32
+    ],
+    "wav_float_bits": [
+      32,
+      64
+    ]
+  },
+  "data_paths": {
+    "override_env": "NOMAYEAH_DATA_DIR",
+    "presets_path": "%APPDATA%\\nayuengin\\NomaYeah\\presets.json",
+    "ui_prefs_path": "%APPDATA%\\nayuengin\\NomaYeah\\ui_prefs.json",
+    "undo_dir": "%LOCALAPPDATA%\\nayuengin\\NomaYeah\\undo\\"
+  },
+  "lgpl_crates": {
+    "mp3lame-encoder": "0.2.5",
+    "mp3lame-sys": "0.1.11"
+  }
+}

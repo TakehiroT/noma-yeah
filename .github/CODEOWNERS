@@ -1,0 +1,45 @@
+# Code owners for security-critical, governance, workflow, audio-core, and packaging paths.
+# This file documents path ownership and notifies @nayuengin on external PRs
+# (paired with automatic `Status: Needs Human` labeling in .github/labeler.yml).
+# Because NomaYeah is operated by a solo owner (@nayuengin) with AI
+# maintainers on the same account, the `main` Ruleset requires Pull Requests
+# and passing required status checks only — GitHub review approvals and
+# Code Owner review checks are not required to merge.
+
+# GitHub Actions workflows & repository automation
+/.github/workflows/          @nayuengin
+/.github/CODEOWNERS          @nayuengin
+/.github/renovate.json       @nayuengin
+/.github/labels.yml          @nayuengin
+/.github/labeler.yml         @nayuengin
+/.github/release.yml         @nayuengin
+/.githooks/                  @nayuengin
+
+# Security policy, AI maintainer charter, governance & licensing
+/SECURITY.md                 @nayuengin
+/AGENTS.md                   @nayuengin
+/CONTRIBUTING.md             @nayuengin
+/CODE_OF_CONDUCT.md          @nayuengin
+/LICENSE                     @nayuengin
+/licenses/                   @nayuengin
+/deny.toml                   @nayuengin
+
+# Audio-preservation core & security-critical Rust modules (RIFF/C2PA, path/edit safety, MCP guard/plans)
+/src/audio/                  @nayuengin
+/src/mcp/guard.rs            @nayuengin
+/src/mcp/plans.rs            @nayuengin
+/src/metadata/artwork.rs     @nayuengin
+/src/metadata/edit.rs        @nayuengin
+/src/selection.rs            @nayuengin
+
+# Quality gates, build configuration, NSIS packaging & release automation
+/build.rs                    @nayuengin
+/.cargo/config.toml          @nayuengin
+/rust-toolchain.toml         @nayuengin
+/assets/nsis/                @nayuengin
+/xtask/src/verify.rs         @nayuengin
+/xtask/src/stack_policy.rs   @nayuengin
+/xtask/src/fs_safety.rs      @nayuengin
+/xtask/src/dist_build.rs     @nayuengin
+/xtask/src/bundle.rs         @nayuengin
+/xtask/src/release/          @nayuengin

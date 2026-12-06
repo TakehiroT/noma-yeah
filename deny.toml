@@ -1,0 +1,75 @@
+# cargo-deny configuration — https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+targets = [
+    { triple = "x86_64-pc-windows-msvc" },
+    { triple = "x86_64-unknown-linux-gnu" },
+]
+# Scan optional dependencies too, so a banned crate, a disallowed license or
+# an advisory behind a feature flag cannot pass unnoticed.
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+# Only audit direct workspace deps for unmaintained status. Transitive deps
+# of the egui / winit stack can flag as unmaintained without an immediate
+# migration path; upgrading egui is the fix vector.
+unmaintained = "workspace"
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.8
+# mp3lame-encoder and mp3lame-sys use the deprecated LGPL-3.0 identifier
+# (equivalent to LGPL-3.0-only). mp3lame-sys bundles LAME 3.100 (primarily
+# LGPL-2.0-or-later, with libmp3lame/gain_analysis.c/.h under LGPL-2.1-or-later)
+# and statically links the encoder. Every GitHub Release carries the exact
+# corresponding sources and Windows relinking instructions. Cargo-deny rejects
+# the deprecated identifier by default, so it is allowed only for these two
+# named crates.
+#
+# clipboard-win and its error-code dependency (OS clipboard for egui text
+# fields, via arboard) use BSL-1.0, a permissive license that asks for no
+# notice in binary-only distributions. It is allowed only for these two.
+#
+# symphonia* (pure-Rust MP3 / OGG Vorbis / FLAC audio decoder for GUI preview
+# and Tag Edit playback; WAV stays on our byte-exact RIFF layer) uses MPL-2.0,
+# a file-level weak copyleft license with no LGPL relinking obligation. We use
+# these crates unmodified and document them in THIRD_PARTY_NOTICES.md.
+exceptions = [
+    { name = "mp3lame-encoder", version = "*", allow = ["LGPL-3.0"] },
+    { name = "mp3lame-sys", version = "*", allow = ["LGPL-3.0"] },
+    { name = "clipboard-win", version = "*", allow = ["BSL-1.0"] },
+    { name = "error-code", version = "*", allow = ["BSL-1.0"] },
+    { name = "symphonia", version = "*", allow = ["MPL-2.0"] },
+    { name = "symphonia-bundle-flac", version = "*", allow = ["MPL-2.0"] },
+    { name = "symphonia-bundle-mp3", version = "*", allow = ["MPL-2.0"] },
+    { name = "symphonia-codec-vorbis", version = "*", allow = ["MPL-2.0"] },
+    { name = "symphonia-common", version = "*", allow = ["MPL-2.0"] },
+    { name = "symphonia-core", version = "*", allow = ["MPL-2.0"] },
+    { name = "symphonia-format-ogg", version = "*", allow = ["MPL-2.0"] },
+    { name = "symphonia-metadata", version = "*", allow = ["MPL-2.0"] },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
