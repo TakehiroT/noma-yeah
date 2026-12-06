@@ -185,8 +185,14 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
+          @'
+          [profile.dev.package."*"]
+          opt-level = 0
+          '@ | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
+
           if ($env:CACHE_HIT -eq 'true') {
-            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -197,7 +203,7 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          cargo --config 'profile.dev.package."*".opt-level=0' clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings
+          cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   test-unit-matrix-screens:
@@ -287,8 +293,29 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
+          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
+          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
+            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
+          }
+          $cfgLines = @()
+          foreach ($c in @(
+            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
+            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
+            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
+            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
+            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
+            'gl_generator','winresource','xml-rs','cc','built'
+          )) {
+            if ($lockNames.Contains($c)) {
+              $cfgLines += "[profile.dev.package.`"$c`"]"
+              $cfgLines += 'opt-level = 0'
+            }
+          }
+          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
+
           if ($env:CACHE_HIT -eq 'true') {
-            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -299,24 +326,7 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgArgs = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgArgs += @('--config', "profile.dev.package.`"$c`".opt-level=0")
-            }
-          }
-          cargo @cfgArgs test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes
+          cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   test-unit-matrix-rest:
@@ -406,8 +416,29 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
+          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
+          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
+            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
+          }
+          $cfgLines = @()
+          foreach ($c in @(
+            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
+            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
+            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
+            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
+            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
+            'gl_generator','winresource','xml-rs','cc','built'
+          )) {
+            if ($lockNames.Contains($c)) {
+              $cfgLines += "[profile.dev.package.`"$c`"]"
+              $cfgLines += 'opt-level = 0'
+            }
+          }
+          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
+
           if ($env:CACHE_HIT -eq 'true') {
-            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -418,24 +449,7 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgArgs = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgArgs += @('--config', "profile.dev.package.`"$c`".opt-level=0")
-            }
-          }
-          cargo @cfgArgs test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes
+          cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   test-unit-core:
@@ -525,8 +539,29 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
+          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
+          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
+            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
+          }
+          $cfgLines = @()
+          foreach ($c in @(
+            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
+            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
+            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
+            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
+            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
+            'gl_generator','winresource','xml-rs','cc','built'
+          )) {
+            if ($lockNames.Contains($c)) {
+              $cfgLines += "[profile.dev.package.`"$c`"]"
+              $cfgLines += 'opt-level = 0'
+            }
+          }
+          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
+
           if ($env:CACHE_HIT -eq 'true') {
-            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -537,24 +572,7 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgArgs = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgArgs += @('--config', "profile.dev.package.`"$c`".opt-level=0")
-            }
-          }
-          cargo @cfgArgs test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests
+          cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   test-integration:
@@ -644,8 +662,29 @@ jobs:
           CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          New-Item -ItemType Directory -Path $cargoHome -Force | Out-Null
+          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
+          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
+            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
+          }
+          $cfgLines = @()
+          foreach ($c in @(
+            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
+            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
+            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
+            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
+            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
+            'gl_generator','winresource','xml-rs','cc','built'
+          )) {
+            if ($lockNames.Contains($c)) {
+              $cfgLines += "[profile.dev.package.`"$c`"]"
+              $cfgLines += 'opt-level = 0'
+            }
+          }
+          $cfgLines | Set-Content -LiteralPath (Join-Path $cargoHome 'config.toml') -Encoding utf8NoBOM
+
           if ($env:CACHE_HIT -eq 'true') {
-            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
             $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
               $cfgPath = Join-Path $idxDir.FullName 'config.json'
@@ -656,26 +695,9 @@ jobs:
               Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
             }
           }
-          $lockNames = [System.Collections.Generic.HashSet[string]]::new()
-          foreach ($m in Select-String -LiteralPath 'Cargo.lock' -Pattern '^name = "([^"]+)"') {
-            [void]$lockNames.Add($m.Matches[0].Groups[1].Value)
-          }
-          $cfgArgs = @()
-          foreach ($c in @(
-            'syn','proc-macro2','quote','serde_derive','serde_derive_internals',
-            'schemars_derive','tokio-macros','tracing-attributes','futures-macro',
-            'thiserror-impl','bytemuck_derive','displaydoc','windows-implement',
-            'windows-interface','yoke-derive','zerofrom-derive','zerovec-derive',
-            'zerocopy-derive','lofty_attr','ref-cast-impl','synstructure',
-            'gl_generator','winresource','xml-rs','cc','built'
-          )) {
-            if ($lockNames.Contains($c)) {
-              $cfgArgs += @('--config', "profile.dev.package.`"$c`".opt-level=0")
-            }
-          }
-          cargo @cfgArgs test --manifest-path Cargo.toml --bins --test '*' --examples
+          cargo test --manifest-path Cargo.toml --bins --test '*' --examples
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo @cfgArgs test --manifest-path Cargo.toml --doc
+          cargo test --manifest-path Cargo.toml --doc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   verify:

@@ -1871,17 +1871,17 @@ mod tests {
         let mut covered_gates: Vec<&str> = gates_line.split(',').map(str::trim).collect();
         assert!(
             ci.contains(
-                "clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings"
+                "cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings"
             ),
             "ci.yml clippy job must match `app-clippy` gate arguments verbatim"
         );
         covered_gates.push("app-clippy");
         assert!(
-            ci.contains("test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes")
-                && ci.contains("test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes")
-                && ci.contains("test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests")
-                && ci.contains("test --manifest-path Cargo.toml --bins --test '*' --examples")
-                && ci.contains("test --manifest-path Cargo.toml --doc"),
+            ci.contains("cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip tier1_matrix_v2_1_all_38_screens_10_viewports_2_themes")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests")
+                && ci.contains("cargo test --manifest-path Cargo.toml --bins --test '*' --examples")
+                && ci.contains("cargo test --manifest-path Cargo.toml --doc"),
             "ci.yml test jobs must partition 100% of `app-test` (3-way lib split + bins/integration/examples + doc)"
         );
         covered_gates.push("app-test");
