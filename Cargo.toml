@@ -6,7 +6,7 @@ rust-version = "1.95"
 default-run = "nomayeah"
 description = "Normalize silence at WAV head/tail while preserving fidelity and metadata"
 license = "MIT"
-repository = "https://github.com/nayuengin/NomaYeah"
+repository = "https://github.com/nayuengin/noma-yeah"
 authors = ["nayuengin <github@nayuengin.dev>"]
 
 [lib]

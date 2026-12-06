@@ -20,35 +20,35 @@
 
 ## Documentation (Japanese / Default)
 
-- [トップページ（日本語）](https://nayuengin.github.io/NomaYeah/): 製品概要、無音整列図、4 形式表、7 段階保護、MCP 概要、導入手順。
-- [ドキュメント概要](https://nayuengin.github.io/NomaYeah/docs/): 既定動作とガイド一覧。
-- [動作環境と導入](https://nayuengin.github.io/NomaYeah/docs/installation.html): 対応環境、配布物、ソースビルド（Rust 1.95+）、最初の変換、保存先。
-- [無音正規化と 4 形式変換](https://nayuengin.github.io/NomaYeah/docs/conversion.html): RMS 無音検出、4 形式出力仕様、リアルタイム試聴と A/B 比較、C2PA 切替。
-- [タグとジャケットの直接編集](https://nayuengin.github.io/NomaYeah/docs/metadata.html): 19 標準タグ、ジャケット最適化、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo。
-- [MCP サーバー（nomayeah-mcp）](https://nayuengin.github.io/NomaYeah/docs/mcp.html): CLI オプション、Fail-Closed 境界、2 段階コミット、全 18 ツール・3 Resources・3 Prompts・エラーコード。
-- [WAV の保全条件](https://nayuengin.github.io/NomaYeah/docs/wav-preservation.html): RIFF バイト単位保持、対応サンプル形式、4 GiB 上限、無音検出アルゴリズム。
-- [トラブルシューティング](https://nayuengin.github.io/NomaYeah/docs/troubleshooting.html): 実行時・ビルド・品質ゲートの対処法と既知の制約。
-- [ライセンスとサポート方針](https://nayuengin.github.io/NomaYeah/docs/project.html): MIT・LAME LGPL 再リンク手順、脆弱性非公開報告、サポート方針、変更履歴。
+- [トップページ（日本語）](https://nayuengin.github.io/noma-yeah/): 製品概要、無音整列図、4 形式表、7 段階保護、MCP 概要、導入手順。
+- [ドキュメント概要](https://nayuengin.github.io/noma-yeah/docs/): 既定動作とガイド一覧。
+- [動作環境と導入](https://nayuengin.github.io/noma-yeah/docs/installation.html): 対応環境、配布物、ソースビルド（Rust 1.95+）、最初の変換、保存先。
+- [無音正規化と 4 形式変換](https://nayuengin.github.io/noma-yeah/docs/conversion.html): RMS 無音検出、4 形式出力仕様、リアルタイム試聴と A/B 比較、C2PA 切替。
+- [タグとジャケットの直接編集](https://nayuengin.github.io/noma-yeah/docs/metadata.html): 19 標準タグ、ジャケット最適化、書式テンプレート構文、WAV デュアル同期、7 段階保護とディスク Undo。
+- [MCP サーバー（nomayeah-mcp）](https://nayuengin.github.io/noma-yeah/docs/mcp.html): CLI オプション、Fail-Closed 境界、2 段階コミット、全 18 ツール・3 Resources・3 Prompts・エラーコード。
+- [WAV の保全条件](https://nayuengin.github.io/noma-yeah/docs/wav-preservation.html): RIFF バイト単位保持、対応サンプル形式、4 GiB 上限、無音検出アルゴリズム。
+- [トラブルシューティング](https://nayuengin.github.io/noma-yeah/docs/troubleshooting.html): 実行時・ビルド・品質ゲートの対処法と既知の制約。
+- [ライセンスとサポート方針](https://nayuengin.github.io/noma-yeah/docs/project.html): MIT・LAME LGPL 再リンク手順、脆弱性非公開報告、サポート方針、変更履歴。
 
 ## Documentation (English)
 
-- [Home (English)](https://nayuengin.github.io/NomaYeah/en/): Product overview, alignment diagram, 4-format table, 7-layer save protection, MCP summary, and quickstart.
-- [Overview](https://nayuengin.github.io/NomaYeah/en/docs/): Documentation overview, key defaults, and guide index.
-- [Installation & Build](https://nayuengin.github.io/NomaYeah/en/docs/installation.html): Windows requirements, planned release assets, source build (Rust 1.95+), quickstart, and persistent data locations.
-- [Silence & 4-Format Export](https://nayuengin.github.io/NomaYeah/en/docs/conversion.html): RMS silence normalization, WAV/MP3/OGG Vorbis/FLAC export specs, real-time A/B preview, no-clobber outputs, and C2PA controls.
-- [Direct Tag & Art Editing](https://nayuengin.github.io/NomaYeah/en/docs/metadata.html): 19 standard fields, cover artwork optimization, format template placeholders & functions, WAV dual tag sync, 7-layer protection, and disk Undo journal.
-- [MCP Server (`nomayeah-mcp`)](https://nayuengin.github.io/NomaYeah/en/docs/mcp.html): CLI options, Fail-Closed security boundaries, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, error codes, and workflow example.
-- [WAV Preservation Contract](https://nayuengin.github.io/NomaYeah/en/docs/wav-preservation.html): Byte-exact non-`data` RIFF chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence algorithm.
-- [Troubleshooting](https://nayuengin.github.io/NomaYeah/en/docs/troubleshooting.html): OpenGL & font startup fixes, MSVC/`rc.exe` build fixes, `cargo xtask verify` gates, and known limitations.
-- [License, Security & Support Policy](https://nayuengin.github.io/NomaYeah/en/docs/project.html): MIT & third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, and v1.4.1 changelog.
+- [Home (English)](https://nayuengin.github.io/noma-yeah/en/): Product overview, alignment diagram, 4-format table, 7-layer save protection, MCP summary, and quickstart.
+- [Overview](https://nayuengin.github.io/noma-yeah/en/docs/): Documentation overview, key defaults, and guide index.
+- [Installation & Build](https://nayuengin.github.io/noma-yeah/en/docs/installation.html): Windows requirements, planned release assets, source build (Rust 1.95+), quickstart, and persistent data locations.
+- [Silence & 4-Format Export](https://nayuengin.github.io/noma-yeah/en/docs/conversion.html): RMS silence normalization, WAV/MP3/OGG Vorbis/FLAC export specs, real-time A/B preview, no-clobber outputs, and C2PA controls.
+- [Direct Tag & Art Editing](https://nayuengin.github.io/noma-yeah/en/docs/metadata.html): 19 standard fields, cover artwork optimization, format template placeholders & functions, WAV dual tag sync, 7-layer protection, and disk Undo journal.
+- [MCP Server (`nomayeah-mcp`)](https://nayuengin.github.io/noma-yeah/en/docs/mcp.html): CLI options, Fail-Closed security boundaries, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, error codes, and workflow example.
+- [WAV Preservation Contract](https://nayuengin.github.io/noma-yeah/en/docs/wav-preservation.html): Byte-exact non-`data` RIFF chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence algorithm.
+- [Troubleshooting](https://nayuengin.github.io/noma-yeah/en/docs/troubleshooting.html): OpenGL & font startup fixes, MSVC/`rc.exe` build fixes, `cargo xtask verify` gates, and known limitations.
+- [License, Security & Support Policy](https://nayuengin.github.io/noma-yeah/en/docs/project.html): MIT & third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, and v1.4.1 changelog.
 
 ## Full Context & Machine-Readable Facts
 
-- [Full Single-File Documentation (`llms-full.txt`)](https://nayuengin.github.io/NomaYeah/llms-full.txt): Complete self-contained Markdown reference covering specifications, build steps, conversion, WAV preservation, tag editing, all 18 MCP tools, troubleshooting, LGPL relink instructions, and security.
-- [Canonical Machine-Readable Facts (`facts.json`)](https://nayuengin.github.io/NomaYeah/facts.json): JSON facts extracted directly from source code and Cargo manifests via `cargo xtask doc-facts`.
+- [Full Single-File Documentation (`llms-full.txt`)](https://nayuengin.github.io/noma-yeah/llms-full.txt): Complete self-contained Markdown reference covering specifications, build steps, conversion, WAV preservation, tag editing, all 18 MCP tools, troubleshooting, LGPL relink instructions, and security.
+- [Canonical Machine-Readable Facts (`facts.json`)](https://nayuengin.github.io/noma-yeah/facts.json): JSON facts extracted directly from source code and Cargo manifests via `cargo xtask doc-facts`.
 
 ## Optional
 
-- [GitHub Repository (`nayuengin/NomaYeah`)](https://github.com/nayuengin/NomaYeah): Source code, issue tracker, and releases.
-- [Security Policy](https://github.com/nayuengin/NomaYeah/blob/main/SECURITY.md): Threat model and private vulnerability reporting (https://github.com/nayuengin/NomaYeah/security/advisories/new).
-- [Changelog](https://github.com/nayuengin/NomaYeah/blob/main/CHANGELOG.md) / [MIT License](https://github.com/nayuengin/NomaYeah/blob/main/LICENSE) / [Third-Party Notices](https://github.com/nayuengin/NomaYeah/blob/main/THIRD_PARTY_NOTICES.md).
+- [GitHub Repository (`nayuengin/noma-yeah`)](https://github.com/nayuengin/noma-yeah): Source code, issue tracker, and releases.
+- [Security Policy](https://github.com/nayuengin/noma-yeah/blob/main/SECURITY.md): Threat model and private vulnerability reporting (https://github.com/nayuengin/noma-yeah/security/advisories/new).
+- [Changelog](https://github.com/nayuengin/noma-yeah/blob/main/CHANGELOG.md) / [MIT License](https://github.com/nayuengin/noma-yeah/blob/main/LICENSE) / [Third-Party Notices](https://github.com/nayuengin/noma-yeah/blob/main/THIRD_PARTY_NOTICES.md).

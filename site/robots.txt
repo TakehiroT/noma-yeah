@@ -1,6 +1,6 @@
 # NomaYeah official documentation and website
-# LLM-friendly index: https://nayuengin.github.io/NomaYeah/llms.txt
-# Full Markdown context: https://nayuengin.github.io/NomaYeah/llms-full.txt
+# LLM-friendly index: https://nayuengin.github.io/noma-yeah/llms.txt
+# Full Markdown context: https://nayuengin.github.io/noma-yeah/llms-full.txt
 
 User-agent: *
 Allow: /
@@ -42,4 +42,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://nayuengin.github.io/NomaYeah/sitemap.xml
+Sitemap: https://nayuengin.github.io/noma-yeah/sitemap.xml

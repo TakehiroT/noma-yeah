@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayuengin%2FNomaYeah%2Fmain%2FCargo.toml&amp;query=%24.package.version&amp;prefix=v&amp;label=Version&amp;color=F35B18&amp;style=flat-square&amp;labelColor=111C30" alt="Current version, read from Cargo.toml" /></a>
-  <a href="https://github.com/nayuengin/NomaYeah/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nayuengin/NomaYeah/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=111C30" alt="CI status" /></a>
+  <a href="https://github.com/nayuengin/noma-yeah/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nayuengin/noma-yeah/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=111C30" alt="CI status" /></a>
   <a href="./Cargo.toml"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayuengin%2FNomaYeah%2Fmain%2FCargo.toml&amp;query=%24.package%5B%27rust-version%27%5D&amp;suffix=%2B&amp;label=Rust&amp;color=F35B18&amp;style=flat-square&amp;labelColor=111C30" alt="Minimum supported Rust version, read from Cargo.toml" /></a>
   <a href="./docs/MCP_REFERENCE.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayuengin%2FNomaYeah%2Fmain%2Fsite%2Ffacts.json&amp;query=%24.mcp.total_tools&amp;suffix=%20tools&amp;label=MCP&amp;color=F35B18&amp;style=flat-square&amp;labelColor=111C30" alt="MCP tool count, read from site/facts.json" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-58E2F4?style=flat-square&amp;labelColor=111C30" alt="Platform: Windows 10 / 11 (x64)" />
@@ -78,7 +78,7 @@ Non-Windows operating systems are currently outside the support scope.
 ## Downloads & Releases
 
 - **Current version**: `v1.4.1` (see [`CHANGELOG.md`](./CHANGELOG.md))
-- Prebuilt Windows NSIS installers (`NomaYeah_<version>_x64-setup.exe`, bundling both `nomayeah.exe` and `nomayeah-mcp.exe` plus `legal/` notices) and the matching LGPL relink kit (`v<version>-lgpl-relink-kit.zip`) will be published on the [GitHub Releases](https://github.com/nayuengin/NomaYeah/releases) page once binary distribution begins.
+- Prebuilt Windows NSIS installers (`NomaYeah_<version>_x64-setup.exe`, bundling both `nomayeah.exe` and `nomayeah-mcp.exe` plus `legal/` notices) and the matching LGPL relink kit (`v<version>-lgpl-relink-kit.zip`) will be published on the [GitHub Releases](https://github.com/nayuengin/noma-yeah/releases) page once binary distribution begins.
 - Until prebuilt installers are published on Releases, build NomaYeah from source using the steps below.
 
 ## Key Features
@@ -176,8 +176,8 @@ For CLI flags (`--allow-dir`, `--accept-client-roots`, `--read-only`, `--plan-tt
 ### Commands
 
 ```bash
-git clone https://github.com/nayuengin/NomaYeah.git
-cd NomaYeah
+git clone https://github.com/nayuengin/noma-yeah.git
+cd noma-yeah
 cargo xtask install-hooks                          # Enable local git hooks (once per clone)
 cargo build --release --locked                     # Local release build -> target/release/nomayeah.exe and nomayeah-mcp.exe
 cargo run                                          # Run GUI (debug build)
@@ -193,7 +193,7 @@ For optional mutation testing (`cargo-mutants`), see [`docs/MUTATION_TESTING.md`
 
 ### Release & LGPL Relink Kit
 
-Each binary GitHub Release on `nayuengin/NomaYeah` uses the `v<version>` tag format (for example `v1.4.1`) and ships two assets: the Windows NSIS installer (`NomaYeah_<version>_x64-setup.exe`) and the matching LGPL relink kit (`v<version>-lgpl-relink-kit.zip`) built from the same tag. Published releases are retained without pruning so recipients of any distributed installer can always obtain its matching LGPL relink kit.
+Each binary GitHub Release on `nayuengin/noma-yeah` uses the `v<version>` tag format (for example `v1.4.1`) and ships two assets: the Windows NSIS installer (`NomaYeah_<version>_x64-setup.exe`) and the matching LGPL relink kit (`v<version>-lgpl-relink-kit.zip`) built from the same tag. Published releases are retained without pruning so recipients of any distributed installer can always obtain its matching LGPL relink kit.
 
 Maintainers can verify or publish a release from a clean, pushed `vX.Y.Z` tag via `cargo xtask release --tag vX.Y.Z` (`--validate-only` and `--no-upload` run preflight or local build/smoke without uploading) or the **Release** GitHub Actions workflow (triggered on `v[0-9]+.[0-9]+.[0-9]+` tag push or manual `workflow_dispatch` with optional `tag` when uniquely determined; an unconditional read-only `--no-upload` dry-run job gates the `publish` job, which alone holds `contents: write` under `environment: release`). Distribution builds run through `[profile.dist]` (`cargo xtask dist-build` / `cargo xtask bundle`) with dynamic `--remap-path-prefix` rules, `/PDBALTPATH:%_PDB%`, preserved `+crt-static`, and automated fail-closed personal-path and PE hygiene checks so build-machine paths are not embedded in shipped artifacts.
 

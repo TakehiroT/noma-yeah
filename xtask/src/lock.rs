@@ -153,8 +153,8 @@ mod tests {
     fn sanitizes_lock_names_for_filesystem_safety() {
         assert_eq!(sanitize_lock_name("installer-smoke"), "installer-smoke");
         assert_eq!(
-            sanitize_lock_name("nayuengin/NomaYeah"),
-            "nayuengin_NomaYeah"
+            sanitize_lock_name("nayuengin/noma-yeah"),
+            "nayuengin_noma-yeah"
         );
         assert_eq!(sanitize_lock_name(""), "default");
     }

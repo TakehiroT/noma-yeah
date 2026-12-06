@@ -56,7 +56,7 @@ v1 は Tauri 2 + React（WebView2）だった。v2 で画面も Rust の egui �
 このアプリは NSIS インストーラーのビルドに加えて、実インストール・GUI/MCP 起動確認・アンインストール残骸検査まで Windows 上で行う必要がある。外部 PR に対する品質検証は `.github/workflows/ci.yml`（`pull_request` / `main` push、権限 `contents: read`・秘密値なし、`cargo xtask verify` と同一の 11 ゲートを並列 Windows MSVC ジョブで検証し必須チェック `Verify (Windows MSVC)` に集約）と定期実行の `.github/workflows/security-audit.yml`（`ubuntu-latest` 上で `deny.toml` のクロスプラットフォーム設定に従い `cargo deny check advisories` を実行）が担い、リリース公開権限は PR 実行環境から完全に分離している。リリース実行系は [`xtask/src/release/mod.rs`](../xtask/src/release/mod.rs)（`cargo xtask release`）へ集約し、Windows ローカルまたは保護された `vX.Y.Z` タグの push／手動 `workflow_dispatch`（`.github/workflows/release.yml`、タグ一意確定時は `tag` 入力省略可、公開前に必ず読み取り専用 `--no-upload` ドライラン検証を通過し、公開 job のみ `environment: release`・`contents: write`）から同じパイプラインを呼ぶ。
 このコマンドは clean な `vX.Y.Z` tag checkout を要求し、管理者権限・Node・Python・PowerShell を使わずに次を fail-closed で直列実行する。
 
-1. 事前検証（OS、`git`/`gh`/`cargo`/`cargo-deny`/`cargo-packager`、`Cargo.toml` / `Cargo.lock` / `vX.Y.Z` tag の一致、`gh auth`、`GH_REPO` すり替え防止付きの承認済み公開リポジトリ `nayuengin/NomaYeah`・`PUBLIC` 検証、clean checkout、remote tag と default branch 到達性、既公開 Release の不変性）と排他ロック取得
+1. 事前検証（OS、`git`/`gh`/`cargo`/`cargo-deny`/`cargo-packager`、`Cargo.toml` / `Cargo.lock` / `vX.Y.Z` tag の一致、`gh auth`、`GH_REPO` すり替え防止付きの承認済み公開リポジトリ `nayuengin/noma-yeah`・`PUBLIC` 検証、clean checkout、remote tag と default branch 到達性、既公開 Release の不変性）と排他ロック取得
 2. `cargo xtask verify`（`stack-policy`、`docs-sync`、`third-party-notices`、アプリと `xtask` の rustfmt / clippy / test / cargo-deny の全 11 ゲート）
 3. `assets/icons/` の PNG / ICO 整合検査と、repository 配下に限定した既存出力（`target/dist/bundle`, `release-assets`, `installer-smoke-logs`）の安全な削除
 4. `cargo xtask bundle`（`[profile.dist]`＋動的 `--remap-path-prefix`・`/PDBALTPATH:%_PDB%`・`+crt-static` によるパス無し配布ビルド、両 EXE の個人パス 0 件・静的 CRT・ベア PDB 監査、`legal/` 7 文書および生成 NSIS インストーラーの個人パス監査、`cargo-packager --profile dist` による NSIS 単独ビルド、GUI `nomayeah.exe` + MCP サーバー `nomayeah-mcp.exe` の 2 バイナリ同梱、`currentUser`・英語/日本語・`legal/` 7 文書同梱）と `cargo xtask relink-kit`（決定論的 LGPL 再リンクキット `vX.Y.Z-lgpl-relink-kit.zip` 生成 + 自己検証）
@@ -65,7 +65,7 @@ v1 は Tauri 2 + React（WebView2）だった。v2 で画面も Rust の egui �
 
 バージョンの正本はルート `Cargo.toml` の 1 ファイル（release 準備 PR で `Cargo.lock`・`CHANGELOG.md`・`README.md`・`README.en.md`・および存在時は `site/` と同時更新し、`docs-sync` ゲートで機械検証する）。
 コマンドは `Cargo.toml` / `Cargo.lock` / `vX.Y.Z` tag の一致を検査し、自動修正はしない。版変更と公開を分離することで、
-意図しない tag / release の生成を防ぐ。公開先は origin と一致する承認済み公開リポジトリ `nayuengin/NomaYeah`（`PUBLIC`）に限定し、
+意図しない tag / release の生成を防ぐ。公開先は origin と一致する承認済み公開リポジトリ `nayuengin/noma-yeah`（`PUBLIC`）に限定し、
 remote tag と default branch が HEAD を含むことも検査する。既存の公開済み Release は変更・削除せず、
 途中失敗時は draft を残して再実行できる。
 

@@ -1,4 +1,4 @@
-# AGENTS.md — NomaYeah (`nayuengin/NomaYeah`) AI メンテナ憲章
+# AGENTS.md — NomaYeah (`nayuengin/noma-yeah`) AI メンテナ憲章
 
 > **本ファイルが公開リポジトリにおける AI メンテナ・AI エージェント向け運用規則の正本です。**
 > 運用ルールの追加・変更は必ず本ファイル側で行ってください。
@@ -20,7 +20,7 @@
 ## 1. リポジトリ概要と運用体制
 
 - **製品**: **NomaYeah**（バイナリ `nomayeah.exe` / `nomayeah-mcp.exe`、Cargo パッケージ名 `wav-silence-normalizer`、ライブラリ名 `wav_silence_normalizer_lib`）— WAV 無音正規化・4 形式一括変換（WAV / MP3 / OGG Vorbis / FLAC）・直接メタデータ＆ジャケット編集・ローカル MCP stdio サーバーを 1 つにまとめた Windows デスクトップアプリ
-- **公開リポジトリ**: `nayuengin/NomaYeah`（本体 MIT ライセンス；MP3 エンコード部に LAME 3.100 / `mp3lame-*` LGPL 静的リンクを含むため、すべてのバイナリ Release に同一タグの `v<version>-lgpl-relink-kit.zip` を添付）
+- **公開リポジトリ**: `nayuengin/noma-yeah`（本体 MIT ライセンス；MP3 エンコード部に LAME 3.100 / `mp3lame-*` LGPL 静的リンクを含むため、すべてのバイナリ Release に同一タグの `v<version>-lgpl-relink-kit.zip` を添付）
 - **運用体制**: オーナー（`@nayuengin`）単独アカウント＋AI メンテナ体制で運用管理を行う（Issue トリアージ、ラベル整理、PR の確認・レビュー、定型保守）。オーナー単独＋AI 運用のため、公開リポジトリの `main` Ruleset は **PR 経由＋必須ステータスチェック全通過** のみを強制し、GitHub のレビュー承認必須および Code Owner レビュー必須は設定しない。重要パス（[`.github/CODEOWNERS`](.github/CODEOWNERS)）の変更、セキュリティ対応、スコープ拡大、リリース確定の最終判断・実行はオーナー（`@nayuengin`）が担う
 - **アプリ識別子・永続データ保存先**:
   - アプリ ID: `io.github.nayuengin.nomayeah`
@@ -164,7 +164,7 @@ AI メンテナは PR をレビューする際、以下をすべて確認する�
 
 ## 7. リリース手順
 
-公開リリースの配布物は承認済み公開リポジトリ `nayuengin/NomaYeah` に対して `vX.Y.Z` タグで公開し、NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`）と同一タグの LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）の 2 資産を必ず揃える。過去版の LGPL 再リンク権を損なわないため、公開済み Release の自動削除（剪定）は行わない。
+公開リリースの配布物は承認済み公開リポジトリ `nayuengin/noma-yeah` に対して `vX.Y.Z` タグで公開し、NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`）と同一タグの LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）の 2 資産を必ず揃える。過去版の LGPL 再リンク権を損なわないため、公開済み Release の自動削除（剪定）は行わない。
 
 1. **リリース準備 PR（AI 実施可・PR 経由＋必須ステータスチェック全通過でマージ）**:
    - `Cargo.toml`（および `Cargo.lock`）のバージョンを更新し、必要に応じて `cargo xtask notices` で `THIRD_PARTY_NOTICES.md` を再生成する。

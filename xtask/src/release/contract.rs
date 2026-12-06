@@ -9,7 +9,7 @@ use sha2::{Digest, Sha256};
 pub const TAG_PREFIX: &str = "v";
 
 /// Approved public GitHub repository for official releases (`<owner>/<name>`).
-pub const APPROVED_RELEASE_REPOSITORY: &str = "nayuengin/NomaYeah";
+pub const APPROVED_RELEASE_REPOSITORY: &str = "nayuengin/noma-yeah";
 
 /// Number of release assets under the NSIS-only contract (1 NSIS installer + 1 LGPL relink kit).
 pub const EXPECTED_ASSET_COUNT: usize = 2;
@@ -226,8 +226,8 @@ mod tests {
     #[test]
     fn validates_github_repo_slugs() {
         assert_eq!(
-            validate_repo_slug("nayuengin/NomaYeah").unwrap(),
-            ("nayuengin", "NomaYeah")
+            validate_repo_slug("nayuengin/noma-yeah").unwrap(),
+            ("nayuengin", "noma-yeah")
         );
         for bad in [
             "owner",

@@ -44,7 +44,7 @@ Run `cargo xtask verify` locally before opening this PR:
 
 ## AI Assistance Disclosure
 
-> AI-assisted coding is fully permitted and welcomed in this repository (see [`CONTRIBUTING.md`](https://github.com/nayuengin/NomaYeah/blob/main/CONTRIBUTING.md#ai-assisted-development-policy)), provided you disclose the AI tool(s) and scope below.
+> AI-assisted coding is fully permitted and welcomed in this repository (see [`CONTRIBUTING.md`](https://github.com/nayuengin/noma-yeah/blob/main/CONTRIBUTING.md#ai-assisted-development-policy)), provided you disclose the AI tool(s) and scope below.
 
 - [ ] This PR **did not** use AI coding tools or agents
 - [ ] This PR **used** AI coding tools or agents (fill in the tool/model and scope below; maintainers will apply `PR: AI Authored`)

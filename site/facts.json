@@ -3,7 +3,7 @@
   "package_name": "wav-silence-normalizer",
   "identifier": "io.github.nayuengin.nomayeah",
   "version": "1.4.1",
-  "release_repository": "nayuengin/NomaYeah",
+  "release_repository": "nayuengin/noma-yeah",
   "installer_asset_pattern": "NomaYeah_<version>_x64-setup.exe",
   "relink_kit_asset_pattern": "v<version>-lgpl-relink-kit.zip",
   "msrv": {
