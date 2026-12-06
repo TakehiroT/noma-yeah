@@ -16,8 +16,8 @@ concurrency:
 jobs:
   advisories:
     name: Cargo Deny Advisories
-    runs-on: windows-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CARGO_TERM_COLOR: always
     steps:
@@ -26,12 +26,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Ensure Rust stable MSVC toolchain
-        shell: pwsh
+      - name: Ensure Rust stable toolchain
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          rustup toolchain install stable --target x86_64-pc-windows-msvc --profile minimal --no-self-update
-          rustup default stable-x86_64-pc-windows-msvc
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1 || ! rustup show active-toolchain 2>/dev/null | grep -q 'stable'; then
+            rustup toolchain install stable --profile minimal --no-self-update
+            rustup default stable
+          fi
           rustc --version
           cargo --version
 
@@ -41,8 +43,8 @@ jobs:
           tool: cargo-deny
 
       - name: Audit root and xtask dependencies against RustSec
-        shell: pwsh
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
+          set -euo pipefail
           cargo deny --locked --manifest-path Cargo.toml check advisories
           cargo deny --locked --manifest-path xtask/Cargo.toml --config deny.toml check advisories

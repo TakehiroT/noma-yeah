@@ -37,7 +37,7 @@
           - "src/mcp/**"
           - "src/bin/mcp.rs"
           - "docs/MCP_REFERENCE.md"
-          - "tests/mcp_stdio.rs"
+          - "tests/integration/mcp_stdio.rs"
 
 "Scope: Packaging":
   - changed-files:
@@ -89,6 +89,7 @@
 "Status: Needs Human":
   - changed-files:
       - any-glob-to-any-file:
+          - ".github/actions/**"
           - ".github/workflows/**"
           - ".github/CODEOWNERS"
           - ".github/renovate.json"

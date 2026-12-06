@@ -26,7 +26,7 @@ const REPO_SCOPED_GIT_ENV: [&str; 5] = [
 ];
 
 const USAGE: &str = "usage: cargo xtask <command>
-  verify                         run every quality gate (the pre-push hook runs this)
+  verify [--gates <list>]        run all 11 quality gates (or a comma-separated subset; --list-gates lists names)
   docs-sync                      check docs, manifests, labels, and site synchronization
   doc-facts                      print canonical JSON facts extracted from code and manifests
   notices [--check]              regenerate or check THIRD_PARTY_NOTICES.md from Cargo.lock
@@ -46,7 +46,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let result = match args.as_slice() {
-        ["verify"] => verify::run(),
+        ["verify", rest @ ..] => verify::run_cli(rest),
         ["docs-sync", rest @ ..] => docs_sync::run_docs_sync(rest),
         ["doc-facts", rest @ ..] => docs_sync::run_doc_facts(rest),
         ["notices", rest @ ..] => notices::run(rest),

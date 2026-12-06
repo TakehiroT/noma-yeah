@@ -16,7 +16,7 @@ use wav_silence_normalizer_lib::audio::riff::RiffFile;
 use wav_silence_normalizer_lib::metadata::read_metadata;
 use wav_silence_normalizer_lib::ui::App;
 
-const FIXTURE: &[u8] = include_bytes!("fixtures/metadata.wav");
+const FIXTURE: &[u8] = include_bytes!("../fixtures/metadata.wav");
 const FIXTURE_SHA256: &str = "9a9c9dc4bcd49c51a3a179a71ee0c2834dd56e080703b634d0c91f6faf43ed19";
 
 fn window() -> Harness<'static, App> {
@@ -80,6 +80,22 @@ fn wait_for(h: &mut Harness<'_, App>, text: &str) {
             return;
         }
         assert!(Instant::now() < deadline, "{text:?} never showed");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+/// Steps the window until a `Role::Button` with exact label `label` appears.
+/// Avoids false-positive matches on error-row copy that quotes button names
+/// (e.g. `「失敗した曲だけ再変換」からやり直せます。`) one frame before
+/// `WorkerEvent::RunFinished` transitions the UI out of `Running`.
+fn wait_for_button(h: &mut Harness<'_, App>, label: &str) {
+    let deadline = Instant::now() + Duration::from_secs(60);
+    loop {
+        h.run_ok();
+        if h.query_by_role_and_label(Role::Button, label).is_some() {
+            return;
+        }
+        assert!(Instant::now() < deadline, "button {label:?} never showed");
         std::thread::sleep(Duration::from_millis(20));
     }
 }
@@ -634,7 +650,7 @@ fn repro_must_fix_1_unwritable_folder_is_rejected_and_post_selection_revocation_
     //    then export -> must fail cleanly with a retryable writability error and 0 output files.
     let mut lock_out_a = DenyCreateFilesGuard::lock(&out_a);
     click(&mut h, "この内容で変換を開始");
-    wait_for(&mut h, "失敗した曲だけ再変換");
+    wait_for_button(&mut h, "失敗した曲だけ再変換");
     assert!(
         shows(&h, "このフォルダーには書き込めません"),
         "write-time permission revocation must explain the folder is not writable"
@@ -687,7 +703,7 @@ fn must_fix_1_and_2_unwritable_default_input_folder_blocks_plan_and_reset_to_def
         let mut h = window();
         drop_file(&mut h, &locked_input);
         click(&mut h, "出力内容を確認…");
-        wait_for(&mut h, "失敗した曲だけ再変換");
+        wait_for_button(&mut h, "失敗した曲だけ再変換");
         assert!(
             h.query_by_label("この内容で変換を開始").is_none(),
             "planning into an unwritable input folder must not enter SC-11"
@@ -718,7 +734,7 @@ fn must_fix_1_and_2_unwritable_default_input_folder_blocks_plan_and_reset_to_def
 
         let mut lock_a = DenyCreateFilesGuard::lock(&out_a);
         click(&mut h, "この内容で変換を開始");
-        wait_for(&mut h, "失敗した曲だけ再変換");
+        wait_for_button(&mut h, "失敗した曲だけ再変換");
 
         click(&mut h, "入力と同じに戻す");
         assert!(shows(&h, "入力と同じフォルダー"));

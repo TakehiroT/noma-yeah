@@ -12,75 +12,502 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  verify:
-    name: Verify (Windows MSVC)
+  checks:
+    name: Static, Notices, Deny & xtask (Windows MSVC)
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Verify required Windows UI and Japanese fonts
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $fontsDir = Join-Path $env:WINDIR 'Fonts'
-          $latinRequired = @('segoeui.ttf', 'seguisb.ttf', 'segoeuib.ttf')
-          $jpRegular = @('YuGothM.ttc', 'meiryo.ttc')
-          $jpBold = @('YuGothB.ttc', 'meiryob.ttc')
-
-          foreach ($font in $latinRequired) {
-            if (-not (Test-Path -LiteralPath (Join-Path $fontsDir $font))) {
-              throw "Missing required Windows Latin font: $fontsDir\$font"
-            }
-          }
-
-          $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            Write-Host 'Installing Windows Japanese Supplemental Fonts (Language.Fonts.Jpan)...'
-            Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null
-            $hasJpRegular = @($jpRegular | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-            $hasJpBold = @($jpBold | Where-Object { Test-Path -LiteralPath (Join-Path $fontsDir $_) })
-          }
-
-          if ($hasJpRegular.Count -eq 0 -or $hasJpBold.Count -eq 0) {
-            throw "Missing required Japanese Windows fonts under $fontsDir (need YuGothM.ttc/meiryo.ttc and YuGothB.ttc/meiryob.ttc)"
-          }
-          Write-Host "Fonts OK: Latin=$($latinRequired -join ', '); JP regular=$($hasJpRegular -join ', '); JP bold=$($hasJpBold -join ', ')"
-
-      - name: Ensure Rust stable MSVC toolchain
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          rustup toolchain install stable --target x86_64-pc-windows-msvc --component rustfmt --component clippy --profile minimal --no-self-update
-          rustup default stable-x86_64-pc-windows-msvc
-          rustc --version
-          cargo --version
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          components: rustfmt,clippy
+          linker: rust-lld
 
       - name: Cache Cargo dependencies
+        id: rust_cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             . -> target
-            xtask -> xtask/target
+            xtask -> target
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER
+
+      - name: Prepare cached tools and sparse index
+        id: post_cache
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $found = [bool](Get-Command cargo-deny -ErrorAction SilentlyContinue)
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "cargo_deny_installed=$($found.ToString().ToLowerInvariant())" -Encoding utf8NoBOM
+
+          $offlineReady = $false
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $offlineReady = $true
+            }
+          }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "offline_ready=$($offlineReady.ToString().ToLowerInvariant())" -Encoding utf8NoBOM
 
       - name: Install cargo-deny
+        if: steps.post_cache.outputs.cargo_deny_installed != 'true'
         uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
         with:
           tool: cargo-deny
 
       - name: Configure git hooks path
         shell: pwsh
-        run: cargo xtask install-hooks
+        env:
+          OFFLINE_READY: ${{ steps.post_cache.outputs.offline_ready }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:OFFLINE_READY -eq 'true') {
+            $env:CARGO_NET_OFFLINE = 'true'
+          }
+          cargo xtask install-hooks
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Run quality gates (cargo xtask verify)
+      - name: Run static, notices, deny, and xtask quality gates
         shell: pwsh
-        run: cargo xtask verify
+        run: cargo xtask verify --gates stack-policy,docs-sync,third-party-notices,app-rustfmt,app-deny,xtask-rustfmt,xtask-clippy,xtask-test,xtask-deny
+
+  clippy:
+    name: App Clippy (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: clippy-opt0-cfg
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          components: clippy
+          linker: rust-lld
+          opt-profile: clippy-opt0
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-clippy quality gate
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-unit-matrix-ink:
+    name: App Unit Tests - UI Matrix Ink (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: matrix
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: false
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (lib UI matrix 38-screen sweep, Ink theme)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_ink
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-unit-matrix-paper:
+    name: App Unit Tests - UI Matrix Paper (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: matrix
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: false
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (lib UI matrix 38-screen sweep, Paper theme)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_paper
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-unit-matrix-rest:
+    name: App Unit Tests - UI Matrix Other (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: matrix
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: true
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (lib UI matrix other tests)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_ink --skip ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_paper
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-unit-ui:
+    name: App Unit Tests - UI Suite (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: ui-tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: false
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (lib ui::tests)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --lib -- ui::tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-unit-core:
+    name: App Unit Tests - Core, Audio, Metadata & MCP (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+      NOMAYEAH_TEST_SHARD: core
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: false
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (lib core non-UI-suite tests)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests --skip ui::tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  test-integration:
+    name: App Integration & Doc Tests (Windows MSVC)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CI_CARGO_OPT_PROFILE: test-fast-cold-v1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Windows build environment
+        uses: ./.github/actions/setup-windows-rust
+        with:
+          fonts: 'true'
+          linker: rust-lld
+          opt-profile: test-fast-cold
+
+      - name: Cache Cargo dependencies
+        id: rust_cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: . -> target
+          shared-key: app-test
+          save-if: false
+          cache-on-failure: true
+          env-vars: CARGO_PROFILE_DEV_DEBUG CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER CI_CARGO_OPT_PROFILE
+
+      - name: Run app-test quality gate (bins, integration tests, examples, doc-tests)
+        shell: pwsh
+        env:
+          CACHE_HIT: ${{ steps.rust_cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:CACHE_HIT -eq 'true') {
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+            $idxDir = Get-ChildItem -LiteralPath (Join-Path $cargoHome 'registry\index') -Directory -Filter 'index.crates.io-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($idxDir -and (Test-Path -LiteralPath (Join-Path $idxDir.FullName '.cache'))) {
+              $cfgPath = Join-Path $idxDir.FullName 'config.json'
+              if (-not (Test-Path -LiteralPath $cfgPath)) {
+                '{"dl":"https://static.crates.io/crates","api":"https://crates.io"}' | Set-Content -LiteralPath $cfgPath -Encoding utf8NoBOM -NoNewline
+              }
+              $env:CARGO_NET_OFFLINE = 'true'
+              Write-Host "Cache full hit: enabled offline Cargo mode using $($idxDir.Name)"
+            }
+          }
+          cargo test --manifest-path Cargo.toml --bins --test '*' --examples
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path Cargo.toml --doc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  verify:
+    name: Verify (Windows MSVC)
+    needs:
+      - checks
+      - clippy
+      - test-unit-matrix-ink
+      - test-unit-matrix-paper
+      - test-unit-matrix-rest
+      - test-unit-ui
+      - test-unit-core
+      - test-integration
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all 11 quality gates passed
+        shell: bash
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          CLIPPY_RESULT: ${{ needs.clippy.result }}
+          TEST_UNIT_MATRIX_INK_RESULT: ${{ needs.test-unit-matrix-ink.result }}
+          TEST_UNIT_MATRIX_PAPER_RESULT: ${{ needs.test-unit-matrix-paper.result }}
+          TEST_UNIT_MATRIX_REST_RESULT: ${{ needs.test-unit-matrix-rest.result }}
+          TEST_UNIT_UI_RESULT: ${{ needs.test-unit-ui.result }}
+          TEST_UNIT_CORE_RESULT: ${{ needs.test-unit-core.result }}
+          TEST_INTEGRATION_RESULT: ${{ needs.test-integration.result }}
+        run: |
+          set -euo pipefail
+          echo "Gate job results:"
+          echo "  checks:                 ${CHECKS_RESULT}"
+          echo "  clippy:                 ${CLIPPY_RESULT}"
+          echo "  test-unit-matrix-ink:   ${TEST_UNIT_MATRIX_INK_RESULT}"
+          echo "  test-unit-matrix-paper: ${TEST_UNIT_MATRIX_PAPER_RESULT}"
+          echo "  test-unit-matrix-rest:  ${TEST_UNIT_MATRIX_REST_RESULT}"
+          echo "  test-unit-ui:           ${TEST_UNIT_UI_RESULT}"
+          echo "  test-unit-core:         ${TEST_UNIT_CORE_RESULT}"
+          echo "  test-integration:       ${TEST_INTEGRATION_RESULT}"
+          for result in \
+            "${CHECKS_RESULT}" \
+            "${CLIPPY_RESULT}" \
+            "${TEST_UNIT_MATRIX_INK_RESULT}" \
+            "${TEST_UNIT_MATRIX_PAPER_RESULT}" \
+            "${TEST_UNIT_MATRIX_REST_RESULT}" \
+            "${TEST_UNIT_UI_RESULT}" \
+            "${TEST_UNIT_CORE_RESULT}" \
+            "${TEST_INTEGRATION_RESULT}"; do
+            if [ "${result}" != "success" ]; then
+              echo "::error::One or more required CI verification jobs did not succeed."
+              exit 1
+            fi
+          done
+          echo "All 11 quality gates passed."

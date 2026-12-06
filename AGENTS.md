@@ -135,7 +135,7 @@ cargo xtask release --tag vX.Y.Z --validate-only
 AI メンテナは PR をレビューする際、以下をすべて確認する。PR での AI 利用申告を確認したら `PR: AI Authored` の付与状態を整え、レビュー完了時に `PR: AI Reviewed` を付与する。[`.github/CODEOWNERS`](.github/CODEOWNERS) に列挙された重要パスに触れる PR や判断に迷う PR には `Status: Needs Human` を付与し、`@nayuengin` の確認・判断へエスカレーションする。
 
 1. **CI・品質ゲートの全通過**:
-   - `.github/workflows/ci.yml`（`Verify (Windows MSVC)`: `cargo xtask verify` 全 11 ゲート — `stack-policy` / `docs-sync` / `third-party-notices` / アプリ＆`xtask` の `fmt`・`clippy --all-targets --all-features -D warnings`・`test`・`cargo deny`）が緑であること。
+   - `.github/workflows/ci.yml`（必須チェック `Verify (Windows MSVC)`: `cargo xtask verify` と同等の全 11 ゲート — `stack-policy` / `docs-sync` / `third-party-notices` / アプリ＆`xtask` の `fmt`・`clippy --all-targets --all-features -D warnings`・`test`・`cargo deny` を並列 Windows MSVC ジョブで検証し `Verify (Windows MSVC)` で集約）が緑であること。
 2. **技術契約と信頼境界**: 2 節の 5 契約および [`docs/WAV_PRESERVATION.md`](docs/WAV_PRESERVATION.md)・[`docs/MCP_REFERENCE.md`](docs/MCP_REFERENCE.md)・[`SECURITY.md`](SECURITY.md) の信頼境界を破っていないこと。
 3. **CODEOWNERS と重要パスの確認**:
    - [`.github/CODEOWNERS`](.github/CODEOWNERS) は重要パスの所有情報（および外部 PR 時の通知先）として管理しており、GitHub のマージ条件としての Code Owner レビュー必須は設けない。
@@ -172,7 +172,7 @@ AI メンテナは PR をレビューする際、以下をすべて確認する�
    - `cargo xtask verify`（全 11 ゲート）がすべて通ることを確認する。
 2. **タグ作成とリリースビルド・公開（オーナー判断・実行）**:
    - オーナーの確認・明示指示のうえ、バージョン一致のタグ `vX.Y.Z` を push する。
-   - クリーンな `vX.Y.Z` タグから Windows ローカルで `cargo xtask release --tag vX.Y.Z`（事前確認には `--validate-only` / `--no-upload`）または手動ワークフロー `.github/workflows/release.yml`（`workflow_dispatch`、初回は `publish: false` でドライラン確認後に `publish: true`）を実行する。内部の `cargo xtask bundle` は `[profile.dist]`＋動的 `--remap-path-prefix`・`/PDBALTPATH:%_PDB%`・`+crt-static` で両 EXE をビルドし、ビルド機の個人パス 0 件・静的 CRT・ベア PDB 名および `legal/`・生成インストーラーの個人パス 0 件を自動検証する（通常の開発ビルド `cargo run` / `cargo build --release` とは `target/dist/` で分離）。
+   - クリーンな `vX.Y.Z` タグから Windows ローカルで `cargo xtask release --tag vX.Y.Z`（事前確認には `--validate-only` / `--no-upload`）または `.github/workflows/release.yml`（`v[0-9]+.[0-9]+.[0-9]+` タグ push による自動起動、または `workflow_dispatch`［タグ一意確定時は `tag` 入力省略可、既定 `publish: false` でドライラン確認後に `publish: true`］；いずれも公開前に読み取り専用 `prepare` ジョブの `--no-upload` ドライラン検証を必ず通過し、`publish` ジョブのみ `environment: release`・`contents: write` で公開）を実行する。内部の `cargo xtask bundle` は `[profile.dist]`＋動的 `--remap-path-prefix`・`/PDBALTPATH:%_PDB%`・`+crt-static` で両 EXE をビルドし、ビルド機の個人パス 0 件・静的 CRT・ベア PDB 名および `legal/`・生成インストーラーの個人パス 0 件を自動検証する（通常の開発ビルド `cargo run` / `cargo build --release` とは `target/dist/` で分離）。
    - 任意の展開ツリーや個別バイナリの事後検査には `cargo xtask audit-paths [--allow-third-party-users] [--check-pe] <path>...` を使用する。
    - GitHub 自動生成リリースノートは [`.github/release.yml`](.github/release.yml) のカテゴリ分類を使用する。
 

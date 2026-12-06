@@ -12,7 +12,7 @@ use wav_silence_normalizer_lib::session::{
     Command, FormatSet, Input, Phase, Session, Settings, Status,
 };
 
-const FIXTURE: &[u8] = include_bytes!("fixtures/metadata.wav");
+const FIXTURE: &[u8] = include_bytes!("../fixtures/metadata.wav");
 const TIMEOUT: Duration = Duration::from_secs(60);
 
 struct Harness {

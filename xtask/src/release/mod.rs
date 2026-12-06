@@ -1443,8 +1443,20 @@ mod tests {
                 .strip_prefix("uses:")
                 .or_else(|| trimmed.strip_prefix("- uses:"))
             {
-                uses_count += 1;
                 let spec = after_uses.split('#').next().unwrap_or("").trim();
+                if let Some(local_action) = spec.strip_prefix("./.github/actions/") {
+                    if local_action.is_empty()
+                        || local_action.contains("..")
+                        || local_action.contains('@')
+                    {
+                        return Err(format!(
+                            "{name}:{}: invalid local composite action reference `{spec}`",
+                            idx + 1
+                        ));
+                    }
+                    continue;
+                }
+                uses_count += 1;
                 let Some((action, reference)) = spec.split_once('@') else {
                     return Err(format!(
                         "{name}:{}: `uses:` missing `@<sha>`: {raw_line}",
@@ -1542,6 +1554,73 @@ mod tests {
             }
         }
 
+        Ok(())
+    }
+
+    /// Strict security validator for repository-local composite actions under `.github/actions/`.
+    fn validate_composite_action_security(name: &str, content: &str) -> Result<(), String> {
+        let lines: Vec<&str> = content.lines().collect();
+        for (idx, raw_line) in lines.iter().enumerate() {
+            let trimmed = raw_line.trim();
+            if trimmed.starts_with('#') {
+                continue;
+            }
+            if let Some(after_uses) = trimmed
+                .strip_prefix("uses:")
+                .or_else(|| trimmed.strip_prefix("- uses:"))
+            {
+                let spec = after_uses.split('#').next().unwrap_or("").trim();
+                let Some((action, reference)) = spec.split_once('@') else {
+                    return Err(format!(
+                        "{name}:{}: composite action `uses:` missing `@<sha>`: {raw_line}",
+                        idx + 1
+                    ));
+                };
+                if reference.len() != 40
+                    || !reference
+                        .bytes()
+                        .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+                {
+                    return Err(format!(
+                        "{name}:{}: action `{action}` must be pinned to a full 40-char lowercase commit SHA, got `{reference}`",
+                        idx + 1
+                    ));
+                }
+            }
+        }
+        let mut in_run_block_indent: Option<usize> = None;
+        for (idx, raw_line) in lines.iter().enumerate() {
+            let trimmed = raw_line.trim();
+            if let Some(base_indent) = in_run_block_indent {
+                let indent = raw_line.len() - raw_line.trim_start().len();
+                if !trimmed.is_empty() && indent <= base_indent {
+                    in_run_block_indent = None;
+                } else {
+                    if raw_line.contains("${{ inputs.") || raw_line.contains("${{ github.event.") {
+                        return Err(format!(
+                            "{name}:{}: untrusted expression must not be interpolated inside run block: {raw_line}",
+                            idx + 1
+                        ));
+                    }
+                    continue;
+                }
+            }
+            if let Some(after_run) = trimmed
+                .strip_prefix("run:")
+                .or_else(|| trimmed.strip_prefix("- run:"))
+            {
+                let rest = after_run.trim();
+                if rest.contains("${{ inputs.") || rest.contains("${{ github.event.") {
+                    return Err(format!(
+                        "{name}:{}: untrusted expression must not be interpolated inside run: {raw_line}",
+                        idx + 1
+                    ));
+                }
+                if rest.starts_with('|') || rest.starts_with('>') {
+                    in_run_block_indent = Some(raw_line.len() - raw_line.trim_start().len());
+                }
+            }
+        }
         Ok(())
     }
 
@@ -1703,6 +1782,13 @@ mod tests {
         validate_api_only_labeler_workflow("labeler.yml", &labeler)
             .unwrap_or_else(|err| panic!("labeler workflow security violation: {err}"));
 
+        let setup_action = read_repo_file(&root, ".github/actions/setup-windows-rust/action.yml");
+        validate_composite_action_security(
+            ".github/actions/setup-windows-rust/action.yml",
+            &setup_action,
+        )
+        .unwrap_or_else(|err| panic!("composite action security violation: {err}"));
+
         // GitHub Pages workflow: empty top-level permissions, main push on site/** + manual dispatch,
         // read-only artifact packaging in build, pages: write + id-token: write only in deploy.
         assert!(
@@ -1798,7 +1884,8 @@ mod tests {
             "labeler.yml must read .github/labeler.yml"
         );
 
-        // CI workflow: Windows MSVC verify on PR + main push, read-only, zero secrets, JP fonts checked.
+        // CI workflow: parallel Windows MSVC jobs aggregated by required `Verify (Windows MSVC)`,
+        // read-only, zero secrets, JP fonts checked, full 11-gate parity with `cargo xtask verify`.
         assert!(
             ci.contains("pull_request:"),
             "ci.yml must run on pull_request"
@@ -1806,6 +1893,10 @@ mod tests {
         assert!(
             ci.contains("push:") && ci.contains("- main"),
             "ci.yml must run on main push"
+        );
+        assert!(
+            ci.contains("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}"),
+            "ci.yml must cancel superseded non-main runs while never canceling main pushes"
         );
         assert!(
             ci.contains("runs-on: windows-latest"),
@@ -1824,18 +1915,100 @@ mod tests {
             "ci.yml must not reference any secrets"
         );
         assert!(
-            ci.contains("YuGothM.ttc")
-                && ci.contains("YuGothB.ttc")
-                && ci.contains("Language.Fonts.Jpan"),
-            "ci.yml must verify/ensure Windows Japanese fonts required by UI tests"
+            setup_action.contains("YuGothM.ttc")
+                && setup_action.contains("YuGothB.ttc")
+                && setup_action.contains("Language.Fonts.Jpan"),
+            ".github/actions/setup-windows-rust/action.yml must verify/ensure Windows Japanese fonts required by UI tests"
+        );
+        assert_eq!(
+            ci.matches("fonts: 'true'").count(),
+            6,
+            "ci.yml must enable Windows Japanese font verification on all 6 test jobs"
+        );
+        assert_eq!(
+            release.matches("fonts: 'true'").count(),
+            2,
+            "release.yml must enable Windows Japanese font verification on both prepare and publish jobs"
         );
         assert!(
             ci.contains("cargo xtask install-hooks"),
             "ci.yml must configure git hooks path"
         );
         assert!(
-            ci.contains("cargo xtask verify"),
-            "ci.yml must run cargo xtask verify"
+            ci.contains("cargo xtask verify --gates "),
+            "ci.yml must run cargo xtask verify for static/notices/deny/xtask gates"
+        );
+        assert!(
+            ci.contains("name: Verify (Windows MSVC)") && ci.contains("if: always()"),
+            "ci.yml must expose the required `Verify (Windows MSVC)` aggregator job with `if: always()`"
+        );
+        for required_job in [
+            "- checks",
+            "- clippy",
+            "- test-unit-matrix-ink",
+            "- test-unit-matrix-paper",
+            "- test-unit-matrix-rest",
+            "- test-unit-ui",
+            "- test-unit-core",
+            "- test-integration",
+        ] {
+            assert!(
+                ci.contains(required_job),
+                "ci.yml `Verify (Windows MSVC)` aggregator must depend on `{required_job}`"
+            );
+        }
+        // Verify 11-gate parity: 9 gates in `cargo xtask verify --gates ...`, plus `app-clippy`
+        // and the exact mathematical partition of `app-test` (5-way unit test shards via
+        // `NOMAYEAH_TEST_SHARD` + bins/integration/examples + doc).
+        let gates_line = ci
+            .lines()
+            .find_map(|line| {
+                line.split_once("cargo xtask verify --gates ")
+                    .map(|(_, rest)| rest.trim())
+            })
+            .expect("ci.yml must pass explicit gate list to `cargo xtask verify --gates`");
+        let mut covered_gates: Vec<&str> = gates_line.split(',').map(str::trim).collect();
+        assert!(
+            ci.contains(
+                "cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings"
+            ),
+            "ci.yml clippy job must match `app-clippy` gate arguments verbatim"
+        );
+        covered_gates.push("app-clippy");
+        assert!(
+            ci.contains("NOMAYEAH_TEST_SHARD: matrix")
+                && ci.contains("NOMAYEAH_TEST_SHARD: ui-tests")
+                && ci.contains("NOMAYEAH_TEST_SHARD: core")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_ink")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- --exact ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_paper")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- ui::matrix_tests --skip ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_ink --skip ui::matrix_tests::tier1_matrix_v2_1_all_38_screens_10_viewports_paper")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- ui::tests")
+                && ci.contains("cargo test --manifest-path Cargo.toml --lib -- --skip ui::matrix_tests --skip ui::tests")
+                && ci.contains("cargo test --manifest-path Cargo.toml --bins --test '*' --examples")
+                && ci.contains("cargo test --manifest-path Cargo.toml --doc"),
+            "ci.yml test jobs must partition 100% of `app-test` (5-way lib split + bins/integration/examples + doc)"
+        );
+        covered_gates.push("app-test");
+        covered_gates.sort_unstable();
+        let mut expected_gates = verify::all_gate_names();
+        expected_gates.sort_unstable();
+        assert_eq!(
+            covered_gates, expected_gates,
+            "ci.yml must cover every single gate in `verify::GATES` without omission"
+        );
+        assert!(
+            !ci.contains("xtask -> xtask/target") && !release.contains("xtask -> xtask/target"),
+            "rust-cache workspaces must map `xtask -> target` (relative to workspace dir), not `xtask -> xtask/target`"
+        );
+        assert!(
+            ci.contains("cache-on-failure: true") && release.contains("cache-on-failure: true"),
+            "ci.yml and release.yml must preserve dependency caches on failure"
+        );
+        assert_eq!(
+            ci.matches("shared-key: app-test\n          save-if: true")
+                .count(),
+            1,
+            "ci.yml shared `app-test` cache must have exactly one designated cache writer to avoid cold-run reservation races"
         );
 
         // Scheduled security-audit workflow: cargo-deny advisories on both manifests, read-only, zero secrets.
@@ -1870,19 +2043,26 @@ mod tests {
             "security-audit.yml must not pass removed cargo-deny flag --disable-fetch"
         );
 
-        // Manual release workflow: workflow_dispatch only, permissions: {} at top level,
-        // contents: write granted ONLY to the publish job, guarded to nayuengin/NomaYeah and vX.Y.Z tags.
+        // Release workflow (aligned with restic-tray): triggers on `vX.Y.Z` tag push or manual
+        // `workflow_dispatch` (with optional `tag` input when uniquely determined from the tag),
+        // `permissions: {}` at top level, unconditional read-only `--no-upload` dry-run safety
+        // valve (`prepare`) before `publish`, `contents: write` granted ONLY to `publish` under
+        // `environment: release`, and guarded to `nayuengin/NomaYeah` and default MSVC linker.
         assert!(
-            release.contains("workflow_dispatch:"),
-            "release.yml must be manual workflow_dispatch"
+            release.contains("\n  push:\n    tags:\n      - \"v[0-9]+.[0-9]+.[0-9]+\"\n"),
+            "release.yml must trigger on semver release tag push (`v[0-9]+.[0-9]+.[0-9]+`)"
+        );
+        assert!(
+            !release.contains("branches:"),
+            "release.yml push trigger must be scoped strictly to tags, never branches"
+        );
+        assert!(
+            release.contains("workflow_dispatch:") && !release.contains("required: true"),
+            "release.yml must keep manual workflow_dispatch without requiring `tag` input when uniquely determined"
         );
         assert!(
             !release.contains("pull_request:"),
             "release.yml must never trigger on pull_request"
-        );
-        assert!(
-            !release.contains("\n  push:"),
-            "release.yml must never trigger automatically on push"
         );
         assert!(
             release.contains("\npermissions: {}\n"),
@@ -1911,13 +2091,25 @@ mod tests {
             prepare_pos < publish_pos && write_pos > publish_pos,
             "contents: write must appear strictly inside the publish job, never in prepare"
         );
+        let prepare_section = &release[prepare_pos..publish_pos];
+        let publish_section = &release[publish_pos..];
+        assert!(
+            prepare_section.contains("cargo xtask release --tag \"$env:RELEASE_TAG\" --no-upload"),
+            "release.yml prepare job must unconditionally run read-only `--no-upload` dry-run safety valve before publish"
+        );
+        assert!(
+            publish_section.contains("needs: prepare")
+                && publish_section.contains("environment: release")
+                && publish_section.contains("cargo xtask release --tag \"$env:RELEASE_TAG\""),
+            "release.yml publish job must depend on prepare, target `environment: release`, and invoke `cargo xtask release`"
+        );
+        assert!(
+            !release.contains("linker: rust-lld"),
+            "release.yml must keep the default MSVC linker for shipped distribution builds"
+        );
         assert!(
             release.contains("github.repository == 'nayuengin/NomaYeah'"),
             "release.yml must guard execution to approved repository nayuengin/NomaYeah"
-        );
-        assert!(
-            release.contains("cargo xtask release --tag"),
-            "release.yml must delegate release build/publication to existing `cargo xtask release`"
         );
 
         let pre_push = read_repo_file(&root, ".githooks/pre-push");

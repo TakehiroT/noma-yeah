@@ -7,6 +7,7 @@ mod confirm;
 mod convert_inspector;
 mod grid;
 mod keyboard;
+#[cfg(not(nomayeah_shard_skip_matrix))]
 #[cfg(test)]
 mod matrix_tests;
 mod metadata_inspector;
@@ -15,10 +16,14 @@ mod metadata_tools;
 mod playback_bar;
 mod queue;
 mod settings;
+#[cfg(not(nomayeah_shard_skip_ui_tests))]
 #[cfg(test)]
 mod tests;
 mod theme;
-#[cfg(any(test, feature = "tier2-harness"))]
+#[cfg(any(
+    all(test, not(nomayeah_shard_skip_tier2_harness)),
+    feature = "tier2-harness"
+))]
 #[doc(hidden)]
 pub mod tier2_harness;
 mod tools;
