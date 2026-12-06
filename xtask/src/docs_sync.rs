@@ -5,27 +5,31 @@
 //! configuration, and (once present) the documentation site under `site/` match those facts.
 //!
 //! Checked dimensions:
-//! 1. Version consistency (`Cargo.toml`, `Cargo.lock`, NSIS installer template/config,
-//!    `CHANGELOG.md`, `README.md`, `README.ja.md`).
-//! 2. MCP tool count, read-only/write split, exact tool names, resource URIs, and prompt
+//! 1. Locale layout & legacy path abolition (`README.md` = Japanese default, `README.en.md` =
+//!    English with explicit Japanese-only GUI notice, `README.ja.md` and `site/ja/` absent).
+//! 2. Version consistency (`Cargo.toml`, `Cargo.lock`, NSIS installer template/config,
+//!    `CHANGELOG.md`, `README.md`, `README.en.md`).
+//! 3. MCP tool count, read-only/write split, exact tool names, resource URIs, and prompt
 //!    names (`src/mcp/tools.rs` & `src/mcp/mod.rs` vs `docs/MCP_REFERENCE.md`, `README.md`,
-//!    `README.ja.md`, `AGENTS.md`, optional `CLAUDE.md`, `.github/ISSUE_TEMPLATE/config.yml`).
-//! 3. Supported input/output audio, WAV sample, and artwork formats (`src/pipeline/mod.rs`,
+//!    `README.en.md`, `AGENTS.md`, optional `CLAUDE.md`, `.github/ISSUE_TEMPLATE/config.yml`).
+//! 4. Supported input/output audio, WAV sample, and artwork formats (`src/pipeline/mod.rs`,
 //!    `src/metadata/model.rs`, `src/selection.rs`, `src/audio/silence.rs`, `src/mcp/mod.rs`
-//!    vs `README.md`, `README.ja.md`, `docs/MCP_REFERENCE.md`, `docs/WAV_PRESERVATION.md`).
-//! 4. MSRV (`Cargo.toml` + `xtask/Cargo.toml` vs `rust-toolchain.toml`, `README.md`,
-//!    `README.ja.md`, `CONTRIBUTING.md`, `docs/WINDOWS_RELINK.md`, `AGENTS.md`).
-//! 5. Persistent data locations (`src/metadata/journal.rs`, `src/preset.rs`, `src/ui/theme.rs`
-//!    vs `README.md`, `README.ja.md`, `docs/MCP_REFERENCE.md`, `SECURITY.md`, `AGENTS.md`,
+//!    vs `README.md`, `README.en.md`, `docs/MCP_REFERENCE.md`, `docs/WAV_PRESERVATION.md`).
+//! 5. MSRV (`Cargo.toml` + `xtask/Cargo.toml` vs `rust-toolchain.toml`, `README.md`,
+//!    `README.en.md`, `CONTRIBUTING.md`, `docs/WINDOWS_RELINK.md`, `AGENTS.md`).
+//! 6. Persistent data locations (`src/metadata/journal.rs`, `src/preset.rs`, `src/ui/theme.rs`
+//!    vs `README.md`, `README.en.md`, `docs/MCP_REFERENCE.md`, `SECURITY.md`, `AGENTS.md`,
 //!    optional `CLAUDE.md`).
-//! 6. Pinned LGPL crate versions (`Cargo.lock` vs `docs/WINDOWS_RELINK.md`, `README*.md`).
-//! 7. GitHub operational config consistency (Renovate vs Dependabot removal; all labels
+//! 7. Pinned LGPL crate versions (`Cargo.lock` vs `docs/WINDOWS_RELINK.md`, `README*.md`).
+//! 8. GitHub operational config consistency (Renovate vs Dependabot removal; all labels
 //!    referenced by `renovate.json`, `labeler.yml`, `release.yml`, and `ISSUE_TEMPLATE/*.yml`
 //!    exist in `.github/labels.yml`).
-//! 8. Documentation site (`site/`) synchronization when `site/` exists (`facts.json`,
-//!    `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, HTML version/asset links,
-//!    relative link & placeholder checks, MCP tools/resources/prompts, supported formats,
-//!    WAV bit depths, MSRV, persistent data paths, LGPL crate versions, and font OFL notice).
+//! 9. Documentation site (`site/`) synchronization when `site/` exists (`facts.json`,
+//!    `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `search-index.json`,
+//!    JA root / `en/` page parity, HTML `lang`/`canonical`/`hreflang`/`og:url`,
+//!    English Japanese-only GUI notice, relative link/asset/search-index & placeholder checks,
+//!    MCP tools/resources/prompts, supported formats, WAV bit depths, MSRV, persistent data
+//!    paths, LGPL crate versions, and font OFL notice).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -39,6 +43,13 @@ use crate::repo_root;
 
 const DOCS_SYNC_USAGE: &str = "usage: cargo xtask docs-sync";
 const DOC_FACTS_USAGE: &str = "usage: cargo xtask doc-facts";
+
+/// Canonical README & site locale paths (Japanese default at root; English secondary).
+const README_JA: &str = "README.md";
+const README_EN: &str = "README.en.md";
+const LEGACY_README_JA: &str = "README.ja.md";
+const SITE_EN_PREFIX: &str = "en/";
+const LEGACY_SITE_JA_DIR: &str = "site/ja";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct DocFacts {
@@ -139,6 +150,7 @@ pub fn check(root: &Path) -> Result<(), String> {
     let facts = extract_doc_facts(root)?;
     let mut errors: Vec<String> = Vec::new();
 
+    check_locale_layout(root, &mut errors);
     check_versions(root, &facts, &mut errors);
     check_mcp_docs(root, &facts, &mut errors);
     check_formats_docs(root, &facts, &mut errors);
@@ -281,6 +293,44 @@ pub fn extract_doc_facts(root: &Path) -> Result<DocFacts, String> {
     })
 }
 
+fn has_japanese_only_gui_notice(text: &str) -> bool {
+    text.contains("Japanese only") || text.contains("Japanese-only")
+}
+
+/// Verifies the Japanese-default bilingual layout and prevents legacy path regression.
+fn check_locale_layout(root: &Path, errors: &mut Vec<String>) {
+    if root.join(LEGACY_README_JA).exists() {
+        errors.push(format!(
+            "{LEGACY_README_JA} must not exist (Japanese README is `{README_JA}`; English is `{README_EN}`)"
+        ));
+    }
+    if root.join(LEGACY_SITE_JA_DIR).exists() {
+        errors.push(format!(
+            "{LEGACY_SITE_JA_DIR} must not exist (Japanese site is at `site/` root; English is under `site/{SITE_EN_PREFIX}`)"
+        ));
+    }
+
+    for file in [README_JA, README_EN] {
+        if let Ok(doc) = read_file(root, file) {
+            if !doc.contains("./README.md") || !doc.contains("./README.en.md") {
+                errors.push(format!(
+                    "{file} must cross-link both `./README.md` and `./README.en.md`"
+                ));
+            }
+            if doc.contains(LEGACY_README_JA) {
+                errors.push(format!(
+                    "{file} contains legacy reference `{LEGACY_README_JA}`"
+                ));
+            }
+            if file == README_EN && !has_japanese_only_gui_notice(&doc) {
+                errors.push(format!(
+                    "{README_EN} must state that the desktop GUI is Japanese-only"
+                ));
+            }
+        }
+    }
+}
+
 fn check_versions(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
     let ver = &facts.version;
 
@@ -370,10 +420,10 @@ fn check_versions(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         Err(err) => errors.push(err),
     }
 
-    // 4. README.md and README.ja.md current version markers & release tag examples
+    // 4. README.md (JA) and README.en.md (EN) current version markers & release tag examples
     for (file, marker_prefix) in [
-        ("README.md", "**Current version**:"),
-        ("README.ja.md", "**現行バージョン**:"),
+        (README_JA, "**現行バージョン**:"),
+        (README_EN, "**Current version**:"),
     ] {
         match read_file(root, file) {
             Ok(doc) => {
@@ -468,65 +518,70 @@ fn check_mcp_docs(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         Err(err) => errors.push(err),
     }
 
-    // 2. README.md
-    match read_file(root, "README.md") {
-        Ok(doc) => {
-            let cap_heading = format!(
-                "### Capabilities ({total} tools, {res_count} resources, {prompt_count} prompts)"
-            );
-            if !doc.contains(&cap_heading) {
-                errors.push(format!("README.md missing heading `{cap_heading}`"));
-            }
-            if !doc.contains(&format!("{total}-tool reference")) {
-                errors.push(format!(
-                    "README.md Documentation table must mention `{total}-tool reference`"
-                ));
-            }
-            let found_tools = extract_backtick_mcp_tools(&doc);
-            compare_sets("README.md MCP tools", &expected_tools, &found_tools, errors);
-            for uri in &facts.mcp.resources {
-                if !doc.contains(uri) {
-                    errors.push(format!("README.md missing MCP resource `{uri}`"));
-                }
-            }
-            for prompt in &facts.mcp.prompts {
-                if !doc.contains(&format!("`{prompt}`")) {
-                    errors.push(format!("README.md missing MCP prompt `{prompt}`"));
-                }
-            }
-        }
-        Err(err) => errors.push(err),
-    }
-
-    // 3. README.ja.md
-    match read_file(root, "README.ja.md") {
+    // 2. README.md (Japanese default)
+    match read_file(root, README_JA) {
         Ok(doc) => {
             let cap_heading = format!(
                 "### 提供する {total} ツール・{res_count} Resources・{prompt_count} Prompts"
             );
             if !doc.contains(&cap_heading) {
-                errors.push(format!("README.ja.md missing heading `{cap_heading}`"));
+                errors.push(format!("{README_JA} missing heading `{cap_heading}`"));
             }
             if !doc.contains(&format!("全 {total} ツール")) {
                 errors.push(format!(
-                    "README.ja.md Documentation table must mention `全 {total} ツール`"
+                    "{README_JA} Documentation table must mention `全 {total} ツール`"
                 ));
             }
             let found_tools = extract_backtick_mcp_tools(&doc);
             compare_sets(
-                "README.ja.md MCP tools",
+                &format!("{README_JA} MCP tools"),
                 &expected_tools,
                 &found_tools,
                 errors,
             );
             for uri in &facts.mcp.resources {
                 if !doc.contains(uri) {
-                    errors.push(format!("README.ja.md missing MCP resource `{uri}`"));
+                    errors.push(format!("{README_JA} missing MCP resource `{uri}`"));
                 }
             }
             for prompt in &facts.mcp.prompts {
                 if !doc.contains(&format!("`{prompt}`")) {
-                    errors.push(format!("README.ja.md missing MCP prompt `{prompt}`"));
+                    errors.push(format!("{README_JA} missing MCP prompt `{prompt}`"));
+                }
+            }
+        }
+        Err(err) => errors.push(err),
+    }
+
+    // 3. README.en.md (English)
+    match read_file(root, README_EN) {
+        Ok(doc) => {
+            let cap_heading = format!(
+                "### Capabilities ({total} tools, {res_count} resources, {prompt_count} prompts)"
+            );
+            if !doc.contains(&cap_heading) {
+                errors.push(format!("{README_EN} missing heading `{cap_heading}`"));
+            }
+            if !doc.contains(&format!("{total}-tool reference")) {
+                errors.push(format!(
+                    "{README_EN} Documentation table must mention `{total}-tool reference`"
+                ));
+            }
+            let found_tools = extract_backtick_mcp_tools(&doc);
+            compare_sets(
+                &format!("{README_EN} MCP tools"),
+                &expected_tools,
+                &found_tools,
+                errors,
+            );
+            for uri in &facts.mcp.resources {
+                if !doc.contains(uri) {
+                    errors.push(format!("{README_EN} missing MCP resource `{uri}`"));
+                }
+            }
+            for prompt in &facts.mcp.prompts {
+                if !doc.contains(&format!("`{prompt}`")) {
+                    errors.push(format!("{README_EN} missing MCP prompt `{prompt}`"));
                 }
             }
         }
@@ -634,39 +689,39 @@ fn check_formats_docs(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         Err(err) => errors.push(err),
     }
 
-    // 2. README.md
-    match read_file(root, "README.md") {
+    // 2. README.md (Japanese default)
+    match read_file(root, README_JA) {
         Ok(doc) => {
-            if !doc.contains(&format!("{out_count}-format batch conversion"))
-                || !doc.contains(&format!("{out_count}-format batch export"))
+            if !doc.contains(&format!("{out_count} 形式（"))
+                || !doc.contains(&format!("{out_count} 形式の一括変換"))
             {
                 errors.push(format!(
-                    "README.md must describe `{out_count}-format batch conversion` and `{out_count}-format batch export`"
+                    "{README_JA} must describe `{out_count} 形式（` and `{out_count} 形式の一括変換`"
                 ));
             }
             let slash_list = format_slash_list(&facts.formats.convert_output, true);
             let short_slash_list = format_slash_list(&facts.formats.metadata_edit, false);
             if !doc.contains(&slash_list) {
                 errors.push(format!(
-                    "README.md must list conversion formats `{slash_list}`"
+                    "{README_JA} must list conversion formats `{slash_list}`"
                 ));
             }
             if !doc.contains(&short_slash_list) {
                 errors.push(format!(
-                    "README.md must list metadata edit formats `{short_slash_list}`"
+                    "{README_JA} must list metadata edit formats `{short_slash_list}`"
                 ));
             }
             for input_ext in &facts.formats.convert_input {
                 if !doc.contains(&format!("`.{input_ext}`")) {
                     errors.push(format!(
-                        "README.md missing conversion input extension `.{input_ext}`"
+                        "{README_JA} missing conversion input extension `.{input_ext}`"
                     ));
                 }
             }
             for art_label in ["PNG", "JPEG", "WebP"] {
                 if !doc.contains(art_label) {
                     errors.push(format!(
-                        "README.md missing supported artwork format `{art_label}`"
+                        "{README_JA} missing supported artwork format `{art_label}`"
                     ));
                 }
             }
@@ -674,39 +729,39 @@ fn check_formats_docs(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         Err(err) => errors.push(err),
     }
 
-    // 3. README.ja.md
-    match read_file(root, "README.ja.md") {
+    // 3. README.en.md (English)
+    match read_file(root, README_EN) {
         Ok(doc) => {
-            if !doc.contains(&format!("{out_count} 形式（"))
-                || !doc.contains(&format!("{out_count} 形式の一括変換"))
+            if !doc.contains(&format!("{out_count}-format batch conversion"))
+                || !doc.contains(&format!("{out_count}-format batch export"))
             {
                 errors.push(format!(
-                    "README.ja.md must describe `{out_count} 形式（` and `{out_count} 形式の一括変換`"
+                    "{README_EN} must describe `{out_count}-format batch conversion` and `{out_count}-format batch export`"
                 ));
             }
             let slash_list = format_slash_list(&facts.formats.convert_output, true);
             let short_slash_list = format_slash_list(&facts.formats.metadata_edit, false);
             if !doc.contains(&slash_list) {
                 errors.push(format!(
-                    "README.ja.md must list conversion formats `{slash_list}`"
+                    "{README_EN} must list conversion formats `{slash_list}`"
                 ));
             }
             if !doc.contains(&short_slash_list) {
                 errors.push(format!(
-                    "README.ja.md must list metadata edit formats `{short_slash_list}`"
+                    "{README_EN} must list metadata edit formats `{short_slash_list}`"
                 ));
             }
             for input_ext in &facts.formats.convert_input {
                 if !doc.contains(&format!("`.{input_ext}`")) {
                     errors.push(format!(
-                        "README.ja.md missing conversion input extension `.{input_ext}`"
+                        "{README_EN} missing conversion input extension `.{input_ext}`"
                     ));
                 }
             }
             for art_label in ["PNG", "JPEG", "WebP"] {
                 if !doc.contains(art_label) {
                     errors.push(format!(
-                        "README.ja.md missing supported artwork format `{art_label}`"
+                        "{README_EN} missing supported artwork format `{art_label}`"
                     ));
                 }
             }
@@ -769,19 +824,19 @@ fn check_msrv_docs(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
             ],
         ),
         (
-            "README.md",
-            "**Rust**:",
-            vec![
-                format!("**{app} or later**"),
-                format!("`xtask/` requires Rust {xtask}+"),
-            ],
-        ),
-        (
-            "README.ja.md",
+            README_JA,
             "**Rust**:",
             vec![
                 format!("**{app} 以降**"),
                 format!("`xtask/` 単体は {xtask} 以上"),
+            ],
+        ),
+        (
+            README_EN,
+            "**Rust**:",
+            vec![
+                format!("**{app} or later**"),
+                format!("`xtask/` requires Rust {xtask}+"),
             ],
         ),
         (
@@ -834,7 +889,7 @@ fn check_data_paths_docs(root: &Path, facts: &DocFacts, errors: &mut Vec<String>
     let p = &facts.data_paths;
     let mut path_targets = vec![
         (
-            "README.md",
+            README_JA,
             vec![
                 p.override_env.as_str(),
                 p.presets_path.as_str(),
@@ -843,7 +898,7 @@ fn check_data_paths_docs(root: &Path, facts: &DocFacts, errors: &mut Vec<String>
             ],
         ),
         (
-            "README.ja.md",
+            README_EN,
             vec![
                 p.override_env.as_str(),
                 p.presets_path.as_str(),
@@ -909,8 +964,8 @@ fn check_lgpl_crate_versions(root: &Path, facts: &DocFacts, errors: &mut Vec<Str
 
     for (file, sep) in [
         ("docs/WINDOWS_RELINK.md", '-'),
-        ("README.md", ' '),
-        ("README.ja.md", ' '),
+        (README_JA, ' '),
+        (README_EN, ' '),
     ] {
         match read_file(root, file) {
             Ok(doc) => {
@@ -1108,9 +1163,9 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         "site/llms.txt",
         "site/llms-full.txt",
         "site/index.html",
-        "site/ja/index.html",
+        "site/en/index.html",
         "site/docs/mcp.html",
-        "site/ja/docs/mcp.html",
+        "site/en/docs/mcp.html",
     ] {
         if !root.join(required).is_file() {
             errors.push(format!("missing required site file `{required}`"));
@@ -1198,6 +1253,12 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
                     ));
                 }
                 check_no_stale_asset_versions("site/llms.txt", &txt, ver, errors);
+                check_no_legacy_site_refs("site/llms.txt", &txt, errors);
+                if !txt.contains(&format!("{SITE_BASE_URL}{SITE_EN_PREFIX}")) {
+                    errors.push(format!(
+                        "site/llms.txt missing English site URL `{SITE_BASE_URL}{SITE_EN_PREFIX}`"
+                    ));
+                }
             }
             Err(err) => errors.push(err),
         }
@@ -1265,6 +1326,12 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
                 }
                 check_lgpl_versions_in_text("site/llms-full.txt", &txt, facts, errors);
                 check_no_stale_asset_versions("site/llms-full.txt", &txt, ver, errors);
+                check_no_legacy_site_refs("site/llms-full.txt", &txt, errors);
+                if !txt.contains(&format!("{SITE_BASE_URL}{SITE_EN_PREFIX}")) {
+                    errors.push(format!(
+                        "site/llms-full.txt missing English site URL `{SITE_BASE_URL}{SITE_EN_PREFIX}`"
+                    ));
+                }
             }
             Err(err) => errors.push(err),
         }
@@ -1276,6 +1343,8 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
     html_files.sort();
 
     let mut actual_html_rel_paths: BTreeSet<String> = BTreeSet::new();
+    let mut ja_pages: BTreeSet<String> = BTreeSet::new();
+    let mut en_pages: BTreeSet<String> = BTreeSet::new();
     for path in &html_files {
         let rel_under_site = path
             .strip_prefix(&site_dir)
@@ -1283,6 +1352,11 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
             .to_string_lossy()
             .replace('\\', "/");
         actual_html_rel_paths.insert(rel_under_site.clone());
+        if let Some(en_logical) = rel_under_site.strip_prefix(SITE_EN_PREFIX) {
+            en_pages.insert(en_logical.to_owned());
+        } else {
+            ja_pages.insert(rel_under_site.clone());
+        }
 
         let rel = path
             .strip_prefix(root)
@@ -1292,6 +1366,7 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         match fs::read_to_string(path) {
             Ok(html) => {
                 check_no_stale_asset_versions(&rel, &html, ver, errors);
+                check_no_legacy_site_refs(&rel, &html, errors);
 
                 let attr_versions = extract_attr_values(&html, "data-nomayeah-version=\"");
                 if attr_versions.is_empty() {
@@ -1307,12 +1382,15 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
                     }
                 }
 
-                // Reject leftover placeholder links and broken relative href/src targets.
+                // Verify HTML lang, canonical, hreflang (x-default -> JA root), and og:url.
+                check_site_html_locale_meta(&rel, &rel_under_site, &html, errors);
+
+                // Reject leftover placeholder links and broken relative href/src/search-index targets.
                 check_site_html_links(&site_dir, path, &rel, &html, errors);
 
                 // Page-type specific canonical fact checks.
                 let is_home_page =
-                    rel_under_site == "index.html" || rel_under_site == "ja/index.html";
+                    rel_under_site == "index.html" || rel_under_site == "en/index.html";
                 if is_home_page {
                     if !html.contains(&format!("v{ver}")) {
                         errors.push(format!("{rel} missing visible version `v{ver}`"));
@@ -1336,6 +1414,11 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
                     {
                         errors.push(format!(
                             "{rel} missing MCP write-tool count `{write_count}`"
+                        ));
+                    }
+                    if rel_under_site == "en/index.html" && !has_japanese_only_gui_notice(&html) {
+                        errors.push(format!(
+                            "{rel} must state that the desktop GUI is Japanese-only"
                         ));
                     }
                 }
@@ -1464,10 +1547,27 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         }
     }
 
+    // 5b. Every Japanese root page must have a matching English page under site/en/ (and vice versa).
+    compare_sets(
+        "site/ JA root pages vs site/en/ pages",
+        &ja_pages,
+        &en_pages,
+        errors,
+    );
+
     // 6. site/sitemap.xml must match the exact set of HTML pages under site/.
     if site_dir.join("sitemap.xml").is_file() {
         match read_file(root, "site/sitemap.xml") {
             Ok(xml) => {
+                check_no_legacy_site_refs("site/sitemap.xml", &xml, errors);
+                if xml.contains(&format!(
+                    "hreflang=\"x-default\" href=\"{SITE_BASE_URL}{SITE_EN_PREFIX}"
+                )) {
+                    errors.push(
+                        "site/sitemap.xml `hreflang=\"x-default\"` must point to Japanese root URLs, not `/en/`"
+                            .to_owned(),
+                    );
+                }
                 let sitemap_paths = parse_sitemap_html_paths(&xml, errors);
                 compare_sets(
                     "site/sitemap.xml URLs vs site/**/*.html",
@@ -1480,7 +1580,12 @@ fn check_site_sync(root: &Path, facts: &DocFacts, errors: &mut Vec<String>) {
         }
     }
 
-    // 7. Bundled web fonts under site/assets/fonts/ must ship OFL.txt alongside .woff2 files.
+    // 7. Docs search index (when present) must resolve cleanly for both JA and EN doc trees.
+    if site_dir.join("assets/data/search-index.json").is_file() {
+        check_site_search_index(&site_dir, errors);
+    }
+
+    // 8. Bundled web fonts under site/assets/fonts/ must ship OFL.txt alongside .woff2 files.
     let fonts_dir = site_dir.join("assets/fonts");
     if fonts_dir.is_dir() {
         let mut woff_files = Vec::new();
@@ -1557,6 +1662,119 @@ fn parse_sitemap_html_paths(xml: &str, errors: &mut Vec<String>) -> BTreeSet<Str
     paths
 }
 
+fn check_no_legacy_site_refs(file: &str, content: &str, errors: &mut Vec<String>) {
+    let legacy_site_url = format!("{SITE_BASE_URL}ja/");
+    if content.contains(&legacy_site_url) {
+        errors.push(format!(
+            "{file} contains legacy Japanese site URL `{legacy_site_url}` (Japanese is now at `{SITE_BASE_URL}`)"
+        ));
+    }
+    if content.contains(LEGACY_README_JA) {
+        errors.push(format!(
+            "{file} contains legacy reference `{LEGACY_README_JA}` (use `{README_JA}` / `{README_EN}`)"
+        ));
+    }
+}
+
+fn site_page_url_suffix(logical_rel: &str) -> String {
+    if logical_rel == "index.html" {
+        String::new()
+    } else if let Some(prefix) = logical_rel.strip_suffix("/index.html") {
+        format!("{prefix}/")
+    } else {
+        logical_rel.to_owned()
+    }
+}
+
+fn check_site_html_locale_meta(
+    rel: &str,
+    rel_under_site: &str,
+    html: &str,
+    errors: &mut Vec<String>,
+) {
+    let (is_en, logical_rel) = match rel_under_site.strip_prefix(SITE_EN_PREFIX) {
+        Some(stripped) => (true, stripped),
+        None => (false, rel_under_site),
+    };
+    let expected_lang = if is_en { "en" } else { "ja" };
+    let expected_html_prefix = format!("<html lang=\"{expected_lang}\"");
+    if !html.contains(&expected_html_prefix) {
+        errors.push(format!("{rel} must declare `{expected_html_prefix}`"));
+    }
+
+    let suffix = site_page_url_suffix(logical_rel);
+    let expected_ja = format!("{SITE_BASE_URL}{suffix}");
+    let expected_en = format!("{SITE_BASE_URL}{SITE_EN_PREFIX}{suffix}");
+    let expected_self = if is_en { &expected_en } else { &expected_ja };
+
+    let required_tags = [
+        format!("<link rel=\"canonical\" href=\"{expected_self}\">"),
+        format!("<link rel=\"alternate\" hreflang=\"ja\" href=\"{expected_ja}\">"),
+        format!("<link rel=\"alternate\" hreflang=\"en\" href=\"{expected_en}\">"),
+        format!("<link rel=\"alternate\" hreflang=\"x-default\" href=\"{expected_ja}\">"),
+        format!("<meta property=\"og:url\" content=\"{expected_self}\">"),
+    ];
+    for tag in required_tags {
+        if !html.contains(&tag) {
+            errors.push(format!("{rel} missing expected locale/SEO tag `{tag}`"));
+        }
+    }
+}
+
+fn check_site_search_index(site_dir: &Path, errors: &mut Vec<String>) {
+    let rel = "site/assets/data/search-index.json";
+    let path = site_dir.join("assets/data/search-index.json");
+    let raw = match fs::read_to_string(&path) {
+        Ok(raw) => raw,
+        Err(err) => {
+            errors.push(format!("cannot read {rel}: {err}"));
+            return;
+        }
+    };
+    check_no_legacy_site_refs(rel, &raw, errors);
+
+    let parsed: JsonValue = match serde_json::from_str(&raw) {
+        Ok(val) => val,
+        Err(err) => {
+            errors.push(format!("{rel} is invalid JSON: {err}"));
+            return;
+        }
+    };
+
+    for (lang, base_dir) in [
+        ("ja", site_dir.join("docs")),
+        ("en", site_dir.join("en/docs")),
+    ] {
+        let Some(entries) = parsed.get(lang).and_then(JsonValue::as_array) else {
+            errors.push(format!("{rel} missing `{lang}` array"));
+            continue;
+        };
+        if entries.is_empty() {
+            errors.push(format!("{rel} `{lang}` array is empty"));
+            continue;
+        }
+        for entry in entries {
+            let Some(href) = entry.get("href").and_then(JsonValue::as_str) else {
+                errors.push(format!("{rel} `{lang}` entry missing string `href`"));
+                continue;
+            };
+            let target = href.split('#').next().unwrap_or(href);
+            let resolved = normalize_lexical_path(&base_dir.join(target));
+            let exists = if target.ends_with('/') || resolved.is_dir() {
+                resolved.join("index.html").is_file()
+            } else {
+                resolved.is_file()
+            };
+            if !exists {
+                errors.push(format!(
+                    "{rel} `{lang}` entry has broken href `{href}` (resolved from {})",
+                    base_dir.display()
+                ));
+            }
+        }
+    }
+}
+
 fn check_site_html_links(
     site_dir: &Path,
     html_path: &Path,
@@ -1565,7 +1783,7 @@ fn check_site_html_links(
     errors: &mut Vec<String>,
 ) {
     let base_dir = html_path.parent().unwrap_or(site_dir);
-    for attr_prefix in ["href=\"", "src=\""] {
+    for attr_prefix in ["href=\"", "src=\"", "data-search-index=\""] {
         for raw_target in extract_attr_values(html, attr_prefix) {
             let target = raw_target.trim();
             if target == "#" {
@@ -2295,7 +2513,7 @@ mod tests {
         "assets/nsis/installer.nsi",
         "CHANGELOG.md",
         "README.md",
-        "README.ja.md",
+        "README.en.md",
         "CONTRIBUTING.md",
         "SECURITY.md",
         "AGENTS.md",
@@ -2360,7 +2578,8 @@ mod tests {
         let facts_json = render_doc_facts_json(root).unwrap();
         let site = root.join("site");
         fs::create_dir_all(site.join("docs")).unwrap();
-        fs::create_dir_all(site.join("ja/docs")).unwrap();
+        fs::create_dir_all(site.join("en/docs")).unwrap();
+        fs::create_dir_all(site.join("assets/data")).unwrap();
         fs::write(site.join(".nojekyll"), "").unwrap();
         fs::write(site.join("facts.json"), facts_json).unwrap();
         fs::write(
@@ -2404,6 +2623,8 @@ mod tests {
                 "# NomaYeah\n- **Version**: {ver}\n- **MSRV**: Rust {}\n- **MCP**: {total} tools\n\
                  - **Formats**: WAV / MP3 / OGG / FLAC\n\
                  - **Data override**: `{}`\n\
+                 - Home (JA): {SITE_BASE_URL}\n\
+                 - Home (EN): {SITE_BASE_URL}en/\n\
                  - Installer: NomaYeah_{ver}_x64-setup.exe\n",
                 facts.msrv.app, facts.data_paths.override_env
             ),
@@ -2413,7 +2634,10 @@ mod tests {
         fs::write(
             site.join("llms-full.txt"),
             format!(
-                "# NomaYeah Full Reference (v{ver})\n\n## Specs\n- Formats: WAV / MP3 / OGG / FLAC\n\
+                "# NomaYeah Full Reference (v{ver})\n\
+                 - Official Website (JA): {SITE_BASE_URL}\n\
+                 - Official Website (EN): {SITE_BASE_URL}en/\n\n\
+                 ## Specs\n- Formats: WAV / MP3 / OGG / FLAC\n\
                  - MSRV: Rust {} / xtask {}\n\
                  - Data: `{}` / `{}` / `{}` / `{}`\n\
                  - LGPL: mp3lame-encoder {enc_ver}, mp3lame-sys {sys_ver}\n\
@@ -2430,17 +2654,50 @@ mod tests {
         )
         .unwrap();
 
-        let home_html = format!(
-            "<!doctype html><html data-nomayeah-version=\"{ver}\">\
-             <script type=\"application/ld+json\">{{\"softwareVersion\":\"{ver}\"}}</script>\
-             <p>v{ver} WAV MP3 OGG FLAC .wav Rust {} {write_count} tools</p>\
+        let wrap_page = |lang: &str, logical_rel: &str, body: &str| -> String {
+            let suffix = site_page_url_suffix(logical_rel);
+            let ja_url = format!("{SITE_BASE_URL}{suffix}");
+            let en_url = format!("{SITE_BASE_URL}en/{suffix}");
+            let self_url = if lang == "en" { &en_url } else { &ja_url };
+            format!(
+                "<!doctype html><html lang=\"{lang}\" data-nomayeah-version=\"{ver}\"><head>\
+                 <link rel=\"canonical\" href=\"{self_url}\">\
+                 <link rel=\"alternate\" hreflang=\"ja\" href=\"{ja_url}\">\
+                 <link rel=\"alternate\" hreflang=\"en\" href=\"{en_url}\">\
+                 <link rel=\"alternate\" hreflang=\"x-default\" href=\"{ja_url}\">\
+                 <meta property=\"og:url\" content=\"{self_url}\">\
+                 </head><body>{body}</body></html>"
+            )
+        };
+
+        let home_body_ja = format!(
+            "<script type=\"application/ld+json\">{{\"softwareVersion\":\"{ver}\"}}</script>\
+             <p>v{ver} WAV MP3 OGG FLAC .wav Rust {} {write_count} ツール</p>\
              <a href=\"docs/mcp.html\">MCP</a>\
+             <a href=\"en/\">English</a>\
              <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/NomaYeah_{ver}_x64-setup.exe\">Download</a>\
-             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/v{ver}-lgpl-relink-kit.zip\">Relink Kit</a></html>",
+             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/v{ver}-lgpl-relink-kit.zip\">Relink Kit</a>",
             facts.msrv.app,
         );
-        fs::write(site.join("index.html"), &home_html).unwrap();
-        fs::write(site.join("ja/index.html"), &home_html).unwrap();
+        let home_body_en = format!(
+            "<script type=\"application/ld+json\">{{\"softwareVersion\":\"{ver}\"}}</script>\
+             <p>v{ver} WAV MP3 OGG FLAC .wav Rust {} {write_count} tools. Desktop GUI is Japanese only.</p>\
+             <a href=\"docs/mcp.html\">MCP</a>\
+             <a href=\"../\">日本語</a>\
+             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/NomaYeah_{ver}_x64-setup.exe\">Download</a>\
+             <a href=\"https://github.com/nayuengin/NomaYeah/releases/download/v{ver}/v{ver}-lgpl-relink-kit.zip\">Relink Kit</a>",
+            facts.msrv.app,
+        );
+        fs::write(
+            site.join("index.html"),
+            wrap_page("ja", "index.html", &home_body_ja),
+        )
+        .unwrap();
+        fs::write(
+            site.join("en/index.html"),
+            wrap_page("en", "index.html", &home_body_en),
+        )
+        .unwrap();
 
         let html_tools: String = facts
             .mcp
@@ -2460,19 +2717,33 @@ mod tests {
             .iter()
             .map(|p| format!("<li><code>{p}</code></li>"))
             .collect();
-        let mcp_html = format!(
-            "<!doctype html><html data-nomayeah-version=\"{ver}\">\
-             <p>{total} tools, {write_count} write tools, {res_count} Resources, {prompt_count} Prompts</p>\
+        let mcp_body_ja = format!(
+            "<input data-search-index=\"../assets/data/search-index.json\">\
+             <p>{total} ツール, {write_count} ツール, {res_count} Resources, {prompt_count} Prompts</p>\
              <p>.wav .mp3 .ogg .flac .png .jpg .jpeg .webp {}</p>\
-             <ul>{html_tools}{html_res}{html_prompts}</ul></html>",
+             <ul>{html_tools}{html_res}{html_prompts}</ul>",
             facts.data_paths.override_env
         );
-        fs::write(site.join("docs/mcp.html"), &mcp_html).unwrap();
-        fs::write(site.join("ja/docs/mcp.html"), &mcp_html).unwrap();
+        let mcp_body_en = format!(
+            "<input data-search-index=\"../../assets/data/search-index.json\">\
+             <p>{total} tools, {write_count} write tools, {res_count} Resources, {prompt_count} Prompts</p>\
+             <p>.wav .mp3 .ogg .flac .png .jpg .jpeg .webp {}</p>\
+             <ul>{html_tools}{html_res}{html_prompts}</ul>",
+            facts.data_paths.override_env
+        );
+        fs::write(
+            site.join("docs/mcp.html"),
+            wrap_page("ja", "docs/mcp.html", &mcp_body_ja),
+        )
+        .unwrap();
+        fs::write(
+            site.join("en/docs/mcp.html"),
+            wrap_page("en", "docs/mcp.html", &mcp_body_en),
+        )
+        .unwrap();
 
-        let install_html = format!(
-            "<!doctype html><html data-nomayeah-version=\"{ver}\">\
-             <p>Rust {} xtask {} {} {} {} {}</p></html>",
+        let install_body = format!(
+            "<p>Rust {} xtask {} {} {} {} {}</p>",
             facts.msrv.app,
             facts.msrv.xtask,
             facts.data_paths.override_env,
@@ -2480,33 +2751,65 @@ mod tests {
             facts.data_paths.ui_prefs_path,
             facts.data_paths.undo_dir,
         );
-        fs::write(site.join("docs/installation.html"), &install_html).unwrap();
+        fs::write(
+            site.join("docs/installation.html"),
+            wrap_page("ja", "docs/installation.html", &install_body),
+        )
+        .unwrap();
+        fs::write(
+            site.join("en/docs/installation.html"),
+            wrap_page("en", "docs/installation.html", &install_body),
+        )
+        .unwrap();
 
-        let wav_html = format!(
-            "<!doctype html><html data-nomayeah-version=\"{ver}\">\
-             <table><tr><td>0x0001</td><td>8</td></tr><tr><td>16</td><td>24</td></tr>\
-             <tr><td>0x0003</td><td>32</td><td>64</td></tr><tr><td>0xFFFE</td></tr></table></html>"
-        );
-        fs::write(site.join("docs/wav-preservation.html"), &wav_html).unwrap();
+        let wav_body = "<table><tr><td>0x0001</td><td>8</td></tr><tr><td>16</td><td>24</td></tr>\
+             <tr><td>0x0003</td><td>32</td><td>64</td></tr><tr><td>0xFFFE</td></tr></table>";
+        fs::write(
+            site.join("docs/wav-preservation.html"),
+            wrap_page("ja", "docs/wav-preservation.html", wav_body),
+        )
+        .unwrap();
+        fs::write(
+            site.join("en/docs/wav-preservation.html"),
+            wrap_page("en", "docs/wav-preservation.html", wav_body),
+        )
+        .unwrap();
 
-        let project_html = format!(
-            "<!doctype html><html data-nomayeah-version=\"{ver}\">\
-             <p>mp3lame-encoder {enc_ver} mp3lame-sys {sys_ver} Rust {} xtask {}</p></html>",
+        let project_body = format!(
+            "<p>mp3lame-encoder {enc_ver} mp3lame-sys {sys_ver} Rust {} xtask {}</p>",
             facts.msrv.app, facts.msrv.xtask,
         );
-        fs::write(site.join("docs/project.html"), &project_html).unwrap();
+        fs::write(
+            site.join("docs/project.html"),
+            wrap_page("ja", "docs/project.html", &project_body),
+        )
+        .unwrap();
+        fs::write(
+            site.join("en/docs/project.html"),
+            wrap_page("en", "docs/project.html", &project_body),
+        )
+        .unwrap();
+
+        fs::write(
+            site.join("assets/data/search-index.json"),
+            r#"{"ja":[{"title":"MCP","href":"mcp.html"}],"en":[{"title":"MCP","href":"mcp.html"}]}"#,
+        )
+        .unwrap();
 
         fs::write(
             site.join("sitemap.xml"),
             format!(
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset>\n\
-                 <url><loc>{SITE_BASE_URL}</loc></url>\n\
-                 <url><loc>{SITE_BASE_URL}ja/</loc></url>\n\
+                 <url><loc>{SITE_BASE_URL}</loc><xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{SITE_BASE_URL}\"/></url>\n\
+                 <url><loc>{SITE_BASE_URL}en/</loc></url>\n\
                  <url><loc>{SITE_BASE_URL}docs/mcp.html</loc></url>\n\
-                 <url><loc>{SITE_BASE_URL}ja/docs/mcp.html</loc></url>\n\
+                 <url><loc>{SITE_BASE_URL}en/docs/mcp.html</loc></url>\n\
                  <url><loc>{SITE_BASE_URL}docs/installation.html</loc></url>\n\
+                 <url><loc>{SITE_BASE_URL}en/docs/installation.html</loc></url>\n\
                  <url><loc>{SITE_BASE_URL}docs/wav-preservation.html</loc></url>\n\
+                 <url><loc>{SITE_BASE_URL}en/docs/wav-preservation.html</loc></url>\n\
                  <url><loc>{SITE_BASE_URL}docs/project.html</loc></url>\n\
+                 <url><loc>{SITE_BASE_URL}en/docs/project.html</loc></url>\n\
                  </urlset>\n"
             ),
         )
@@ -2566,18 +2869,18 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "README.md",
-            "**Current version**: `v1.4.1`",
-            "**Current version**: `v1.4.0`",
+            "**現行バージョン**: `v1.4.1`",
+            "**現行バージョン**: `v1.4.0`",
         );
         assert!(err.contains("README.md"), "got:\n{err}");
 
         let err = check_drift_after_replace(
             temp.path(),
-            "README.ja.md",
-            "**現行バージョン**: `v1.4.1`",
-            "**現行バージョン**: `v1.4.0`",
+            "README.en.md",
+            "**Current version**: `v1.4.1`",
+            "**Current version**: `v1.4.0`",
         );
-        assert!(err.contains("README.ja.md"), "got:\n{err}");
+        assert!(err.contains("README.en.md"), "got:\n{err}");
     }
 
     #[test]
@@ -2597,15 +2900,15 @@ mod tests {
 
         let err = check_drift_after_replace(
             temp.path(),
-            "README.md",
+            "README.en.md",
             "### Capabilities (18 tools, 3 resources, 3 prompts)",
             "### Capabilities (17 tools, 3 resources, 3 prompts)",
         );
-        assert!(err.contains("README.md missing heading"), "got:\n{err}");
+        assert!(err.contains("README.en.md missing heading"), "got:\n{err}");
 
         let err = check_drift_after_replace(
             temp.path(),
-            "README.ja.md",
+            "README.md",
             "`nomayeah_delete_preset`",
             "`nomayeah_delete_preset`, `nomayeah_bogus_tool`",
         );
@@ -2637,11 +2940,19 @@ mod tests {
 
         let err = check_drift_after_replace(
             temp.path(),
-            "README.md",
+            "README.en.md",
             "4-format batch conversion",
             "3-format batch conversion",
         );
         assert!(err.contains("4-format batch conversion"), "got:\n{err}");
+
+        let err = check_drift_after_replace(
+            temp.path(),
+            "README.md",
+            "4 形式の一括変換",
+            "3 形式の一括変換",
+        );
+        assert!(err.contains("4 形式の一括変換"), "got:\n{err}");
 
         let err = check_drift_after_replace(
             temp.path(),
@@ -2686,6 +2997,7 @@ mod tests {
         );
         assert!(
             err.contains("README.md MSRV mismatch")
+                && err.contains("README.en.md MSRV mismatch")
                 && err.contains("CONTRIBUTING.md MSRV mismatch")
                 && err.contains("AGENTS.md MSRV mismatch"),
             "got:\n{err}"
@@ -2879,6 +3191,136 @@ mod tests {
         );
         assert!(
             err.contains("sitemap.xml URLs") && err.contains("docs/project.html"),
+            "got:\n{err}"
+        );
+
+        let err = check_drift_after_replace(
+            temp.path(),
+            "site/en/docs/mcp.html",
+            "data-search-index=\"../../assets/data/search-index.json\"",
+            "data-search-index=\"../assets/data/search-index.json\"",
+        );
+        assert!(err.contains("broken local reference"), "got:\n{err}");
+
+        let err = check_drift_after_replace(
+            temp.path(),
+            "site/assets/data/search-index.json",
+            "\"href\":\"mcp.html\"",
+            "\"href\":\"missing.html\"",
+        );
+        assert!(err.contains("broken href `missing.html`"), "got:\n{err}");
+    }
+
+    #[test]
+    fn negative_locale_layout_and_seo_drift_fails() {
+        let temp = clone_fixture_repo();
+        populate_valid_site(temp.path());
+        check(temp.path()).expect("matching fixture must pass");
+
+        // 1. Legacy README.ja.md reintroduction must fail.
+        let legacy_readme = temp.path().join("README.ja.md");
+        fs::write(&legacy_readme, "# legacy\n").unwrap();
+        let err = check(temp.path()).unwrap_err();
+        fs::remove_file(&legacy_readme).unwrap();
+        assert!(err.contains("README.ja.md must not exist"), "got:\n{err}");
+
+        // 2. Legacy site/ja/ directory reintroduction must fail.
+        let legacy_site_ja = temp.path().join("site/ja");
+        fs::create_dir_all(&legacy_site_ja).unwrap();
+        let err = check(temp.path()).unwrap_err();
+        fs::remove_dir_all(&legacy_site_ja).unwrap();
+        assert!(err.contains("site/ja must not exist"), "got:\n{err}");
+
+        // 3. Missing Japanese-only GUI notice in README.en.md must fail.
+        let readme_en_path = temp.path().join("README.en.md");
+        let original_en = fs::read_to_string(&readme_en_path).unwrap();
+        fs::write(
+            &readme_en_path,
+            original_en
+                .replace("Japanese only", "localized")
+                .replace("Japanese-only", "localized"),
+        )
+        .unwrap();
+        let err = check(temp.path()).unwrap_err();
+        fs::write(&readme_en_path, original_en).unwrap();
+        assert!(
+            err.contains("README.en.md must state that the desktop GUI is Japanese-only"),
+            "got:\n{err}"
+        );
+
+        // 4. Wrong HTML lang attribute on root / en pages must fail.
+        let err = check_drift_after_replace(
+            temp.path(),
+            "site/index.html",
+            "<html lang=\"ja\"",
+            "<html lang=\"en\"",
+        );
+        assert!(
+            err.contains("must declare `<html lang=\"ja\"`"),
+            "got:\n{err}"
+        );
+
+        // 5. Wrong x-default hreflang pointing to /en/ must fail.
+        let err = check_drift_after_replace(
+            temp.path(),
+            "site/en/index.html",
+            "<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/\">",
+            "<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/en/\">",
+        );
+        assert!(
+            err.contains("missing expected locale/SEO tag"),
+            "got:\n{err}"
+        );
+
+        // 6. Missing Japanese-only GUI notice in site/en/index.html must fail.
+        let err = check_drift_after_replace(
+            temp.path(),
+            "site/en/index.html",
+            "Japanese only",
+            "multilingual",
+        );
+        assert!(
+            err.contains("site/en/index.html must state that the desktop GUI is Japanese-only"),
+            "got:\n{err}"
+        );
+
+        // 7. Unpaired single-language page must fail JA/EN parity check.
+        let extra = temp.path().join("site/docs/extra.html");
+        fs::write(
+            &extra,
+            "<!doctype html><html lang=\"ja\" data-nomayeah-version=\"1.4.1\"><head>\
+             <link rel=\"canonical\" href=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
+             <link rel=\"alternate\" hreflang=\"ja\" href=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
+             <link rel=\"alternate\" hreflang=\"en\" href=\"https://nayuengin.github.io/NomaYeah/en/docs/extra.html\">\
+             <link rel=\"alternate\" hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
+             <meta property=\"og:url\" content=\"https://nayuengin.github.io/NomaYeah/docs/extra.html\">\
+             </head><body></body></html>",
+        )
+        .unwrap();
+        let err = check(temp.path()).unwrap_err();
+        fs::remove_file(&extra).unwrap();
+        assert!(
+            err.contains("JA root pages vs site/en/ pages") && err.contains("docs/extra.html"),
+            "got:\n{err}"
+        );
+
+        // 8. Legacy /ja/ URL in llms.txt or sitemap.xml x-default pointing to /en/ must fail.
+        let err = check_drift_after_replace(
+            temp.path(),
+            "site/llms.txt",
+            "https://nayuengin.github.io/NomaYeah/en/",
+            "https://nayuengin.github.io/NomaYeah/ja/",
+        );
+        assert!(err.contains("legacy Japanese site URL"), "got:\n{err}");
+
+        let err = check_drift_after_replace(
+            temp.path(),
+            "site/sitemap.xml",
+            "hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/\"",
+            "hreflang=\"x-default\" href=\"https://nayuengin.github.io/NomaYeah/en/\"",
+        );
+        assert!(
+            err.contains("hreflang=\"x-default\"` must point to Japanese root URLs"),
             "got:\n{err}"
         );
     }

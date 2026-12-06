@@ -23,7 +23,7 @@ First open-source release of **NomaYeah** (`nayuengin/NomaYeah`), continuing fro
   - 18 `nomayeah_*` tools, 3 JSON resources (`nomayeah://capabilities`, `nomayeah://presets`, `nomayeah://history`), and 3 workflow prompts (`tag_album_folder`, `prepare_release_bundle`, `prepare_lightweight_ogg`).
   - Fail-closed allowlist root isolation (`--allow-dir` / `NOMAYEAH_ALLOWED_DIRS` / `--accept-client-roots`), `--read-only` double defense, and default `dry_run: true` two-phase `plan_id` commit.
 - **Open-source documentation & licensing kit**:
-  - Bilingual English (`README.md`) and Japanese (`README.ja.md`) documentation, standalone MCP reference (`docs/MCP_REFERENCE.md`), WAV preservation contract (`docs/WAV_PRESERVATION.md`), updated MSRV (`1.95` for app, `1.88` for `xtask`), GitHub Private Vulnerability Reporting policy (`SECURITY.md`), Code of Conduct contact (`CODE_OF_CONDUCT.md`), and audited `THIRD_PARTY_NOTICES.md`.
+  - Bilingual Japanese (`README.md`) and English (`README.en.md`) documentation, standalone MCP reference (`docs/MCP_REFERENCE.md`), WAV preservation contract (`docs/WAV_PRESERVATION.md`), updated MSRV (`1.95` for app, `1.88` for `xtask`), GitHub Private Vulnerability Reporting policy (`SECURITY.md`), Code of Conduct contact (`CODE_OF_CONDUCT.md`), and audited `THIRD_PARTY_NOTICES.md`.
 
 ### Known Limitations
 

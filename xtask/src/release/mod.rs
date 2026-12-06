@@ -1371,7 +1371,7 @@ mod tests {
         }
 
         let readme = read_repo_file(&root, "README.md");
-        let readme_ja = read_repo_file(&root, "README.ja.md");
+        let readme_en = read_repo_file(&root, "README.en.md");
         let agents = read_repo_file(&root, "AGENTS.md");
         let claude = root
             .join("CLAUDE.md")
@@ -1382,7 +1382,7 @@ mod tests {
         let relink = read_repo_file(&root, "docs/WINDOWS_RELINK.md");
         let troubleshooting = read_repo_file(&root, "docs/TROUBLESHOOTING.md");
 
-        for (label, doc) in [("README.md", &readme), ("README.ja.md", &readme_ja)] {
+        for (label, doc) in [("README.md", &readme), ("README.en.md", &readme_en)] {
             assert!(
                 doc.contains("https://github.com/nayuengin/NomaYeah/releases"),
                 "{label} must link to the public GitHub Releases page"
@@ -1403,7 +1403,7 @@ mod tests {
 
         let mut checked_docs: Vec<(&str, &str)> = vec![
             ("README.md", &readme),
-            ("README.ja.md", &readme_ja),
+            ("README.en.md", &readme_en),
             ("AGENTS.md", &agents),
             ("Cargo.toml", &cargo),
             ("deny.toml", &deny),

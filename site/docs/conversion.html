@@ -1,90 +1,90 @@
 <!DOCTYPE html>
-<html lang="en" data-nomayeah-version="1.4.1">
+<html lang="ja" data-nomayeah-version="1.4.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Silence Normalization &amp; 4-Format Export — NomaYeah Docs</title>
-<meta name="description" content="Lossless WAV silence trimming and padding, batch export to WAV, MP3, OGG Vorbis, and FLAC, real-time WASAPI A/B preview, no-clobber outputs, and C2PA controls.">
+<title>無音正規化と 4 形式変換 — NomaYeah ドキュメント</title>
+<meta name="description" content="NomaYeah の無劣化 WAV 無音正規化、WAV・MP3・OGG Vorbis・FLAC への一括書き出し、リアルタイム試聴と A/B 比較、no-clobber 出力と C2PA 切替の解説。">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
-<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
-<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/conversion.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/en/docs/conversion.html">
 <link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
 <link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="NomaYeah">
-<meta property="og:title" content="Silence Normalization &amp; 4-Format Export — NomaYeah Docs">
-<meta property="og:description" content="Lossless WAV silence trimming and padding, batch export to WAV, MP3, OGG Vorbis, and FLAC, real-time WASAPI A/B preview, no-clobber outputs, and C2PA controls.">
+<meta property="og:title" content="無音正規化と 4 形式変換 — NomaYeah ドキュメント">
+<meta property="og:description" content="NomaYeah の無劣化 WAV 無音正規化、WAV・MP3・OGG Vorbis・FLAC への一括書き出し、リアルタイム試聴と A/B 比較、no-clobber 出力と C2PA 切替の解説。">
 <meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/conversion.html">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta property="og:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Silence Normalization &amp; 4-Format Export — NomaYeah Docs">
-<meta name="twitter:description" content="Lossless WAV silence trimming and padding, batch export to WAV, MP3, OGG Vorbis, and FLAC, real-time WASAPI A/B preview, no-clobber outputs, and C2PA controls.">
+<meta name="twitter:title" content="無音正規化と 4 形式変換 — NomaYeah ドキュメント">
+<meta name="twitter:description" content="NomaYeah の無劣化 WAV 無音正規化、WAV・MP3・OGG Vorbis・FLAC への一括書き出し、リアルタイム試聴と A/B 比較、no-clobber 出力と C2PA 切替の解説。">
 <meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
-<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"Silence & 4-Format Export","item":"https://nayuengin.github.io/NomaYeah/docs/conversion.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Silence &amp; 4-Format Export","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/conversion.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"ばらばらな WAV の前後の無音をミリ秒単位で無劣化にそろえ、WAV・MP3・OGG Vorbis・FLAC へまとめて書き出せる Windows アプリ。タグとジャケットの直接編集や全 18 ツールのローカル MCP サーバーも同梱。","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"featureList":["WAV の前後無音を無劣化・バイト単位保持でミリ秒単位に正規化（8〜32-bit PCM・32/64-bit IEEE float）","WAV・MP3（LAME）・OGG Vorbis（aoTuV）・FLAC（flacenc）への 4 形式一括書き出し（元ファイル非変更・no-clobber）","WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集と 7 段階保存保護・ディスク Undo ジャーナル","変換出力・直接編集・ジャケット画像に対する構造判定ベースの C2PA 既定除去（温存切替可）","一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI）","ローカル MCP stdio サーバー nomayeah-mcp.exe（全 18 ツール・Fail-Closed 許可ルート・2 段階コミット）"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"ドキュメント","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"無音正規化と 4 形式変換","item":"https://nayuengin.github.io/NomaYeah/docs/conversion.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"無音正規化と 4 形式変換","inLanguage":"ja","url":"https://nayuengin.github.io/NomaYeah/docs/conversion.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
 </head>
 <body class="is-docs">
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#main">本文へ移動</a>
 
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
-    <nav class="site-nav" aria-label="Primary">
-      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+    <nav class="site-nav" aria-label="メイン">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">メニュー</button>
       <ul id="site-menu" class="site-menu" popover="auto">
-        <li><a href="../#trim">Features</a></li>
-        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="../#trim">機能</a></li>
+        <li><a href="./" aria-current="page">ドキュメント</a></li>
         <li><a href="mcp.html">MCP</a></li>
-        <li><a href="../#start">Get Started</a></li>
+        <li><a href="../#start">はじめかた</a></li>
         <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
       </ul>
     </nav>
-    <p class="lang"><a href="../ja/docs/conversion.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="conversion.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+    <p class="lang"><a href="conversion.html" aria-current="true" lang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="../en/docs/conversion.html" lang="en" hreflang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
   </div>
 </header>
 
 <div class="docs">
   <aside class="doc-side">
     <details open data-collapse-narrow>
-      <summary>Documentation menu</summary>
+      <summary>ドキュメントの目次</summary>
       <search class="doc-search-wrap">
-        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <label class="doc-search"><span>検索</span><input type="search" placeholder="ドキュメントを検索" aria-label="ドキュメントを検索" data-search-index="../assets/data/search-index.json"></label>
         <p class="doc-search-status" role="status" hidden></p>
         <ul class="doc-search-results" hidden></ul>
       </search>
-      <nav class="doc-nav" aria-label="Documentation">
-        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+      <nav class="doc-nav" aria-label="ドキュメント">
+        <p class="doc-nav-label" id="dn-start">はじめに</p>
         <ul aria-labelledby="dn-start">
-          <li><a href="./">Overview</a></li>
-          <li><a href="installation.html">Installation & Build</a></li>
+          <li><a href="./">ドキュメント概要</a></li>
+          <li><a href="installation.html">動作環境と導入</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <p class="doc-nav-label" id="dn-guide">ガイド</p>
         <ul aria-labelledby="dn-guide">
-          <li><a href="conversion.html" aria-current="page">Silence & 4-Format Export</a></li>
-          <li><a href="metadata.html">Direct Tag & Art Editing</a></li>
+          <li><a href="conversion.html" aria-current="page">無音正規化と 4 形式変換</a></li>
+          <li><a href="metadata.html">タグとジャケットの直接編集</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <p class="doc-nav-label" id="dn-ref">リファレンス</p>
         <ul aria-labelledby="dn-ref">
-          <li><a href="mcp.html">MCP Server</a></li>
-          <li><a href="wav-preservation.html">WAV Preservation</a></li>
-          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+          <li><a href="mcp.html">MCP サーバー</a></li>
+          <li><a href="wav-preservation.html">WAV の保全条件</a></li>
+          <li><a href="troubleshooting.html">トラブルシューティング</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <p class="doc-nav-label" id="dn-proj">プロジェクト</p>
         <ul aria-labelledby="dn-proj">
-          <li><a href="project.html">License & Support Policy</a></li>
+          <li><a href="project.html">ライセンスとサポート方針</a></li>
         </ul>
       </nav>
     </details>
@@ -93,107 +93,107 @@
   <main id="main" class="doc-main" tabindex="-1">
     <article>
       <header class="doc-head">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Guides</a></li><li aria-current="page">Silence & 4-Format Export</li></ol></nav>
-        <h1 id="top">Silence &amp; 4-Format Export</h1>
-        <p class="doc-lead">How the Convert workspace aligns uneven leading and trailing WAV silence to the millisecond and exports to WAV, MP3, OGG Vorbis, and FLAC in a single non-destructive pass.</p>
+        <nav class="crumbs" aria-label="パンくずリスト"><ol><li><a href="../">ホーム</a></li><li><a href="./">ガイド</a></li><li aria-current="page">無音正規化と 4 形式変換</li></ol></nav>
+        <h1 id="top">無音正規化と 4 形式変換</h1>
+        <p class="doc-lead">ばらついた WAV の冒頭と末尾の無音をミリ秒単位でそろえ、WAV・MP3・OGG Vorbis・FLAC の 4 形式へ 1 回の実行でまとめて書き出す変換ワークスペースの仕様です。</p>
         <dl class="facts">
-          <div><dt>Input</dt><dd>.wav only</dd></div>
-          <div><dt>Outputs</dt><dd>WAV / MP3 / OGG Vorbis / FLAC</dd></div>
-          <div><dt>Default margins</dt><dd>500 ms lead / 1000 ms tail</dd></div>
+          <div><dt>入力形式</dt><dd>.wav のみ</dd></div>
+          <div><dt>出力形式</dt><dd>WAV / MP3 / OGG Vorbis / FLAC</dd></div>
+          <div><dt>既定の無音長</dt><dd>冒頭 500 ms・末尾 1000 ms</dd></div>
         </dl>
       </header>
 
       <section aria-labelledby="silence">
-        <h2 id="silence">How silence normalization works</h2>
-        <p>NomaYeah scans from both ends of each track using windowed multi-channel RMS (default <span class="nw">10 ms</span> window, <span class="nw">-60 dBFS</span> threshold) to locate the first and last audible frames. Excess silence is trimmed to your target margin, and short silence is padded with exact zero samples.</p>
+        <h2 id="silence">無音正規化の仕組み</h2>
+        <p>曲の冒頭と末尾から一定幅のウィンドウ（既定 <span class="nw">10 ms</span>）で全チャンネル連結の RMS（dBFS、既定 <span class="nw">-60 dBFS</span>）を走査し、音が始まる位置と終わる位置を検出します。長すぎる無音は指定した長さに削り、足りない無音は形式に合ったゼロ値で補います。</p>
         <dl class="spec">
-          <div><dt>Byte-exact samples</dt><dd>For WAV output without fade-out, retained PCM and IEEE float samples are copied straight from the input byte slice with no resampling, bit-depth conversion, or re-encoding.</dd></div>
-          <div><dt>Silence zero bytes</dt><dd>8-bit integer PCM pads with unsigned offset-binary <code>0x80</code>; 16/24/32-bit PCM and 32/64-bit IEEE float pad with <code>0x00</code>.</dd></div>
-          <div><dt>Auto fade-out</dt><dd>Optional cosine² trailing fade-out attenuates only the fade tail smoothly.</dd></div>
-          <div><dt>RIFF chunks</dt><dd>When tags are untouched, all chunks outside <code>fmt </code>, <code>data</code>, and stripped C2PA are preserved byte-for-byte including odd-length <code>0x00</code> padding. See <a href="wav-preservation.html">WAV Preservation</a>.</dd></div>
+          <div><dt>サンプルの保持</dt><dd>フェードアウトを使わない WAV 出力では、残す区間の PCM・float サンプル列をリサンプリングもビット深度変換もせず、入力バイト列からそのまま切り出します。</dd></div>
+          <div><dt>無音のゼロ値</dt><dd>8-bit 整数 PCM は unsigned offset-binary の <code>0x80</code>、16／24／32-bit PCM および 32／64-bit IEEE float は <code>0x00</code> で埋めます。</dd></div>
+          <div><dt>自動フェードアウト</dt><dd>必要に応じて末尾へ cosine² 曲線による滑らかなフェードアウトを適用できます（フェード区間のみサンプルを減衰します）。</dd></div>
+          <div><dt>RIFF チャンク保持</dt><dd>タグを変更しない変換では、<code>fmt </code>・<code>data</code>・C2PA（既定除去）以外の全チャンクを順序と奇数長 <code>0x00</code> パディングごとバイト単位で保持します。詳細は <a href="wav-preservation.html">WAV の保全条件</a> を参照してください。</dd></div>
         </dl>
         <figure class="shot">
-          <img src="../assets/img/added-ink.webp" width="1920" height="1080" alt="NomaYeah Convert workspace (Japanese UI) showing silence ruler, output format checkboxes, and 12 queued tracks.">
-          <figcaption>Convert workspace (Japanese UI). Presets, silence ruler, and output formats sit on the left; queued tracks and per-track preview controls sit on the right.</figcaption>
+          <img src="../assets/img/added-ink.webp" width="1920" height="1080" alt="NomaYeah の変換画面。左パネルに用途プリセット、無音定規、4 形式の選択、右側に追加した 12 曲のトラックシートを表示。">
+          <figcaption>変換画面。左のパネルで無音の長さと出力形式を選び、右のトラックシートで各曲の長さや試聴を確認できます。</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="formats">
-        <h2 id="formats">4-format export specifications</h2>
-        <p>Every checked format is exported together in one run. Conversion accepts <code>.wav</code> inputs only and rejects symlinks or NTFS reparse points.</p>
+        <h2 id="formats">4 形式の出力仕様</h2>
+        <p>チェックを入れた出力形式へ 1 回の変換でまとめて書き出せます。入力は <code>.wav</code> のみ受け付け、symlink や NTFS reparse point は安全のため拒否します。</p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="formats">
           <table class="formats">
-            <thead><tr><th scope="col">Format</th><th scope="col">Encoder / defaults</th><th scope="col">Details &amp; limits</th></tr></thead>
+            <thead><tr><th scope="col">形式</th><th scope="col">エンコーダー／設定</th><th scope="col">仕様と注意点</th></tr></thead>
             <tbody>
-              <tr><th scope="row">WAV</th><td>Custom RIFF writer</td><td>8 / 16 / 24 / 32-bit integer PCM, 32 / 64-bit IEEE float, WAVE_FORMAT_EXTENSIBLE. Preserves non-<code>data</code> chunks byte-for-byte when tags are untouched.</td></tr>
-              <tr><th scope="row">MP3</th><td>LAME 3.100 (CBR / VBR)</td><td>Default CBR 128 kbps. Tags default to ID3v2.4 (UTF-8), with <span class="nw">ID3v2.3 (UTF-16)</span> selectable. Inputs above 48 kHz are resampled via <code>rubato</code>.</td></tr>
-              <tr><th scope="row">OGG <small>Vorbis</small></th><td>libvorbis (aoTuV / Lancer)</td><td>Quality q0–q10 (default q3) and optional mono downmix. Metadata embedding defaults to <code>None</code> for smaller files (<code>TextOnly</code> and <code>Full</code> available in Advanced settings).</td></tr>
-              <tr><th scope="row">FLAC</th><td>Pure-Rust <code>flacenc</code></td><td>Lossless compression for 8 / 16 / 24-bit integer PCM (up to 96 kHz, 8 ch). 32-bit PCM and 32/64-bit float inputs are explicitly rejected (<code>AppError::UnsupportedFormat</code>) to avoid silent quantization.</td></tr>
+              <tr><th scope="row">WAV</th><td>自作 RIFF ライタ</td><td>8／16／24／32-bit 整数 PCM、32／64-bit IEEE float、WAVE_FORMAT_EXTENSIBLE に対応。タグ未変更時は非 <code>data</code> チャンクをバイト単位で保持します。</td></tr>
+              <tr><th scope="row">MP3</th><td>LAME 3.100（CBR／VBR）</td><td>既定は CBR 128 kbps。タグは ID3v2.4（UTF-8）が既定で、<span class="nw">ID3v2.3（UTF-16）</span>も選べます。48 kHz を超える入力は <code>rubato</code> でリサンプリングします。</td></tr>
+              <tr><th scope="row">OGG <small>Vorbis</small></th><td>libvorbis（aoTuV/Lancer）</td><td>品質 q0〜q10（既定 q3）とモノラル化に対応。ファイル容量を抑えるため、変換時のタグ埋め込みは既定 <code>None</code> です（詳細設定からテキストのみ／ジャケット込みへ切替可）。</td></tr>
+              <tr><th scope="row">FLAC</th><td>純 Rust <code>flacenc</code></td><td>8／16／24-bit 整数 PCM（最大 96 kHz・8 ch）を無劣化で可逆圧縮します。32-bit 整数 PCM や 32／64-bit float 入力はサイレント量子化を避けるため明示エラー（<code>AppError::UnsupportedFormat</code>）にします。</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
       <section aria-labelledby="preview">
-        <h2 id="preview">Real-time preview &amp; A/B comparison</h2>
-        <p>Audition silence trimming, padding, and cosine² auto fade-out directly on a zero-temp-file virtual timeline before writing anything to disk (dedicated-thread WASAPI via <code>cpal</code> + <code>symphonia</code>).</p>
+        <h2 id="preview">リアルタイム試聴と A/B 比較</h2>
+        <p>変換を実行する前に、一時ファイルを作らない仮想タイムライン上で WAV の無音トリム・パディング・自動フェードアウトをそのまま聴いて確認できます（WASAPI <code>cpal</code>＋<code>symphonia</code>）。</p>
         <ul class="plain">
-          <li>Start or stop track playback with the row play button, <kbd>Ctrl</kbd>+<kbd>Space</kbd>, or <kbd>P</kbd>.</li>
-          <li>Press <kbd>B</kbd> to switch live between original and normalized silence boundaries.</li>
-          <li>After conversion finishes, compare the exported WAV, MP3, OGG, and FLAC files side by side.</li>
+          <li>各曲の再生ボタン、またはキーボードの <kbd>Ctrl</kbd>+<kbd>Space</kbd>／<kbd>P</kbd> で試聴を開始・停止します。</li>
+          <li><kbd>B</kbd> キーで変換前と変換後の無音境界を即座に A/B 切り替えできます。</li>
+          <li>変換完了後は、書き出した WAV・MP3・OGG・FLAC の 4 形式をそのまま聞き比べることもできます。</li>
         </ul>
         <figure class="shot">
-          <img src="../assets/img/done-ink.webp" width="1920" height="1080" alt="Completed conversion summary (Japanese UI) listing before and after silence durations for 12 tracks.">
-          <figcaption>Conversion completion view (Japanese UI), displaying before/after head and tail silence per track with quick links to edit output tags or open the output folder.</figcaption>
+          <img src="../assets/img/done-ink.webp" width="1920" height="1080" alt="12 曲の変換完了画面。各曲の冒頭無音と末尾無音の変化量と出力結果を表示。">
+          <figcaption>変換完了画面。各曲の冒頭・末尾の無音変化と書き出し結果を一覧でき、そのまま出力ファイルのタグ編集や出力先フォルダー表示へ移れます。</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="output">
-        <h2 id="output">Output folder &amp; no-clobber rules</h2>
-        <p>Conversion never alters source WAV files. Outputs are validated and created exclusively via <code>atomic::write_noclobber</code>.</p>
+        <h2 id="output">出力先と上書き防止</h2>
+        <p>変換モードは入力した元の WAV ファイルを一切変更しません。出力ファイルは安全検証のうえで新規ファイルとして書き出します（<code>atomic::write_noclobber</code>）。</p>
         <dl class="spec">
-          <div><dt>Destination folder</dt><dd>Defaults to the same folder as each input file, or a custom output folder chosen in Convert settings or the confirmation screen.</dd></div>
-          <div><dt>Filename suffix</dt><dd>Appends <code>.nomayeah</code> by default (e.g., <code>01_opening.nomayeah.wav</code>). Toggleable off, and format templates are also supported for output filenames.</dd></div>
-          <div><dt>Collision avoidance</dt><dd>Existing files are never overwritten; collisions automatically receive numbered suffixes such as <code>song (2).wav</code>.</dd></div>
-          <div><dt>Integrated tagging</dt><dd>Optionally stage tag and artwork patches for converted outputs and review planned filenames, tag diffs, and warnings via Review output… (<code>出力内容を確認…</code>).</dd></div>
+          <div><dt>出力先フォルダー</dt><dd>既定では各入力ファイルと同じフォルダーへ書き出します。変換設定パネルまたは「出力内容を確認…」画面から別の出力先フォルダーも選べます。</dd></div>
+          <div><dt>出力ファイル名</dt><dd>既定では <code>.nomayeah</code> サフィックス（例: <code>01_opening.nomayeah.wav</code>）を付けます。設定からオフにでき、書式テンプレートで出力名を決めることもできます。</dd></div>
+          <div><dt>同名衝突の回避</dt><dd>出力先に同名ファイルが既にあっても上書きせず、<code>song (2).wav</code> のように連番を付けて回避します。</dd></div>
+          <div><dt>変換時のタグ調整</dt><dd>「タグも整える」から変換後の出力ファイルだけにタグやジャケットをまとめて適用でき、実行前に「出力内容を確認…」画面で出力名・タグ変更・注意点を確認できます。</dd></div>
         </dl>
         <figure class="shot">
-          <img src="../assets/img/confirm-ink.webp" width="1920" height="1080" alt="Convert pre-run confirmation screen (Japanese UI) displaying planned filenames and empty-title warnings.">
-          <figcaption>Pre-run review screen (Japanese UI) for verifying destination folder, output filenames, shared tag patches, and warnings before execution.</figcaption>
+          <img src="../assets/img/confirm-ink.webp" width="1920" height="1080" alt="変換内容の確認画面。無音設定、出力先フォルダー、各曲の出力ファイル名と空欄タイトルの注意を表示。">
+          <figcaption>変換内容の確認画面。出力先・出力ファイル名・タグの共通変更・注意点を実行前に確認できます。</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="c2pa">
-        <h2 id="c2pa">C2PA stripping &amp; opt-out in Convert</h2>
-        <p>By default, conversion structurally strips C2PA provenance stores across WAV (RIFF <code>C2PA</code> and ID3 <code>GEOB</code>/<code>APIC</code>), MP3 ID3v2, OGG <code>METADATA_BLOCK_PICTURE</code>, FLAC <code>PICTURE</code>/leading ID3v2, and PNG <code>caBX</code> / JPEG APP11 JUMBF / WebP <code>C2PA</code> cover artwork.</p>
-        <aside class="note" aria-label="Preserving C2PA">
-          <p class="note-title">How to preserve C2PA during conversion</p>
-          <p>Open <strong>Advanced settings → Keep C2PA</strong> (<code>詳細設定 →「C2PA を残す」</code>; MCP <code>keep_c2pa: true</code>). ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed or encrypted ID3 frames are always left untouched rather than guessed at.</p>
+        <h2 id="c2pa">変換時の C2PA 除去と温存</h2>
+        <p>変換出力では、音声ファイルや埋め込みジャケットに含まれる C2PA の来歴情報を構造判定で既定除去します。対象は WAV の RIFF <code>C2PA</code> チャンクと <code>id3 </code> 内 <code>GEOB</code>／<code>APIC</code>、MP3 の ID3v2、OGG の <code>METADATA_BLOCK_PICTURE</code>、FLAC の <code>PICTURE</code>・先頭 ID3v2、および PNG <code>caBX</code>・JPEG APP11 JUMBF・WebP <code>C2PA</code> です。</p>
+        <aside class="note" aria-label="C2PA を残す設定">
+          <p class="note-title">C2PA を残したいときの切り替え</p>
+          <p>変換モードでは <strong>詳細設定 →「C2PA を残す」</strong> をオンにします（MCP では <code>keep_c2pa: true</code>）。なお ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化フレームは推測で書き換えずそのまま残します。</p>
         </aside>
       </section>
 
-      <nav class="pager" aria-label="Page navigation">
-        <a class="pager-prev" href="installation.html" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Installation & Build</span></a>
-        <a class="pager-next" href="metadata.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Direct Tag & Art Editing</span></a>
+      <nav class="pager" aria-label="前後のページ">
+        <a class="pager-prev" href="installation.html" rel="prev"><span class="pager-dir">前へ</span><span class="pager-title">動作環境と導入</span></a>
+        <a class="pager-next" href="metadata.html" rel="next"><span class="pager-dir">次へ</span><span class="pager-title">タグとジャケットの直接編集</span></a>
       </nav>
-      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">View source on GitHub</a></p>
+      <p class="doc-foot">最終更新 2026-12-06 ・ <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">GitHub で正本を見る</a></p>
     </article>
   </main>
 
   <nav class="toc" aria-labelledby="toc-label">
-    <p class="toc-label" id="toc-label">On this page</p>
+    <p class="toc-label" id="toc-label">このページの内容</p>
     <ol>
-      <li><a href="#silence">How silence normalization works</a></li>
-      <li><a href="#formats">4-format export specifications</a></li>
-      <li><a href="#preview">Real-time preview & A/B comparison</a></li>
-      <li><a href="#output">Output folder & no-clobber rules</a></li>
-      <li><a href="#c2pa">C2PA stripping & opt-out in Convert</a></li>
+      <li><a href="#silence">無音正規化の仕組み</a></li>
+      <li><a href="#formats">4 形式の出力仕様</a></li>
+      <li><a href="#preview">リアルタイム試聴と A/B 比較</a></li>
+      <li><a href="#output">出力先と上書き防止</a></li>
+      <li><a href="#c2pa">変換時の C2PA 除去と温存</a></li>
     </ol>
   </nav>
 </div>
 
 <footer class="site-footer">
-  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+  <div class="foot-grid"><p class="copyright">© nayuengin ・ MIT ライセンス</p></div>
 </footer>
 <script src="../assets/js/site.js" type="module"></script>
 </body>

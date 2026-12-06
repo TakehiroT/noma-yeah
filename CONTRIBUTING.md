@@ -4,7 +4,7 @@ Thank you for your interest in contributing to **NomaYeah** (`nayuengin/NomaYeah
 
 This repository is **operated and maintained by AI maintainers under the direction of the owner (`@nayuengin`)**. The AI maintainer charter, review standards, documentation synchronization rules, and authority boundaries are documented in [`AGENTS.md`](AGENTS.md). Human and AI-assisted contributions are both warmly welcome.
 
-初めての方は先に [`README.md`](./README.md)（日本語版: [`README.ja.md`](./README.ja.md)）と [`AGENTS.md`](./AGENTS.md) に目を通してください。非自明な設計判断の理由は [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)、既知のハマりどころは [`docs/TROUBLESHOOTING.md`](./docs/TROUBLESHOOTING.md)、音声処理・WAV 保全の契約は [`docs/WAV_PRESERVATION.md`](./docs/WAV_PRESERVATION.md)、MCP サーバー仕様は [`docs/MCP_REFERENCE.md`](./docs/MCP_REFERENCE.md) に集約されています。
+初めての方は先に [`README.md`](./README.md)（英語版: [`README.en.md`](./README.en.md)）と [`AGENTS.md`](./AGENTS.md) に目を通してください。非自明な設計判断の理由は [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)、既知のハマりどころは [`docs/TROUBLESHOOTING.md`](./docs/TROUBLESHOOTING.md)、音声処理・WAV 保全の契約は [`docs/WAV_PRESERVATION.md`](./docs/WAV_PRESERVATION.md)、MCP サーバー仕様は [`docs/MCP_REFERENCE.md`](./docs/MCP_REFERENCE.md) に集約されています。
 
 > **Cargo パッケージ名についての補足**: 製品名および配布バイナリ名は **NomaYeah**（`nomayeah.exe` / `nomayeah-mcp.exe`）ですが、`Cargo.toml` のパッケージ名（`wav-silence-normalizer`）とライブラリクレート名（`wav_silence_normalizer_lib`）は、Rust の import・Cargo `-p` 指定・既存 lockfile との互換性のため意図的に維持しています。
 
@@ -23,7 +23,7 @@ This repository is **operated and maintained by AI maintainers under the directi
 
 1. **Check or open an Issue**: Search existing issues first. For non-trivial changes, open a Bug Report or Feature Request so the AI maintainer (or `@nayuengin`) can triage and align on scope (`Status: Ready`).
 2. **Fork and branch**: Fork `nayuengin/NomaYeah` and create a descriptive branch from `main` (e.g., `fix/riff-pad-byte`, `feat/mcp-filter`). Direct pushes to `main` are prohibited.
-3. **Implement, synchronize docs, and test locally**: Follow [Development Environment Setup](#development-environment-setup) and keep user-facing documentation (`README.md`, `README.ja.md`, `docs/*`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, and `site/` when present) synchronized in the same PR.
+3. **Implement, synchronize docs, and test locally**: Follow [Development Environment Setup](#development-environment-setup) and keep user-facing documentation (`README.md`, `README.en.md`, `docs/*`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, and `site/` when present) synchronized in the same PR.
 4. **Run the full quality gate**: Run `cargo xtask verify` (all 11 gates) locally before opening your PR.
 5. **Open a Pull Request**: Use a Conventional Commits PR title and fill out every section of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md), including the verification checklist and the **AI Assistance Disclosure** section.
 6. **Automated checks & review**:
@@ -39,7 +39,7 @@ Use the structured forms under [Issues](https://github.com/nayuengin/NomaYeah/is
 
 - **Bug Report**: Provide reproduction steps, expected vs. actual behavior, NomaYeah version (`nomayeah-mcp.exe --version`), Windows version, installation method, sample audio details, and redacted logs.
 - **Feature Request**: Explain the concrete problem, proposed solution, and alternatives considered.
-- **Question / Usage Help**: Ask usage, build, or MCP integration questions after checking [`README.md`](README.md) ([日本語](README.ja.md)), [`docs/MCP_REFERENCE.md`](docs/MCP_REFERENCE.md), [`docs/WAV_PRESERVATION.md`](docs/WAV_PRESERVATION.md), and [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
+- **Question / Usage Help**: Ask usage, build, or MCP integration questions after checking [`README.md`](README.md) ([English](README.en.md)), [`docs/MCP_REFERENCE.md`](docs/MCP_REFERENCE.md), [`docs/WAV_PRESERVATION.md`](docs/WAV_PRESERVATION.md), and [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 - **Security vulnerabilities**: **Never** open a public issue. Follow [`SECURITY.md`](SECURITY.md) and submit a private report via [GitHub Private Vulnerability Reporting](https://github.com/nayuengin/NomaYeah/security/advisories/new).
 
 > [!CAUTION]
@@ -159,7 +159,7 @@ cargo xtask verify
    - **Non-destructive conversion (`write_noclobber`)** and **7-layer direct-edit safety** (`src/metadata/edit.rs`).
    - **MCP trust boundaries**: Fail-closed allowlist (`src/mcp/guard.rs`), `--read-only` double defense, default `dry_run: true` + one-time `plan_id` (`src/mcp/plans.rs`).
    - **`unsafe_code = "deny"`** (single approved LAME FFI site in `src/audio/mp3.rs`; `xtask/` is `forbid`) and **Rust-only stack policy**.
-3. **User-facing documentation synchronized in the same PR**: Any change affecting user-facing behavior, version, MCP tools/resources/prompts, supported formats, MSRV, persistent data paths, or runtime dependencies must update `README.md`, `README.ja.md`, `docs/*`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` (`cargo xtask notices`), and `site/` (when present) in the same PR.
+3. **User-facing documentation synchronized in the same PR**: Any change affecting user-facing behavior, version, MCP tools/resources/prompts, supported formats, MSRV, persistent data paths, or runtime dependencies must update `README.md`, `README.en.md`, `docs/*`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` (`cargo xtask notices`), and `site/` (when present) in the same PR.
 4. **UI visual verification**: UI changes must add `egui_kittest` tests and include verification from running `cargo run` (with synthetic demo data screenshots).
 5. **Focused diffs & Conventional Commits**: PR title follows Conventional Commits; link related issues with `Closes #NN`.
 

@@ -31,7 +31,7 @@ Run `cargo xtask verify` locally before opening this PR:
 - [ ] Manual check via `cargo run` completed (if UI / audio / file workflows changed)
 - [ ] Non-`data` RIFF chunk byte-exact preservation verified on sample WAVs (if audio or metadata code changed)
 - [ ] `THIRD_PARTY_NOTICES.md` regenerated via `cargo xtask notices` (if runtime dependencies in `Cargo.lock` changed)
-- [ ] **User-facing documentation synchronized in the same PR**: if behavior, version, MCP tools/resources/prompts, supported formats, MSRV, or persistent data paths changed, updated `README.md`, `README.ja.md`, `docs/*`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, and `site/` (when present) together
+- [ ] **User-facing documentation synchronized in the same PR**: if behavior, version, MCP tools/resources/prompts, supported formats, MSRV, or persistent data paths changed, updated `README.md`, `README.en.md`, `docs/*`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, and `site/` (when present) together
 
 ## Security & Core Invariants
 

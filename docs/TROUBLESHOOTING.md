@@ -129,7 +129,7 @@ uninstall し、cleanup にも失敗した場合は元の失敗と cleanup 失�
 
 ### `cargo xtask verify` が `docs-sync` または `third-party-notices` で失敗する
 
-**原因**: コード・`Cargo.toml`・`Cargo.lock` の変更に対し、対応する利用者向け文書（`README.md` / `README.ja.md` / `CHANGELOG.md` / `docs/MCP_REFERENCE.md` / `docs/WAV_PRESERVATION.md` / `docs/WINDOWS_RELINK.md` / `CONTRIBUTING.md` / `AGENTS.md` / `THIRD_PARTY_NOTICES.md` / 存在時は `site/`）または GitHub ラベル設定が未同期。
+**原因**: コード・`Cargo.toml`・`Cargo.lock` の変更に対し、対応する利用者向け文書（`README.md` / `README.en.md` / `CHANGELOG.md` / `docs/MCP_REFERENCE.md` / `docs/WAV_PRESERVATION.md` / `docs/WINDOWS_RELINK.md` / `CONTRIBUTING.md` / `AGENTS.md` / `THIRD_PARTY_NOTICES.md` / 存在時は `site/`）または GitHub ラベル設定が未同期。
 
 **対処**:
 

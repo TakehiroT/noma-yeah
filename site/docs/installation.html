@@ -1,90 +1,90 @@
 <!DOCTYPE html>
-<html lang="en" data-nomayeah-version="1.4.1">
+<html lang="ja" data-nomayeah-version="1.4.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Installation &amp; Build — NomaYeah Docs</title>
-<meta name="description" content="Supported Windows environment, GitHub Releases installer &amp; LGPL relink kit, building from source with Rust 1.95+, quickstart steps, and persistent data locations.">
+<title>動作環境と導入 — NomaYeah ドキュメント</title>
+<meta name="description" content="NomaYeah v1.4.1 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://nayuengin.github.io/NomaYeah/docs/installation.html">
-<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/docs/installation.html">
-<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/ja/docs/installation.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/docs/installation.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/en/docs/installation.html">
 <link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/installation.html">
 <link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="NomaYeah">
-<meta property="og:title" content="Installation &amp; Build — NomaYeah Docs">
-<meta property="og:description" content="Supported Windows environment, GitHub Releases installer &amp; LGPL relink kit, building from source with Rust 1.95+, quickstart steps, and persistent data locations.">
+<meta property="og:title" content="動作環境と導入 — NomaYeah ドキュメント">
+<meta property="og:description" content="NomaYeah v1.4.1 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
 <meta property="og:url" content="https://nayuengin.github.io/NomaYeah/docs/installation.html">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta property="og:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Installation &amp; Build — NomaYeah Docs">
-<meta name="twitter:description" content="Supported Windows environment, GitHub Releases installer &amp; LGPL relink kit, building from source with Rust 1.95+, quickstart steps, and persistent data locations.">
+<meta name="twitter:title" content="動作環境と導入 — NomaYeah ドキュメント">
+<meta name="twitter:description" content="NomaYeah v1.4.1 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
 <meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
-<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"Installation & Build","item":"https://nayuengin.github.io/NomaYeah/docs/installation.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Installation &amp; Build","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/docs/installation.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"ばらばらな WAV の前後の無音をミリ秒単位で無劣化にそろえ、WAV・MP3・OGG Vorbis・FLAC へまとめて書き出せる Windows アプリ。タグとジャケットの直接編集や全 18 ツールのローカル MCP サーバーも同梱。","url":"https://nayuengin.github.io/NomaYeah/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"featureList":["WAV の前後無音を無劣化・バイト単位保持でミリ秒単位に正規化（8〜32-bit PCM・32/64-bit IEEE float）","WAV・MP3（LAME）・OGG Vorbis（aoTuV）・FLAC（flacenc）への 4 形式一括書き出し（元ファイル非変更・no-clobber）","WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集と 7 段階保存保護・ディスク Undo ジャーナル","変換出力・直接編集・ジャケット画像に対する構造判定ベースの C2PA 既定除去（温存切替可）","一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI）","ローカル MCP stdio サーバー nomayeah-mcp.exe（全 18 ツール・Fail-Closed 許可ルート・2 段階コミット）"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://nayuengin.github.io/NomaYeah/"},{"@type":"ListItem","position":2,"name":"ドキュメント","item":"https://nayuengin.github.io/NomaYeah/docs/"},{"@type":"ListItem","position":3,"name":"動作環境と導入","item":"https://nayuengin.github.io/NomaYeah/docs/installation.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"動作環境と導入","inLanguage":"ja","url":"https://nayuengin.github.io/NomaYeah/docs/installation.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
 </head>
 <body class="is-docs">
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#main">本文へ移動</a>
 
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
-    <nav class="site-nav" aria-label="Primary">
-      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+    <nav class="site-nav" aria-label="メイン">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">メニュー</button>
       <ul id="site-menu" class="site-menu" popover="auto">
-        <li><a href="../#trim">Features</a></li>
-        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="../#trim">機能</a></li>
+        <li><a href="./" aria-current="page">ドキュメント</a></li>
         <li><a href="mcp.html">MCP</a></li>
-        <li><a href="../#start">Get Started</a></li>
+        <li><a href="../#start">はじめかた</a></li>
         <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
       </ul>
     </nav>
-    <p class="lang"><a href="../ja/docs/installation.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="installation.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+    <p class="lang"><a href="installation.html" aria-current="true" lang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="../en/docs/installation.html" lang="en" hreflang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
   </div>
 </header>
 
 <div class="docs">
   <aside class="doc-side">
     <details open data-collapse-narrow>
-      <summary>Documentation menu</summary>
+      <summary>ドキュメントの目次</summary>
       <search class="doc-search-wrap">
-        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../assets/data/search-index.json"></label>
+        <label class="doc-search"><span>検索</span><input type="search" placeholder="ドキュメントを検索" aria-label="ドキュメントを検索" data-search-index="../assets/data/search-index.json"></label>
         <p class="doc-search-status" role="status" hidden></p>
         <ul class="doc-search-results" hidden></ul>
       </search>
-      <nav class="doc-nav" aria-label="Documentation">
-        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+      <nav class="doc-nav" aria-label="ドキュメント">
+        <p class="doc-nav-label" id="dn-start">はじめに</p>
         <ul aria-labelledby="dn-start">
-          <li><a href="./">Overview</a></li>
-          <li><a href="installation.html" aria-current="page">Installation & Build</a></li>
+          <li><a href="./">ドキュメント概要</a></li>
+          <li><a href="installation.html" aria-current="page">動作環境と導入</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <p class="doc-nav-label" id="dn-guide">ガイド</p>
         <ul aria-labelledby="dn-guide">
-          <li><a href="conversion.html">Silence & 4-Format Export</a></li>
-          <li><a href="metadata.html">Direct Tag & Art Editing</a></li>
+          <li><a href="conversion.html">無音正規化と 4 形式変換</a></li>
+          <li><a href="metadata.html">タグとジャケットの直接編集</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <p class="doc-nav-label" id="dn-ref">リファレンス</p>
         <ul aria-labelledby="dn-ref">
-          <li><a href="mcp.html">MCP Server</a></li>
-          <li><a href="wav-preservation.html">WAV Preservation</a></li>
-          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+          <li><a href="mcp.html">MCP サーバー</a></li>
+          <li><a href="wav-preservation.html">WAV の保全条件</a></li>
+          <li><a href="troubleshooting.html">トラブルシューティング</a></li>
         </ul>
-        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <p class="doc-nav-label" id="dn-proj">プロジェクト</p>
         <ul aria-labelledby="dn-proj">
-          <li><a href="project.html">License & Support Policy</a></li>
+          <li><a href="project.html">ライセンスとサポート方針</a></li>
         </ul>
       </nav>
     </details>
@@ -93,118 +93,118 @@
   <main id="main" class="doc-main" tabindex="-1">
     <article>
       <header class="doc-head">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Getting Started</a></li><li aria-current="page">Installation & Build</li></ol></nav>
-        <h1 id="top">Installation &amp; Build</h1>
-        <p class="doc-lead">Requirements for running NomaYeah on Windows, planned GitHub Releases assets, building both executables from source, and where presets and Undo history are stored.</p>
+        <nav class="crumbs" aria-label="パンくずリスト"><ol><li><a href="../">ホーム</a></li><li><a href="./">はじめに</a></li><li aria-current="page">動作環境と導入</li></ol></nav>
+        <h1 id="top">動作環境と導入</h1>
+        <p class="doc-lead">NomaYeah を Windows で動かすための前提環境、GitHub Releases の配布構成、ソースからのビルド手順、および設定・履歴の保存先をまとめています。</p>
         <dl class="facts">
-          <div><dt>OS</dt><dd>Windows 10/11 (x64)</dd></div>
-          <div><dt>MSRV</dt><dd>Rust 1.95 (xtask 1.88)</dd></div>
-          <div><dt>Binaries</dt><dd><span class="nw">nomayeah.exe</span> / <span class="nw">nomayeah-mcp.exe</span></dd></div>
+          <div><dt>対応 OS</dt><dd>Windows 10/11（x64）</dd></div>
+          <div><dt>MSRV</dt><dd>Rust 1.95（xtask は 1.88）</dd></div>
+          <div><dt>同梱バイナリ</dt><dd><span class="nw">nomayeah.exe</span> / <span class="nw">nomayeah-mcp.exe</span></dd></div>
         </dl>
       </header>
 
       <section aria-labelledby="env">
-        <h2 id="env">Supported environment</h2>
+        <h2 id="env">対応環境</h2>
         <dl class="spec">
-          <div><dt>OS</dt><dd>Windows 10 (22H2 or later) / Windows 11 (x64). Non-Windows operating systems are outside the support scope.</dd></div>
-          <div><dt>Graphics (GUI)</dt><dd>OpenGL 2.0 or higher driver (native <code>eframe</code> / <code>glow</code> rendering; no WebView2 required). If unavailable, <code>nomayeah.exe</code> displays a native error dialog on launch.</dd></div>
-          <div><dt>Fonts (GUI)</dt><dd>Standard Windows UI fonts (<code>Segoe UI</code> and <code>Yu Gothic UI</code>, falling back to <code>Meiryo UI</code>). Fonts are loaded from Windows at runtime rather than bundled.</dd></div>
-          <div><dt>Network</dt><dd>Strictly local execution — zero telemetry, no update checker, and no HTTP listener.</dd></div>
+          <div><dt>OS</dt><dd>Windows 10（22H2 以降）／Windows 11（x64）。Windows 以外の OS はサポート対象外です。</dd></div>
+          <div><dt>グラフィックス</dt><dd>OpenGL 2.0 以上に対応したドライバー（GUI は <code>eframe</code> / <code>glow</code> 描画で、WebView2 は不要です）。不足時は起動時にネイティブダイアログで案内します。</dd></div>
+          <div><dt>フォント</dt><dd>Windows 標準フォント（<code>Segoe UI</code> と <code>Yu Gothic UI</code>、なければ <code>Meiryo UI</code>）。フォント本体は同梱せず、実行時に OS から読み込みます。</dd></div>
+          <div><dt>ネットワーク</dt><dd>完全ローカル実行です。テレメトリ送信、自動更新通信、HTTP リスナーはありません。</dd></div>
         </dl>
       </section>
 
       <section aria-labelledby="releases">
-        <h2 id="releases">Downloads &amp; release assets</h2>
-        <p>The current version is <code>v1.4.1</code>. Once binary distribution starts, each <code>v&lt;version&gt;</code> tag on <a href="https://github.com/nayuengin/NomaYeah/releases" rel="noopener noreferrer">GitHub Releases</a> ships two matching assets:</p>
+        <h2 id="releases">入手方法と配布物</h2>
+        <p>現行バージョンは <code>v1.4.1</code> です。バイナリ配布の開始後は、<a href="https://github.com/nayuengin/NomaYeah/releases" rel="noopener noreferrer">GitHub Releases</a> の各 <code>v&lt;version&gt;</code> タグへ次の 2 資産を公開します。</p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="releases">
           <table>
-            <thead><tr><th scope="col">Asset</th><th scope="col">Contents</th></tr></thead>
+            <thead><tr><th scope="col">資産名</th><th scope="col">内容</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><code>NomaYeah_1.4.1_x64-setup.exe</code></th><td>Per-user (<code>currentUser</code>) Windows NSIS installer. Installs <code class="nw">nomayeah.exe</code>, <code class="nw">nomayeah-mcp.exe</code>, and 7 legal documents under <code>legal/</code> into <code class="nw">%LOCALAPPDATA%\NomaYeah\</code> by default.</td></tr>
-              <tr><th scope="row"><code>v1.4.1-lgpl-relink-kit.zip</code></th><td>Complete application source for the exact tag, LGPL crates and LAME 3.100 source, license texts, Windows relinking guide, and SHA-256 manifest.</td></tr>
+              <tr><th scope="row"><code>NomaYeah_1.4.1_x64-setup.exe</code></th><td>ユーザー単位（<code>currentUser</code>）の Windows NSIS インストーラー。既定で <code class="nw">%LOCALAPPDATA%\NomaYeah\</code> へ GUI（<code class="nw">nomayeah.exe</code>）、MCP サーバー（<code class="nw">nomayeah-mcp.exe</code>）、および <code>legal/</code> 7 文書を配置します。</td></tr>
+              <tr><th scope="row"><code>v1.4.1-lgpl-relink-kit.zip</code></th><td>同じリリースタグの完全なアプリソース、LGPL クレートと LAME 3.100 ソース、ライセンス本文、Windows 再リンク手順、SHA-256 manifest をまとめた再リンクキットです。</td></tr>
             </tbody>
           </table>
         </div>
-        <aside class="note" aria-label="Before prebuilt installers are published">
-          <p class="note-title">Build from source until installers are live</p>
-          <p>Until prebuilt installers appear on GitHub Releases, compile <code class="nw">nomayeah.exe</code> and <code class="nw">nomayeah-mcp.exe</code> locally using the steps below. Published releases are never pruned so past recipients can always retrieve their matching LGPL relink kit.</p>
+        <aside class="note" aria-label="バイナリ公開前の利用方法">
+          <p class="note-title">インストーラー公開前はソースからビルド</p>
+          <p>バイナリの配布開始前は、下の「ソースからのビルド」手順で <code class="nw">nomayeah.exe</code> と <code class="nw">nomayeah-mcp.exe</code> をビルドして利用できます。過去版の再リンク権を保つため、公開済み Release の自動削除は行いません。</p>
         </aside>
       </section>
 
       <section aria-labelledby="build">
-        <h2 id="build">Building from source</h2>
-        <p>Compiling the Rust binaries, bundled C audio codecs (LAME, libvorbis, libogg), and Windows icon/version resources (<code>rc.exe</code>) requires:</p>
+        <h2 id="build">ソースからのビルド</h2>
+        <p>Rust 本体と C 音声コーデック（LAME・libvorbis・libogg）および Windows リソース埋め込み（<code>rc.exe</code>）のため、次の環境が必要です。</p>
         <dl class="spec">
-          <div><dt>Rust</dt><dd><strong>1.95 or later</strong> stable (<code>x86_64-pc-windows-msvc</code>) via <code>rustup default stable</code>. The standalone dev tooling crate <code>xtask/</code> requires Rust <strong>1.88+</strong>.</dd></div>
-          <div><dt>Build tools</dt><dd>Visual Studio Build Tools 2022 with the C++ desktop workload and Windows SDK (required for bundled C codecs and <code>build.rs</code> calling <code>rc.exe</code>).</dd></div>
-          <div><dt>Optional tools</dt><dd><code>cargo-deny</code> (<code>cargo install --locked cargo-deny</code>) for <code>cargo xtask verify</code>; <code>cargo-packager</code> (<code>cargo install --locked cargo-packager</code>) only when building the NSIS installer with <code>cargo xtask bundle</code>.</dd></div>
+          <div><dt>Rust</dt><dd><strong>1.95 以降</strong> の stable（<code>x86_64-pc-windows-msvc</code>）。<code>rustup default stable</code> で導入します。開発ツール <code>xtask/</code> 単体は <strong>1.88 以上</strong> です。</dd></div>
+          <div><dt>ビルドツール</dt><dd>Visual Studio Build Tools 2022（「C++ によるデスクトップ開発」および Windows SDK）。同梱 C コーデックのコンパイルと <code>build.rs</code> のアイコン・バージョン埋め込みに必須です。</dd></div>
+          <div><dt>任意の検証ツール</dt><dd>品質ゲート <code>cargo xtask verify</code> には <code>cargo-deny</code>（<code>cargo install --locked cargo-deny</code>）、NSIS インストーラー生成 <code>cargo xtask bundle</code> には <code>cargo-packager</code>（<code>cargo install --locked cargo-packager</code>）が必要です。</dd></div>
         </dl>
         <div class="code" data-lang="shell">
-          <div class="code-bar"><span class="code-lang">PowerShell</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-install-build" aria-label="Copy build and verify commands"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
-          <pre tabindex="0" role="region" aria-label="Build and verification commands"><code id="code-install-build">git clone https://github.com/nayuengin/NomaYeah.git
+          <div class="code-bar"><span class="code-lang">PowerShell</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-install-build" aria-label="ビルドと検証のコマンドをコピー"><span class="copy-label">コピー</span></button><span class="tip" role="status"></span></span></div>
+          <pre tabindex="0" role="region" aria-label="ビルドと検証のコマンド"><code id="code-install-build">git clone https://github.com/nayuengin/NomaYeah.git
 cd NomaYeah
 
-# Enable local git hooks (once per clone)
+# git フックを有効化（clone ごとに初回のみ）
 cargo xtask install-hooks
 
-# Build GUI (nomayeah.exe) and MCP server (nomayeah-mcp.exe)
+# GUI（nomayeah.exe）と MCP サーバー（nomayeah-mcp.exe）をビルド
 cargo build --release --locked
 
-# Run GUI / local MCP stdio server / all 11 quality gates
+# 開発ビルドで GUI・MCP サーバーを起動 / 全 11 品質ゲートを一括実行
 cargo run
 cargo run --bin nomayeah-mcp -- --allow-dir &lt;dir&gt;
 cargo xtask verify</code></pre>
         </div>
-        <p class="fine">For pathless distribution binaries with automated host-path, static-CRT, and bare-PDB auditing, run <code>cargo xtask dist-build</code> (or <code>cargo xtask bundle</code> for the NSIS installer).</p>
+        <p class="fine">配布用バイナリの生成と個人パス・静的 CRT・ベア PDB の自動監査には <code>cargo xtask dist-build</code>（およびインストーラー同梱の <code>cargo xtask bundle</code>）を使います。</p>
       </section>
 
       <section aria-labelledby="quickstart">
-        <h2 id="quickstart">Quickstart: your first conversion</h2>
+        <h2 id="quickstart">最初の変換までの手順</h2>
         <ol class="steps">
-          <li><strong>Launch NomaYeah</strong><span>Start <code>nomayeah.exe</code>. It opens directly in the Convert (<code>変換</code>) workspace.</span></li>
-          <li><strong>Add WAV files</strong><span>Drag and drop <code>.wav</code> files into the window or click Add WAV (<code>WAV を追加</code>).</span></li>
-          <li><strong>Configure silence &amp; formats</strong><span>Choose a preset or adjust leading/trailing silence (defaults: <span class="nw">500 ms</span> lead, <span class="nw">1000 ms</span> tail) and check any combination of WAV, MP3, OGG, and FLAC. Click a track's play button (<kbd>Ctrl</kbd>+<kbd>Space</kbd> or <kbd>P</kbd>) and press <kbd>B</kbd> to audition before/after silence.</span></li>
-          <li><strong>Start conversion</strong><span>Click Start Conversion (<code>変換を開始</code>), or Review output… (<code>出力内容を確認…</code>) to inspect output filenames and tag diffs first. Original WAV files are never altered.</span></li>
+          <li><strong>NomaYeah を起動する</strong><span><code>nomayeah.exe</code> を開きます。既定で「変換」ワークスペースが表示されます。</span></li>
+          <li><strong>WAV ファイルを追加する</strong><span>整えたい <code>.wav</code> ファイルを変換画面へドラッグ＆ドロップするか、「WAV を追加」から選択します。</span></li>
+          <li><strong>無音長と出力形式を決める</strong><span>用途プリセットを選ぶか、冒頭・末尾の無音長（既定は冒頭 <span class="nw">500 ms</span>・末尾 <span class="nw">1000 ms</span>）と出力形式（WAV・MP3・OGG・FLAC）にチェックを入れます。曲ごとの再生ボタン（<kbd>Ctrl</kbd>+<kbd>Space</kbd> または <kbd>P</kbd>）で試聴でき、<kbd>B</kbd> キーで変換前後を切り替えられます。</span></li>
+          <li><strong>変換を実行する</strong><span>「変換を開始」を押します。出力ファイル名やタグの差分を事前に見直したいときは「出力内容を確認…」から実行できます。元の WAV は一切変更されません。</span></li>
         </ol>
       </section>
 
       <section aria-labelledby="data-paths">
-        <h2 id="data-paths">Persistent data locations</h2>
-        <p>The application identifier is <code>io.github.nayuengin.nomayeah</code>. Persistent files live under your Windows profile and can all be redirected under a single root via <code>NOMAYEAH_DATA_DIR</code>.</p>
+        <h2 id="data-paths">設定と履歴の保存先</h2>
+        <p>アプリ識別子は <code>io.github.nayuengin.nomayeah</code> です。永続データは Windows のユーザープロファイル配下へ保存され、環境変数 <code>NOMAYEAH_DATA_DIR</code> でルートフォルダーをまとめて変更できます。</p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="data-paths">
           <table class="paths">
-            <thead><tr><th scope="col">Data</th><th scope="col">Default path</th><th scope="col">Notes</th></tr></thead>
+            <thead><tr><th scope="col">データ</th><th scope="col">既定の保存先</th><th scope="col">備考</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Presets (GUI &amp; MCP)</th><td class="path-cell"><code>%APPDATA%\nayuengin\NomaYeah\presets.json</code></td><td data-label="Notes">Override root via <code class="nw">NOMAYEAH_DATA_DIR</code></td></tr>
-              <tr><th scope="row">UI &amp; playback prefs</th><td class="path-cell"><code>%APPDATA%\nayuengin\NomaYeah\ui_prefs.json</code></td><td data-label="Notes">Override root via <code class="nw">NOMAYEAH_DATA_DIR</code></td></tr>
-              <tr><th scope="row">Direct-edit Undo journal</th><td class="path-cell"><code>%LOCALAPPDATA%\nayuengin\NomaYeah\undo\</code></td><td data-label="Notes">Override root via <code class="nw">NOMAYEAH_DATA_DIR</code> (GC cap: 20 batches / 500 MiB)</td></tr>
+              <tr><th scope="row">プリセット（GUI / MCP 共有）</th><td class="path-cell"><code>%APPDATA%\nayuengin\NomaYeah\presets.json</code></td><td data-label="備考">環境変数 <code class="nw">NOMAYEAH_DATA_DIR</code> で<span class="nw">上書き可</span></td></tr>
+              <tr><th scope="row">UI 表示・試聴設定</th><td class="path-cell"><code>%APPDATA%\nayuengin\NomaYeah\ui_prefs.json</code></td><td data-label="備考">環境変数 <code class="nw">NOMAYEAH_DATA_DIR</code> で<span class="nw">上書き可</span></td></tr>
+              <tr><th scope="row">直接編集 Undo ジャーナル</th><td class="path-cell"><code>%LOCALAPPDATA%\nayuengin\NomaYeah\undo\</code></td><td data-label="備考">環境変数 <code class="nw">NOMAYEAH_DATA_DIR</code> で<span class="nw">上書き可</span>（直近 20 バッチ / 500 MiB 上限 GC）</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <nav class="pager" aria-label="Page navigation">
-        <a class="pager-prev" href="./" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Overview</span></a>
-        <a class="pager-next" href="conversion.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">Silence & 4-Format Export</span></a>
+      <nav class="pager" aria-label="前後のページ">
+        <a class="pager-prev" href="./" rel="prev"><span class="pager-dir">前へ</span><span class="pager-title">ドキュメント概要</span></a>
+        <a class="pager-next" href="conversion.html" rel="next"><span class="pager-dir">次へ</span><span class="pager-title">無音正規化と 4 形式変換</span></a>
       </nav>
-      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">View source on GitHub</a></p>
+      <p class="doc-foot">最終更新 2026-12-06 ・ <a href="https://github.com/nayuengin/NomaYeah/blob/main/README.md" rel="noopener noreferrer">GitHub で正本を見る</a></p>
     </article>
   </main>
 
   <nav class="toc" aria-labelledby="toc-label">
-    <p class="toc-label" id="toc-label">On this page</p>
+    <p class="toc-label" id="toc-label">このページの内容</p>
     <ol>
-      <li><a href="#env">Supported environment</a></li>
-      <li><a href="#releases">Downloads & release assets</a></li>
-      <li><a href="#build">Building from source</a></li>
-      <li><a href="#quickstart">Quickstart: your first conversion</a></li>
-      <li><a href="#data-paths">Persistent data locations</a></li>
+      <li><a href="#env">対応環境</a></li>
+      <li><a href="#releases">入手方法と配布物</a></li>
+      <li><a href="#build">ソースからのビルド</a></li>
+      <li><a href="#quickstart">最初の変換までの手順</a></li>
+      <li><a href="#data-paths">設定と履歴の保存先</a></li>
     </ol>
   </nav>
 </div>
 
 <footer class="site-footer">
-  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+  <div class="foot-grid"><p class="copyright">© nayuengin ・ MIT ライセンス</p></div>
 </footer>
 <script src="../assets/js/site.js" type="module"></script>
 </body>

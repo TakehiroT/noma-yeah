@@ -63,7 +63,7 @@ v1 は Tauri 2 + React（WebView2）だった。v2 で画面も Rust の egui �
 5. `cargo xtask installer-smoke`（NSIS の silent install / 2 バイナリおよび `legal/` 7 文書同梱確認 / 両バイナリの PE バージョン照合 / MCP `--version`・stdio `initialize` ハンドシェイク確認 / GUI 6 秒起動生存 / silent uninstall と残骸消去確認）
 6. `cargo xtask collect-assets`（2 資産収集: NSIS インストーラー + LGPL relink kit ZIP）、draft GitHub Release 作成、`sync-assets prepare`、upload、`sync-assets verify`（name / size / SHA-256 照合）、draft 公開
 
-バージョンの正本はルート `Cargo.toml` の 1 ファイル（release 準備 PR で `Cargo.lock`・`CHANGELOG.md`・`README.md`・`README.ja.md`・および存在時は `site/` と同時更新し、`docs-sync` ゲートで機械検証する）。
+バージョンの正本はルート `Cargo.toml` の 1 ファイル（release 準備 PR で `Cargo.lock`・`CHANGELOG.md`・`README.md`・`README.en.md`・および存在時は `site/` と同時更新し、`docs-sync` ゲートで機械検証する）。
 コマンドは `Cargo.toml` / `Cargo.lock` / `vX.Y.Z` tag の一致を検査し、自動修正はしない。版変更と公開を分離することで、
 意図しない tag / release の生成を防ぐ。公開先は origin と一致する承認済み公開リポジトリ `nayuengin/NomaYeah`（`PUBLIC`）に限定し、
 remote tag と default branch が HEAD を含むことも検査する。既存の公開済み Release は変更・削除せず、
@@ -170,7 +170,7 @@ package.json と pnpm を v2 で削除した。開発ツールは `cargo xtask` 
 
 ## 10. ドキュメントの言語方針
 
-- トップレベルの入口は英語の [`README.md`](../README.md) を主とし、日本語版 [`README.ja.md`](../README.ja.md) と相互リンクする
+- トップレベルの入口は日本語の [`README.md`](../README.md) を主とし（GUI が日本語のみのため、ドキュメントサイトもルート＝日本語・`/en/`＝英語で統一）、英語版 [`README.en.md`](../README.en.md) と相互リンクする
 - `docs/`・`CONTRIBUTING.md`・`SECURITY.md`・`CODE_OF_CONDUCT.md` は日本語メンテナを中心に運用するため日本語で保守する（`CHANGELOG.md`・`THIRD_PARTY_NOTICES.md`・`docs/MUTATION_TESTING.md` は英語）
 - ソースコードのコメントとコミットメッセージは英語で統一する
 

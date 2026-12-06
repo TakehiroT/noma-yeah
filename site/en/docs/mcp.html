@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-nomayeah-version="1.4.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP Server (nomayeah-mcp) — NomaYeah Docs</title>
+<meta name="description" content="Reference for the bundled local MCP stdio server nomayeah-mcp: CLI flags, Fail-Closed allowlist roots, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, and structured error codes.">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nayuengin.github.io/NomaYeah/en/docs/mcp.html">
+<link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/NomaYeah/docs/mcp.html">
+<link rel="alternate" hreflang="en" href="https://nayuengin.github.io/NomaYeah/en/docs/mcp.html">
+<link rel="alternate" hreflang="x-default" href="https://nayuengin.github.io/NomaYeah/docs/mcp.html">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="../../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NomaYeah">
+<meta property="og:title" content="MCP Server (nomayeah-mcp) — NomaYeah Docs">
+<meta property="og:description" content="Reference for the bundled local MCP stdio server nomayeah-mcp: CLI flags, Fail-Closed allowlist roots, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, and structured error codes.">
+<meta property="og:url" content="https://nayuengin.github.io/NomaYeah/en/docs/mcp.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MCP Server (nomayeah-mcp) — NomaYeah Docs">
+<meta name="twitter:description" content="Reference for the bundled local MCP stdio server nomayeah-mcp: CLI flags, Fail-Closed allowlist roots, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, and structured error codes.">
+<meta name="twitter:image" content="https://nayuengin.github.io/NomaYeah/assets/og-image.png">
+<meta name="twitter:image:alt" content="NomaYeah — Lossless WAV silence normalizer, 4-format batch exporter, tag editor, and local MCP server for Windows">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/NomaYeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"Native Windows desktop app for lossless WAV silence normalization, 4-format batch export (WAV / MP3 / OGG Vorbis / FLAC), direct tag & cover artwork editing, and a bundled 18-tool local MCP stdio server.","url":"https://nayuengin.github.io/NomaYeah/en/","downloadUrl":"https://github.com/nayuengin/NomaYeah/releases","installUrl":"https://nayuengin.github.io/NomaYeah/en/docs/installation.html","sameAs":["https://github.com/nayuengin/NomaYeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/NomaYeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lossless WAV silence trimming and padding preserving non-data RIFF chunks byte-for-byte (8–32-bit PCM, 32/64-bit IEEE float)","4-format batch export to WAV, MP3 (LAME), OGG Vorbis (aoTuV), and FLAC (pure-Rust flacenc) without modifying source WAVs","Direct metadata and multi-artwork editing across WAV/MP3/OGG/FLAC with 7-layer save protection and persistent disk Undo journal","Structural C2PA provenance stripping by default across audio containers and artwork, with explicit opt-out controls","Zero-temp-file virtual timeline preview playback and 4-format A/B comparison via WASAPI","Bundled local MCP stdio server nomayeah-mcp.exe (18 tools, Fail-Closed allowlist roots, two-phase plan_id commits)"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nayuengin.github.io/NomaYeah/en/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://nayuengin.github.io/NomaYeah/en/docs/"},{"@type":"ListItem","position":3,"name":"MCP Server","item":"https://nayuengin.github.io/NomaYeah/en/docs/mcp.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server (nomayeah-mcp)","inLanguage":"en","url":"https://nayuengin.github.io/NomaYeah/en/docs/mcp.html","image":"https://nayuengin.github.io/NomaYeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/NomaYeah/#software"}}</script>
+</head>
+<body class="is-docs">
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="28" height="28"><span>NomaYeah</span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a href="../#trim">Features</a></li>
+        <li><a href="./" aria-current="page">Docs</a></li>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="../#start">Get Started</a></li>
+        <li><a href="https://github.com/nayuengin/NomaYeah" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </nav>
+    <p class="lang"><a href="../../docs/mcp.html" lang="ja" hreflang="ja" aria-label="日本語"><span class="l-long">日本語</span><span class="l-short" aria-hidden="true">JA</span></a><span class="lang-sep" aria-hidden="true">/</span><a href="mcp.html" aria-current="true" lang="en" aria-label="English"><span class="l-long">English</span><span class="l-short" aria-hidden="true">EN</span></a></p>
+  </div>
+</header>
+
+<div class="docs">
+  <aside class="doc-side">
+    <details open data-collapse-narrow>
+      <summary>Documentation menu</summary>
+      <search class="doc-search-wrap">
+        <label class="doc-search"><span>Search</span><input type="search" placeholder="Search docs" aria-label="Search docs" data-search-index="../../assets/data/search-index.json"></label>
+        <p class="doc-search-status" role="status" hidden></p>
+        <ul class="doc-search-results" hidden></ul>
+      </search>
+      <nav class="doc-nav" aria-label="Documentation">
+        <p class="doc-nav-label" id="dn-start">Getting Started</p>
+        <ul aria-labelledby="dn-start">
+          <li><a href="./">Overview</a></li>
+          <li><a href="installation.html">Installation & Build</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-guide">Guides</p>
+        <ul aria-labelledby="dn-guide">
+          <li><a href="conversion.html">Silence & 4-Format Export</a></li>
+          <li><a href="metadata.html">Direct Tag & Art Editing</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-ref">Reference</p>
+        <ul aria-labelledby="dn-ref">
+          <li><a href="mcp.html" aria-current="page">MCP Server</a></li>
+          <li><a href="wav-preservation.html">WAV Preservation</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <p class="doc-nav-label" id="dn-proj">Project</p>
+        <ul aria-labelledby="dn-proj">
+          <li><a href="project.html">License & Support Policy</a></li>
+        </ul>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="main" class="doc-main" tabindex="-1">
+    <article>
+      <header class="doc-head">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">Home</a></li><li><a href="./">Reference</a></li><li aria-current="page">MCP Server</li></ol></nav>
+        <h1 id="top">MCP Server <span class="nw">(nomayeah-mcp)</span></h1>
+        <p class="doc-lead">Reference for the bundled local MCP stdio server <code>nomayeah-mcp.exe</code>. It invokes the same Rust library as the GUI so AI agents and MCP clients can inspect files, edit tags and artwork, normalize and convert WAVs to 4 formats, and undo saved batches safely.</p>
+        <dl class="facts">
+          <div><dt>Version</dt><dd>v1.4.1</dd></div>
+          <div><dt>Transport</dt><dd>stdio</dd></div>
+          <div><dt>Surface</dt><dd>18 tools · <span class="nw">3 Resources</span> · <span class="nw">3 Prompts</span></dd></div>
+        </dl>
+      </header>
+
+      <aside class="note" aria-label="Out-of-scope GUI features">
+        <p class="note-title">Features intentionally outside MCP scope</p>
+        <p>Live speaker preview playback / A/B listening and revealing files in Windows Explorer are GUI-only interactions.</p>
+      </aside>
+
+      <section aria-labelledby="launch">
+        <h2 id="launch">Launch &amp; CLI options</h2>
+        <p>Transport is MCP stdio (<code>rmcp</code> <code>transport-io</code>). <code>stdout</code> carries JSON-RPC frames exclusively; all diagnostic logs go to <code>stderr</code>.</p>
+        <div class="code" data-lang="text">
+          <div class="code-bar"><span class="code-lang">text</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-usage" aria-label="Copy launch syntax"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
+          <pre tabindex="0" role="region" aria-label="CLI usage syntax"><code id="code-usage">nomayeah-mcp [OPTIONS]</code></pre>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="launch">
+          <table>
+            <thead><tr><th scope="col">Option / Env var</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>--allow-dir &lt;PATH&gt;</code></th><td>Absolute path of a directory allowed for file operations. Repeatable.</td></tr>
+              <tr><th scope="row"><code>--accept-client-roots</code></th><td>Accept local directories offered by the MCP client via <code>roots/list</code> (<code>file://</code> only; UNC and remote hosts rejected).</td></tr>
+              <tr><th scope="row"><code>--read-only</code></th><td>Read-only mode. Removes all 12 write tools from <code>tools/list</code> and rejects direct calls with <code>read_only_mode</code>.</td></tr>
+              <tr><th scope="row"><code>--plan-ttl-secs &lt;SECS&gt;</code></th><td>Lifetime of one-time <code>plan_id</code> tokens. Default <span class="nw"><code>900</code> s</span> (range <code>1</code>–<code>86400</code>).</td></tr>
+              <tr><th scope="row"><code>-V</code> / <code>--version</code></th><td>Print version and exit (<code>-h</code> / <code>--help</code> prints CLI help).</td></tr>
+              <tr><th scope="row"><code>NOMAYEAH_ALLOWED_DIRS</code></th><td>List of allowed root directories (<code>;</code>-delimited on Windows). Combinable with <code>--allow-dir</code>.</td></tr>
+              <tr><th scope="row"><code>NOMAYEAH_DATA_DIR</code></th><td>Override the default root directory for shared presets and the Undo journal.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="client">
+        <h2 id="client">Client configuration</h2>
+        <p>When installed via the NSIS installer, <code>nomayeah-mcp.exe</code> resides under <code>%LOCALAPPDATA%\NomaYeah\</code> by default. For source builds, point to <code>target\release\nomayeah-mcp.exe</code>.</p>
+        <div class="code" data-lang="json">
+          <div class="code-bar"><span class="code-lang">json</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-client" aria-label="Copy client JSON configuration"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
+          <pre tabindex="0" role="region" aria-label="MCP client JSON configuration"><code id="code-client">{
+  "mcpServers": {
+    "nomayeah": {
+      "command": "C:\\Users\\&lt;user&gt;\\AppData\\Local\\NomaYeah\\nomayeah-mcp.exe",
+      "args": [
+        "--allow-dir", "D:\\Audio\\Masters",
+        "--allow-dir", "D:\\Audio\\Releases"
+      ]
+    }
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <section aria-labelledby="security">
+        <h2 id="security">Security boundaries</h2>
+        <aside class="note" data-kind="warn" aria-label="Fail-Closed">
+          <p class="note-title">All operations refused when no allowed folder is set</p>
+          <p>When none of <code>--allow-dir</code>, <code>NOMAYEAH_ALLOWED_DIRS</code>, or <code>--accept-client-roots</code> is configured, every file operation — including reads — fails with <code>allowed_roots_not_configured</code> (Fail-Closed).</p>
+        </aside>
+        <dl class="spec">
+          <div><dt>Path guard</dt><dd>Every path argument must be absolute. Paths with <code>..</code> or any symlink / NTFS junction along the parent chain from an allowed root are rejected.</dd></div>
+          <div><dt>Formats</dt><dd>Audio: <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, <code>.flac</code> (conversion input is <code>.wav</code> only). Artwork: <code>.png</code>, <code>.jpg</code> / <code>.jpeg</code>, <code>.webp</code>.</dd></div>
+          <div><dt>Size limits</dt><dd>Up to 1,000 files per batch (100 for <code>nomayeah_read_metadata</code>; 500 per page / 10,000 scan limit for <code>nomayeah_list_files</code>). Artwork max 32 MiB, 16,384 px edge, <span class="nw">64 MP</span>. Regex compile limit 1 MiB.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="commit">
+        <h2 id="commit">Two-phase commit</h2>
+        <p>Tools that modify existing files default to <code>dry_run: true</code> and apply changes in three steps:</p>
+        <ol class="steps">
+          <li><strong>Dry-run plan</strong><span>Call the tool with <code>dry_run: true</code> to compute diffs and receive a one-time <code>plan_id</code> binding exact targets, edits, and <code>FileRevision</code> tokens (default TTL 15 minutes, max 32 LRU).</span></li>
+          <li><strong>Review diffs</strong><span>Inspect returned field changes, warnings, and explicit C2PA removal locations.</span></li>
+          <li><strong>Commit</strong><span>Pass <code>plan_id</code> to <code>nomayeah_apply_plan</code> to execute optimistic lock check, temp write + self-verification, atomic replace, and disk Undo journaling.</span></li>
+        </ol>
+        <p class="fine">Non-destructive no-clobber tools (<code>nomayeah_convert_audio</code> and <code>nomayeah_extract_artwork</code>) can execute in one call. Single-file simple tag edits also permit <code>dry_run: false</code> when <code>expected_revision</code> is explicitly supplied.</p>
+      </section>
+
+      <section aria-labelledby="tools">
+        <h2 id="tools">Tool reference</h2>
+        <p>All 18 tools (6 read-only, 12 write) declare <code>outputSchema</code> and <code>ToolAnnotations</code>, returning both typed JSON (<code>structuredContent</code>) and a human-readable summary (<code>content</code>).</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tools">
+          <table class="tools">
+            <thead><tr><th scope="col">Category</th><th scope="col" class="num">Count</th><th scope="col">Tools</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Discovery &amp; read</th><td class="num" data-label="Count">3</td><td><code>nomayeah_list_files</code><code>nomayeah_read_metadata</code><code>nomayeah_inspect_artwork</code></td></tr>
+              <tr><th scope="row">Tag edit &amp; rename</th><td class="num" data-label="Count">3</td><td><code>nomayeah_edit_metadata</code><code>nomayeah_transform_tags</code><code>nomayeah_rename_from_tags</code></td></tr>
+              <tr><th scope="row">Cover artwork</th><td class="num" data-label="Count">4</td><td><code>nomayeah_set_artwork</code><code>nomayeah_remove_artwork</code><code>nomayeah_optimize_artwork</code><code>nomayeah_extract_artwork</code></td></tr>
+              <tr><th scope="row">Normalize &amp; convert</th><td class="num" data-label="Count">2</td><td><code>nomayeah_plan_convert</code><code>nomayeah_convert_audio</code></td></tr>
+              <tr><th scope="row">Plan, history &amp; presets</th><td class="num" data-label="Count">6</td><td><code>nomayeah_apply_plan</code><code>nomayeah_list_history</code><code>nomayeah_undo_batch</code><code>nomayeah_list_presets</code><code>nomayeah_save_preset</code><code>nomayeah_delete_preset</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="resources-prompts">
+        <h2 id="resources-prompts">Resources &amp; Prompts</h2>
+        <h3>Resources (3, application/json)</h3>
+        <dl class="spec spec-wide">
+          <div><dt><code>nomayeah://capabilities</code></dt><dd>Server version, active allowed roots, <code>read_only</code> flag, supported formats, defaults, safety limits, tag mapping table, template grammar, and commit contract.</dd></div>
+          <div><dt><code>nomayeah://presets</code></dt><dd>Built-in and user presets shared with the GUI (<code>presets.json</code>).</dd></div>
+          <div><dt><code>nomayeah://history</code></dt><dd>Up to 20 recent direct-edit batches recorded in the persistent Undo journal.</dd></div>
+        </dl>
+        <h3>Prompts (3)</h3>
+        <dl class="spec spec-wide">
+          <div><dt><code>tag_album_folder</code></dt><dd>End-to-end album tagging flow: scan folder, show <code>dry_run: true</code> diffs, commit via <code>nomayeah_apply_plan</code>, and report <code>batch_id</code>.</dd></div>
+          <div><dt><code>prepare_release_bundle</code></dt><dd>Plan WAV silence normalization, artwork optimization (with C2PA strip), tagging, and WAV/MP3/FLAC export.</dd></div>
+          <div><dt><code>prepare_lightweight_ogg</code></dt><dd>Plan silence normalization, C2PA removal, and tag-free lightweight OGG Vorbis conversion.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="errors">
+        <h2 id="errors">Structured error codes</h2>
+        <p>Tool execution errors return <code>is_error: true</code> with structured JSON (<code>code</code>, <code>stage</code>, <code>retryable</code>, <code>suggestion</code>) rather than raw JSON-RPC protocol errors.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="errors">
+          <table>
+            <thead><tr><th scope="col"><code>code</code></th><th scope="col">Retryable</th><th scope="col">Cause</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>allowed_roots_not_configured</code></th><td data-label="Retryable">No</td><td>File operation invoked with zero allowed roots configured</td></tr>
+              <tr><th scope="row"><code>path_outside_allowed_roots</code></th><td data-label="Retryable">No</td><td>Path outside allowed roots, relative path, or symlink / junction traversal</td></tr>
+              <tr><th scope="row"><code>read_only_mode</code></th><td data-label="Retryable">No</td><td>Write tool called while running with <code>--read-only</code></td></tr>
+              <tr><th scope="row"><code>plan_required</code></th><td data-label="Retryable">No</td><td><code>dry_run: false</code> passed to an operation requiring a <code>plan_id</code></td></tr>
+              <tr><th scope="row"><code>plan_not_found</code> / <code>plan_expired</code></th><td data-label="Retryable">No</td><td>Unknown, already-consumed, or expired <code>plan_id</code></td></tr>
+              <tr><th scope="row"><code>stale_file</code></th><td data-label="Retryable">No</td><td>External process modified the file after planning</td></tr>
+              <tr><th scope="row"><code>file_locked</code></th><td data-label="Retryable">Yes</td><td>Another application currently holds a lock on the file</td></tr>
+              <tr><th scope="row"><code>verification_failed</code></th><td data-label="Retryable">No</td><td>Post-write temp file verification failed (original file untouched)</td></tr>
+              <tr><th scope="row"><code>rename_conflict</code></th><td data-label="Retryable">No</td><td>Target collision, Windows reserved name, or 240 UTF-16 char limit</td></tr>
+              <tr><th scope="row"><code>invalid_template</code> / <code>invalid_argument</code></th><td data-label="Retryable">No</td><td>Template syntax error, unknown function, invalid argument, or regex error</td></tr>
+              <tr><th scope="row"><code>unsupported_image_format</code> / <code>image_too_large</code></th><td data-label="Retryable">No</td><td>Unsupported image format or 32 MiB / 16,384 px / <span class="nw">64 MP</span> limit exceeded</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="workflow">
+        <h2 id="workflow">Example workflow</h2>
+        <p>Normalize silence, optimize cover art (stripping C2PA), apply tags, and export WAV, MP3, and FLAC from master WAV files:</p>
+        <ol class="steps">
+          <li><strong>List WAV masters</strong><span>Call <code>nomayeah_list_files({ "dir": "D:\\Audio\\Masters\\EP01", "formats": ["wav"] })</code>.</span></li>
+          <li><strong>Plan conversion</strong><span>Call <code>nomayeah_plan_convert</code> with the JSON below and review the planned paths, tag diffs, and C2PA notices.</span></li>
+          <li><strong>Apply plan</strong><span>Call <code>nomayeah_apply_plan({ "plan_id": "&lt;returned plan_id&gt;" })</code>. Source WAVs remain unmodified.</span></li>
+        </ol>
+        <div class="code" data-lang="json">
+          <div class="code-bar"><span class="code-lang">json</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-workflow" aria-label="Copy conversion plan JSON"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
+          <pre tabindex="0" role="region" aria-label="nomayeah_plan_convert arguments example"><code id="code-workflow">{
+  "inputs": ["D:\\Audio\\Masters\\EP01\\01 - Opening.wav"],
+  "formats": ["wav", "mp3", "flac"],
+  "normalize": { "enabled": true, "head_ms": 500, "tail_ms": 1000 },
+  "keep_c2pa": false,
+  "metadata_patch": {
+    "album": { "op": "set", "value": "Winter EP" },
+    "artist": { "op": "set", "value": "Example Artist" },
+    "date": { "op": "set", "value": "2026" },
+    "pictures": {
+      "op": "replace_front",
+      "image": { "path": "D:\\Audio\\Masters\\EP01\\cover.png" },
+      "optimize": {
+        "max_dimension": 1400,
+        "target_format": "jpeg",
+        "jpeg_quality": 90
+      }
+    }
+  },
+  "transform_actions": [
+    { "type": "filename_to_tag", "pattern": "%track% - %title%" },
+    { "type": "auto_number", "set_total": true }
+  ]
+}</code></pre>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Page navigation">
+        <a class="pager-prev" href="metadata.html" rel="prev"><span class="pager-dir">Previous</span><span class="pager-title">Direct Tag & Art Editing</span></a>
+        <a class="pager-next" href="wav-preservation.html" rel="next"><span class="pager-dir">Next</span><span class="pager-title">WAV Preservation</span></a>
+      </nav>
+      <p class="doc-foot">Last updated 2026-12-06 · <a href="https://github.com/nayuengin/NomaYeah/blob/main/docs/MCP_REFERENCE.md" rel="noopener noreferrer">View source on GitHub</a></p>
+    </article>
+  </main>
+
+  <nav class="toc" aria-labelledby="toc-label">
+    <p class="toc-label" id="toc-label">On this page</p>
+    <ol>
+      <li><a href="#launch">Launch & CLI options</a></li>
+      <li><a href="#client">Client configuration</a></li>
+      <li><a href="#security">Security boundaries</a></li>
+      <li><a href="#commit">Two-phase commit</a></li>
+      <li><a href="#tools">Tool reference</a></li>
+      <li><a href="#resources-prompts">Resources & Prompts</a></li>
+      <li><a href="#errors">Structured error codes</a></li>
+      <li><a href="#workflow">Example workflow</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer class="site-footer">
+  <div class="foot-grid"><p class="copyright">© nayuengin · MIT License</p></div>
+</footer>
+<script src="../../assets/js/site.js" type="module"></script>
+</body>
+</html>
