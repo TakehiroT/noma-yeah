@@ -1061,7 +1061,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `audioadapter` | `5.0.0` | `MIT OR Apache-2.0` | <https://github.com/HEnquist/audioadapter-rs> |
 | `audioadapter-buffers` | `5.2.0` | `MIT OR Apache-2.0` | <https://github.com/HEnquist/audioadapter-buffers-rs> |
 | `audioadapter-sample` | `5.2.0` | `MIT OR Apache-2.0` | <https://github.com/HEnquist/audioadapter-sample-rs> |
-| `base64` | `0.22.1` | `MIT OR Apache-2.0` | <https://github.com/marshallpierce/rust-base64> |
+| `base64` | `0.23.1` | `MIT OR Apache-2.0` | <https://github.com/marshallpierce/rust-base64> |
 | `bitflags` | `2.13.2` | `MIT OR Apache-2.0` | <https://github.com/bitflags/bitflags> |
 | `block-buffer` | `0.10.4` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/utils> |
 | `block-buffer` | `0.12.1` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/utils> |
@@ -4013,12 +4013,12 @@ END OF TERMS AND CONDITIONS
 
 Applies to:
 
-- `base64 0.22.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `base64 0.23.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 The MIT License (MIT)
 
-Copyright (c) 2015 Alice Maz
+Copyright (c) 2025 Alice Maz, Marshall Pierce
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
