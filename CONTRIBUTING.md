@@ -12,7 +12,7 @@ This repository is **operated and maintained by AI maintainers under the directi
 
 ## Support Policy & Project Scope
 
-- **Supported versions**: Latest `main` and the latest 3 GitHub Releases (`1.4.1`+). Older releases remain archived for LGPL relink kit availability without active support.
+- **Supported versions**: Latest `main` and the latest 3 GitHub Releases (`1.4.2`+). Older releases remain archived for LGPL relink kit availability without active support.
 - **No SLA**: Issue triage and PR review are best-effort with no guaranteed turnaround time.
 - **Target scope**: Windows 10 (22H2+) / Windows 11 (x64), native Rust `egui` GUI (`nomayeah.exe`), and local MCP stdio server (`nomayeah-mcp.exe`). Requests outside this scope (other OSes, WebView/JS frontends) may be discussed in Issues, though implementation is not guaranteed.
 - **When to open an Issue first**: Small bug fixes, test improvements, and documentation fixes can be submitted directly as a PR. For new features, audio/metadata format additions, MCP schema changes, or architectural changes, please open an Issue first to align on design (`Status: Ready`).

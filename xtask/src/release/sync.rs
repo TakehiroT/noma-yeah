@@ -649,8 +649,8 @@ mod tests {
 
     #[test]
     fn validate_repo_and_tag_rejects_retired_tag_prefix() {
-        validate_repo_and_tag("nayuengin/noma-yeah", "v1.4.1").unwrap();
-        let err = validate_repo_and_tag("nayuengin/noma-yeah", "wav-silence-normalizer-v1.4.1")
+        validate_repo_and_tag("nayuengin/noma-yeah", "v1.4.2").unwrap();
+        let err = validate_repo_and_tag("nayuengin/noma-yeah", "wav-silence-normalizer-v1.4.2")
             .unwrap_err();
         assert!(err.contains("unsupported format"), "{err}");
     }
@@ -1059,7 +1059,7 @@ mod tests {
                 "--repo",
                 "nayuengin/noma-yeah",
                 "--tag",
-                "v1.4.1",
+                "v1.4.2",
                 "--release-id",
                 "123",
             ],
@@ -1068,7 +1068,7 @@ mod tests {
         .unwrap();
         assert_eq!(parsed.action, SyncAction::Verify);
         assert_eq!(parsed.repo, "nayuengin/noma-yeah");
-        assert_eq!(parsed.tag, "v1.4.1");
+        assert_eq!(parsed.tag, "v1.4.2");
         assert_eq!(parsed.release_id, Some(123));
         assert_eq!(parsed.asset_dir, root.join("release-assets"));
 

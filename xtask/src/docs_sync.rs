@@ -2849,7 +2849,7 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "Cargo.lock",
-            "name = \"wav-silence-normalizer\"\nversion = \"1.4.1\"",
+            "name = \"wav-silence-normalizer\"\nversion = \"1.4.2\"",
             "name = \"wav-silence-normalizer\"\nversion = \"1.4.0\"",
         );
         assert!(err.contains("Cargo.lock"), "got:\n{err}");
@@ -2863,13 +2863,13 @@ mod tests {
         assert!(err.contains("assets/nsis/installer.nsi"), "got:\n{err}");
 
         let err =
-            check_drift_after_replace(temp.path(), "CHANGELOG.md", "## [1.4.1]", "## [1.4.0]");
+            check_drift_after_replace(temp.path(), "CHANGELOG.md", "## [1.4.2]", "## [1.4.0]");
         assert!(err.contains("CHANGELOG.md"), "got:\n{err}");
 
         let err = check_drift_after_replace(
             temp.path(),
             "README.md",
-            "**現行バージョン**: `v1.4.1`",
+            "**現行バージョン**: `v1.4.2`",
             "**現行バージョン**: `v1.4.0`",
         );
         assert!(err.contains("README.md"), "got:\n{err}");
@@ -2877,7 +2877,7 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "README.en.md",
-            "**Current version**: `v1.4.1`",
+            "**Current version**: `v1.4.2`",
             "**Current version**: `v1.4.0`",
         );
         assert!(err.contains("README.en.md"), "got:\n{err}");
@@ -3090,7 +3090,7 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "site/facts.json",
-            "\"version\": \"1.4.1\"",
+            "\"version\": \"1.4.2\"",
             "\"version\": \"1.4.0\"",
         );
         assert!(
@@ -3101,7 +3101,7 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "site/llms.txt",
-            "NomaYeah_1.4.1_x64-setup.exe",
+            "NomaYeah_1.4.2_x64-setup.exe",
             "NomaYeah_1.4.0_x64-setup.exe",
         );
         assert!(
@@ -3123,7 +3123,7 @@ mod tests {
         let err = check_drift_after_replace(
             temp.path(),
             "site/index.html",
-            "data-nomayeah-version=\"1.4.1\"",
+            "data-nomayeah-version=\"1.4.2\"",
             "data-nomayeah-version=\"1.4.0\"",
         );
         assert!(err.contains("data-nomayeah-version"), "got:\n{err}");
@@ -3288,7 +3288,7 @@ mod tests {
         let extra = temp.path().join("site/docs/extra.html");
         fs::write(
             &extra,
-            "<!doctype html><html lang=\"ja\" data-nomayeah-version=\"1.4.1\"><head>\
+            "<!doctype html><html lang=\"ja\" data-nomayeah-version=\"1.4.2\"><head>\
              <link rel=\"canonical\" href=\"https://nayuengin.github.io/noma-yeah/docs/extra.html\">\
              <link rel=\"alternate\" hreflang=\"ja\" href=\"https://nayuengin.github.io/noma-yeah/docs/extra.html\">\
              <link rel=\"alternate\" hreflang=\"en\" href=\"https://nayuengin.github.io/noma-yeah/en/docs/extra.html\">\

@@ -3,6 +3,17 @@
 All notable changes to NomaYeah are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.4.2] - 2026-12-07
+
+### Changed
+
+- Updated the egui / eframe UI stack to 0.38.0 (from 0.37.0) and adapted the code to the new API, with no intended visual changes.
+- Updated base64 to 0.23 and refreshed the remaining Cargo dependencies to their latest compatible versions.
+
+### Fixed
+
+- Fixed a nondeterministic failure in the UI matrix test suite (history-load convergence check) that intermittently blocked CI.
+
 ## [1.4.1] - 2026-12-06
 
 First open-source release of **NomaYeah** (`nayuengin/noma-yeah`), continuing from internal development under the new product name.

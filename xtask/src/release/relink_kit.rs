@@ -1895,9 +1895,9 @@ mod tests {
             }
         );
         assert_eq!(
-            parse_args(&[], root, Some("v1.4.1")).unwrap(),
+            parse_args(&[], root, Some("v1.4.2")).unwrap(),
             RelinkKitCommand::Build {
-                source_ref: "v1.4.1".to_owned(),
+                source_ref: "v1.4.2".to_owned(),
                 output_dir: root.join("release-assets"),
             }
         );

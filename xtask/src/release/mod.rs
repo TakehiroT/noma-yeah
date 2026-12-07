@@ -2475,14 +2475,14 @@ mod tests {
 
         let parsed = parse_args(&[
             "--tag",
-            "v1.4.1",
+            "v1.4.2",
             "--repo",
             "nayuengin/noma-yeah",
             "--validate-only",
             "--no-upload",
         ])
         .unwrap();
-        assert_eq!(parsed.tag.as_deref(), Some("v1.4.1"));
+        assert_eq!(parsed.tag.as_deref(), Some("v1.4.2"));
         assert_eq!(parsed.repo.as_deref(), Some("nayuengin/noma-yeah"));
         assert!(parsed.validate_only);
         assert!(parsed.no_upload);

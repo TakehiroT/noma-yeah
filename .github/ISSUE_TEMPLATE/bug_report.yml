@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thank you for reporting a bug!
-        - Support covers `main` and the latest 3 releases (`1.4.1`+) on a best-effort basis (no SLA).
+        - Support covers `main` and the latest 3 releases (`1.4.2`+) on a best-effort basis (no SLA).
         - For security vulnerabilities, **do not** open a public issue — use [Private Vulnerability Reporting](https://github.com/nayuengin/noma-yeah/security/advisories/new).
         - **Privacy reminder**: Redact Windows usernames/local paths (e.g. `C:\Users\<user>`) and avoid uploading copyrighted or private audio/metadata files.
 
@@ -60,7 +60,7 @@ body:
     attributes:
       label: NomaYeah version
       description: Run `nomayeah-mcp.exe --version` or check the installed version.
-      placeholder: e.g. 1.4.1
+      placeholder: e.g. 1.4.2
     validations:
       required: true
 

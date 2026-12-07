@@ -202,7 +202,7 @@ mod tests {
             "feat(audio): strip C2PA from exported WAV and MP3 by default (#137)",
             "feat(audio)!: drop the legacy converter",
             "feat!: new settings format",
-            "chore(release): prepare v1.4.1",
+            "chore(release): prepare v1.4.2",
             "fix(a)(b): scope containing parentheses",
             "fix: Capitalized subject is allowed",
             "docs: 日本語の件名も通る",
