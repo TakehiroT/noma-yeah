@@ -744,7 +744,7 @@ fn visuals(p: &Palette, hair: f32) -> Visuals {
     visuals.extreme_bg_color = p.bg_raised;
     visuals.text_edit_bg_color = Some(p.bg_raised);
     visuals.faint_bg_color = p.bg_surface;
-    visuals.code_bg_color = p.bg_raised;
+    visuals.code.bg_color = p.bg_raised;
     visuals.weak_text_color = Some(p.text_tertiary);
     visuals.selection.bg_fill = p.bg_selected;
     visuals.selection.stroke = Stroke::new(STROKE_HAIR, p.signal);
@@ -752,7 +752,8 @@ fn visuals(p: &Palette, hair: f32) -> Visuals {
     visuals.warn_fg_color = p.warning_text;
     visuals.error_fg_color = p.danger;
     visuals.text_cursor.stroke = Stroke::new(STROKE_FOCUS, p.signal);
-    visuals.striped = false;
+    visuals.grid.striped = false;
+    visuals.table.striped = false;
 
     let widgets = &mut visuals.widgets;
     widgets.noninteractive.bg_fill = p.bg_surface;

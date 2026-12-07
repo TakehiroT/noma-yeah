@@ -6987,6 +6987,9 @@ fn tier1_matrix_v2_interaction_regressions_and_single_frame_transitions() {
         h.get_by_role_and_label(Role::CheckBox, "01.wav を選択")
             .click();
         h.state_mut().view.convert_narrow_inspector_open = true;
+        // Let egui 0.38's floating ScrollArea `delayed_highlight` hover fade (`MOTION_FAST` = 90 ms,
+        // ~6 frames at 60 fps) finish before verifying settlement under default max_steps = 4 (H12).
+        h.run_steps(6);
         settle(&mut h);
 
         let screen = h.ctx.content_rect();
@@ -10068,8 +10071,13 @@ fn a19_zero_dead_buttons_and_disabled_controls_consistency() {
             &mut bad,
         );
 
-        click_control_real_pointer(&mut hn, Role::Button, "タグも整える", &tag_n, &mut bad);
-        settle_steps(&mut hn, 4);
+        if queue_real_pointer_click(&mut hn, Role::Button, "タグも整える", &tag_n, &mut bad) {
+            // Opening the narrow TagAdjust drawer puts its floating ScrollArea under the pointer;
+            // egui 0.38's `delayed_highlight` hover fade adds 2 frames (6 total), so step through the
+            // transition before asserting full settlement under default max_steps = 4 (H12).
+            settle_steps(&mut hn, 4);
+            settle(&mut hn);
+        }
         assert_state_changed(
             &false,
             &hn.state().view.convert_narrow_inspector_open,

@@ -22,7 +22,7 @@
 | License & price | MIT License, free ($0); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with matching `v1.4.1-lgpl-relink-kit.zip` |
 | Supported OS | Windows 10 (22H2+) / Windows 11 (x64), OpenGL 2.0+, standard Windows fonts (`Segoe UI`, `Yu Gothic UI` / `Meiryo UI`) |
 | Build MSRV | Rust 1.95+ stable (`x86_64-pc-windows-msvc`); standalone `xtask/` Rust 1.88+; Visual Studio Build Tools 2022 + Windows SDK |
-| Architecture | Native Rust GUI (`eframe`/`egui` 0.37, OpenGL `glow`, no WebView2), custom RIFF engine (`src/audio/riff.rs`), pure-Rust FLAC (`flacenc`), WASAPI preview (`cpal` + `symphonia`), MCP stdio (`rmcp`), bundled C codecs (LAME 3.100, libvorbis aoTuV/Lancer + libogg) |
+| Architecture | Native Rust GUI (`eframe`/`egui` 0.38, OpenGL `glow`, no WebView2), custom RIFF engine (`src/audio/riff.rs`), pure-Rust FLAC (`flacenc`), WASAPI preview (`cpal` + `symphonia`), MCP stdio (`rmcp`), bundled C codecs (LAME 3.100, libvorbis aoTuV/Lancer + libogg) |
 | Conversion input / output | Input `.wav` only -> Batch output WAV / MP3 / OGG Vorbis / FLAC (source WAV never altered; no-clobber) |
 | Direct metadata edit formats | `.wav`, `.mp3`, `.ogg`, `.flac` (19 standard fields, extended tags, multiple artwork slots) |
 | Artwork formats & limits | `.png`, `.jpg` / `.jpeg`, `.webp`; max 32 MiB, 16,384 px edge, 64 MP |

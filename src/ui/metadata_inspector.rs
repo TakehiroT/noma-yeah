@@ -498,7 +498,7 @@ fn metadata_artwork_section(
                 match state.textures.get_or_load(ui.ctx(), slot) {
                     Some(tex) => {
                         let inner = thumb_rect.shrink(2.0);
-                        let size = tex.size_vec2();
+                        let size = tex.resolution_vec2();
                         let scale =
                             (inner.width() / size.x.max(1.0)).min(inner.height() / size.y.max(1.0));
                         egui::Image::new((tex.id(), size * scale))

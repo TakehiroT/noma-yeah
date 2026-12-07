@@ -113,7 +113,7 @@ Non-Windows operating systems are currently outside the support scope.
 
 ### Native Rust architecture with bundled C audio codecs
 
-- The GUI (`egui` / `eframe 0.37`, OpenGL `glow`, no WebView2), RIFF engine, FLAC encoder, Symphonia decoder, WASAPI playback, metadata engine, MCP server (`rmcp`), and `cargo xtask` tooling are implemented in **Rust**.
+- The GUI (`egui` / `eframe 0.38`, OpenGL `glow`, no WebView2), RIFF engine, FLAC encoder, Symphonia decoder, WASAPI playback, metadata engine, MCP server (`rmcp`), and `cargo xtask` tooling are implemented in **Rust**.
 - MP3 encoding statically links bundled **LAME 3.100 (`libmp3lame`)** C sources via `mp3lame-sys`, and OGG Vorbis encoding statically links bundled **libvorbis (aoTuV/Lancer) + libogg** C sources via `vorbis_rs`. Building on Windows requires MSVC Build Tools and the Windows SDK.
 
 ## Local MCP Server (`nomayeah-mcp.exe`)
