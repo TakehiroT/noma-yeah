@@ -57,7 +57,7 @@ flacenc = { version = "0.5", default-features = false }
 # Sample-rate conversion for MP3 output when the source exceeds 48 kHz
 # (LAME's upper bound), and real-time playback resampling when the WAV
 # sample rate differs from the WASAPI shared-mode output device rate.
-rubato = "=5.0.0"
+rubato = "=5.1.0"
 # OS audio output (WASAPI shared mode on Windows) for GUI preview playback.
 # Apache-2.0, zero C dependencies; isolated behind the AudioOutput seam on a
 # dedicated worker thread so COM never touches the winit UI thread.
