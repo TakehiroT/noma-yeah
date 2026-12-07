@@ -3627,9 +3627,9 @@ struct Tier2RunnerApp {
 }
 
 fn save_color_image(image: &egui::ColorImage, out: &Path) {
-    let [w, h] = image.size;
+    let [w, h] = image.resolution();
     let mut bytes = Vec::with_capacity(w * h * 4);
-    for px in &image.pixels {
+    for px in image.pixels() {
         bytes.extend_from_slice(&px.to_array());
     }
     let rgba = RgbaImage::from_raw(w as u32, h as u32, bytes).expect("rgba image");

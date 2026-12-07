@@ -109,7 +109,7 @@ Windows 以外の OS はサポート対象外です。
 
 ### 実装構成（Rust 主体＋一部 C 音声コーデック）
 
-- GUI（`egui` / `eframe 0.37`・OpenGL `glow`、WebView2 不要）、RIFF 処理、FLAC エンコーダー、Symphonia デコーダー、WASAPI 再生、メタデータ処理、MCP サーバー（`rmcp`）、開発・検証ツール（`cargo xtask`）は **Rust** で実装しています。
+- GUI（`egui` / `eframe 0.38`・OpenGL `glow`、WebView2 不要）、RIFF 処理、FLAC エンコーダー、Symphonia デコーダー、WASAPI 再生、メタデータ処理、MCP サーバー（`rmcp`）、開発・検証ツール（`cargo xtask`）は **Rust** で実装しています。
 - MP3 エンコードには **LAME 3.100（`libmp3lame`）**（`mp3lame-sys` 経由）、OGG Vorbis エンコードには **libvorbis（aoTuV/Lancer）＋ libogg**（`vorbis_rs` 経由）の C ライブラリを静的リンクしています。Windows でのソースビルドには MSVC Build Tools と Windows SDK が必要です。
 
 ## ローカル MCP サーバー連携（`nomayeah-mcp.exe`）

@@ -981,7 +981,7 @@ In addition to the `Unicode-3.0` crates (`icu_*`, `litemap`, `potential_utf`, `t
 
 - **`unicode-general-category 1.1.0` (`src/tables.rs`)**: generated from **UCD 16.0.0** (`© 2024 Unicode®, Inc.`, primary source: <https://www.unicode.org/Public/16.0.0/ucd/ReadMe.txt>).
 - **`unicode-segmentation 1.13.3` (`src/tables.rs`)**: generated from **UCD 17.0.0** (`© 2025 Unicode®, Inc.`, primary source: <https://www.unicode.org/Public/17.0.0/ucd/ReadMe.txt>).
-- **`harfrust 0.12.0` (`src/hb/ot_shaper_arabic_table.rs`, `src/hb/ot_shaper_indic_table.rs`, `src/hb/ot_shaper_use_table.rs`)**: generated from **UCD 17.0.0** (`ArabicShaping-17.0.0.txt`, `Blocks-17.0.0.txt`, `UnicodeData.txt`, `IndicSyllabicCategory-17.0.0.txt`, `IndicPositionalCategory-17.0.0.txt`, `DerivedCoreProperties-17.0.0.txt`, `Scripts-17.0.0.txt`; `© 2025 Unicode®, Inc.`, primary source example: <https://www.unicode.org/Public/17.0.0/ucd/ArabicShaping.txt>), plus Universal Shaping Engine (USE) override tables (`IndicSyllabicCategory-Additional.txt`, `IndicPositionalCategory-Additional.txt`, Unicode 7.0 through 16.0 by Andrew Glass).
+- **`harfrust 0.15.0` (`src/hb/ot_shaper_arabic_table.rs`, `src/hb/ot_shaper_indic_table.rs`, `src/hb/ot_shaper_use_table.rs`)**: generated from **UCD 17.0.0** (`ArabicShaping-17.0.0.txt`, `Blocks-17.0.0.txt`, `UnicodeData.txt`, `IndicSyllabicCategory-17.0.0.txt`, `IndicPositionalCategory-17.0.0.txt`, `DerivedCoreProperties-17.0.0.txt`, `Scripts-17.0.0.txt`; `© 2025 Unicode®, Inc.`, primary source example: <https://www.unicode.org/Public/17.0.0/ucd/ArabicShaping.txt>), plus Universal Shaping Engine (USE) override tables (`IndicSyllabicCategory-Additional.txt`, `IndicPositionalCategory-Additional.txt`, Unicode 7.0 through 16.0 by Andrew Glass).
 - **`unicode-normalization 0.1.22` inside `nsis_tauri_utils.dll` v0.2.1 (`src/tables.rs`)**: generated from **UCD 15.0.0** (Unicode®, Inc., <https://www.unicode.org/Public/15.0.0/ucd/ReadMe.txt>).
 
 #### Unicode License v3 (<https://www.unicode.org/license.txt>)
@@ -1087,14 +1087,14 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `digest` | `0.11.3` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/traits> |
 | `dpi` | `0.1.2` | `Apache-2.0 AND MIT` | <https://github.com/rust-windowing/winit> |
 | `dyn-clone` | `1.0.20` | `MIT OR Apache-2.0` | <https://github.com/dtolnay/dyn-clone> |
-| `ecolor` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui> |
-| `eframe` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/eframe> |
-| `egui` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui> |
-| `egui-winit` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/egui-winit> |
-| `egui_glow` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/egui_glow> |
+| `ecolor` | `0.38.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui> |
+| `eframe` | `0.38.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/eframe> |
+| `egui` | `0.38.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui> |
+| `egui-winit` | `0.38.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/egui-winit> |
+| `egui_glow` | `0.38.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/egui_glow> |
 | `either` | `1.19.0` | `MIT OR Apache-2.0` | <https://github.com/rayon-rs/either> |
-| `emath` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/emath> |
-| `epaint` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/epaint> |
+| `emath` | `0.38.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/emath> |
+| `epaint` | `0.38.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/epaint> |
 | `equivalent` | `1.0.3` | `Apache-2.0 OR MIT` | <https://github.com/indexmap-rs/equivalent> |
 | `errno` | `0.3.15` | `MIT OR Apache-2.0` | <https://github.com/lambda-fairy/rust-errno> |
 | `error-code` | `3.4.0` | `BSL-1.0` | <https://github.com/DoumanAsh/error-code> |
@@ -1102,7 +1102,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `fastrand` | `2.5.0` | `Apache-2.0 OR MIT` | <https://github.com/smol-rs/fastrand> |
 | `fax` | `0.2.7` | `MIT` | <https://github.com/pdf-rs/fax> |
 | `fdeflate` | `0.3.7` | `MIT OR Apache-2.0` | <https://github.com/image-rs/fdeflate> |
-| `fearless_simd` | `0.4.1` | `Apache-2.0 OR MIT` | <https://github.com/linebender/fearless_simd> |
+| `fearless_simd` | `1.3.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/fearless_simd> |
 | `flacenc` | `0.5.1` | `Apache-2.0` | <https://github.com/yotarok/flacenc-rs/> |
 | `flate2` | `1.1.11` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/flate2-rs> |
 | `foldhash` | `0.2.0` | `Zlib` | <https://github.com/orlp/foldhash> |
@@ -1118,7 +1118,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `futures-util` | `0.3.34` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/futures-rs> |
 | `generic-array` | `0.14.7` | `MIT` | <https://github.com/fizyk20/generic-array.git> |
 | `getrandom` | `0.4.3` | `MIT OR Apache-2.0` | <https://github.com/rust-random/getrandom> |
-| `glifo` | `0.3.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
+| `glifo` | `0.5.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
 | `glow` | `0.17.0` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/grovesNL/glow> |
 | `glutin` | `0.32.3` | `Apache-2.0` | <https://github.com/rust-windowing/glutin> |
 | `glutin-winit` | `0.5.0` | `MIT` | <https://github.com/rust-windowing/glutin> |
@@ -1126,7 +1126,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `glutin_wgl_sys` | `0.6.1` | `Apache-2.0` | <https://github.com/rust-windowing/glutin> |
 | `guillotiere` | `0.7.0` | `MIT/Apache-2.0` | <https://github.com/nical/guillotiere> |
 | `half` | `2.7.1` | `MIT OR Apache-2.0` | <https://github.com/VoidStarKat/half-rs> |
-| `harfrust` | `0.12.0` | `MIT` | <https://github.com/harfbuzz/harfrust> |
+| `harfrust` | `0.15.0` | `MIT` | <https://github.com/harfbuzz/harfrust> |
 | `hash32` | `0.3.1` | `MIT OR Apache-2.0` | <https://github.com/japaric/hash32> |
 | `hashbrown` | `0.17.2` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/hashbrown> |
 | `heapless` | `0.8.0` | `MIT OR Apache-2.0` | <https://github.com/rust-embedded/heapless> |
@@ -1187,7 +1187,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `quick-error` | `2.0.1` | `MIT/Apache-2.0` | <http://github.com/tailhook/quick-error> |
 | `rand_core` | `0.10.1` | `MIT OR Apache-2.0` | <https://github.com/rust-random/rand_core> |
 | `raw-window-handle` | `0.6.2` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/rust-windowing/raw-window-handle> |
-| `read-fonts` | `0.41.0` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
+| `read-fonts` | `0.46.0` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
 | `realfft` | `3.5.1` | `MIT` | <https://github.com/HEnquist/realfft> |
 | `ref-cast` | `1.0.27` | `MIT OR Apache-2.0` | <https://github.com/dtolnay/ref-cast> |
 | `regex` | `1.13.2` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/regex> |
@@ -1207,7 +1207,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `serde_json` | `1.0.157` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/json> |
 | `sha2` | `0.11.3` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/hashes> |
 | `simd-adler32` | `0.3.10` | `MIT` | <https://github.com/mcountryman/simd-adler32> |
-| `skrifa` | `0.44.0` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
+| `skrifa` | `0.49.0` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
 | `slab` | `0.4.12` | `MIT` | <https://github.com/tokio-rs/slab> |
 | `smallvec` | `1.16.6` | `MIT OR Apache-2.0` | <https://github.com/smallvec/smallvec> |
 | `smol_str` | `0.2.2` | `MIT OR Apache-2.0` | <https://github.com/rust-analyzer/smol_str> |
@@ -1242,8 +1242,8 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `utf8_iter` | `1.1.0` | `Apache-2.0 OR MIT` | <https://github.com/hsivonen/utf8_iter> |
 | `utf_types` | `1.0.0` | `Apache-2.0 OR MIT` | <https://github.com/hsivonen/utf_types> |
 | `uuid` | `1.29.3` | `Apache-2.0 OR MIT` | <https://github.com/uuid-rs/uuid> |
-| `vello_common` | `0.2.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
-| `vello_cpu` | `0.2.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
+| `vello_common` | `0.4.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
+| `vello_cpu` | `0.4.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
 | `vorbis_rs` | `0.5.6` | `BSD-3-Clause` | <https://github.com/ComunidadAylas/vorbis-rs> |
 | `web-time` | `1.1.0` | `MIT OR Apache-2.0` | <https://github.com/daxpedda/web-time> |
 | `weezl` | `0.1.12` | `MIT OR Apache-2.0` | <https://github.com/image-rs/weezl> |
@@ -1285,13 +1285,13 @@ The following crates declare their SPDX license in `Cargo.toml` without bundling
 - `clipboard-win 5.5.0` (`BSL-1.0`) — Authors: Douman <douman@gmx.se>
 - `crc-catalog 2.5.0` (`MIT OR Apache-2.0`) — Authors: Akhil Velagapudi <akhilvelagapudi@gmail.com>
 - `dasp_sample 0.11.0` (`MIT OR Apache-2.0`) — Authors: mitchmindtree <mitchell.nordine@gmail.com>
-- `ecolor 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>, Andreas Reich <reichandreas@gmx.de>
-- `eframe 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
-- `egui 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
-- `egui-winit 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
-- `egui_glow 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
-- `emath 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
-- `epaint 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+- `ecolor 0.38.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>, Andreas Reich <reichandreas@gmx.de>
+- `eframe 0.38.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+- `egui 0.38.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+- `egui-winit 0.38.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+- `egui_glow 0.38.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+- `emath 0.38.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+- `epaint 0.38.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
 - `lofty 0.24.0` (`MIT OR Apache-2.0`) — Authors: Serial <69764315+Serial-ATA@users.noreply.github.com>
 - `ogg_pager 0.7.2` (`MIT OR Apache-2.0`) — Authors: Serial <69764315+Serial-ATA@users.noreply.github.com>
 - `profiling 1.0.18` (`MIT OR Apache-2.0`) — Authors: Philip Degarmo <aclysma@gmail.com>
@@ -2001,7 +2001,7 @@ SOFTWARE.
 
 Applies to:
 
-- `fearless_simd 0.4.1` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `fearless_simd 1.3.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 - `kurbo 0.13.1` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 - `peniko 0.6.1` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 - `polycool 0.4.0` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
@@ -2529,8 +2529,8 @@ DEALINGS IN THE SOFTWARE.
 Applies to:
 
 - `font-types 0.12.7` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `read-fonts 0.41.0` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `skrifa 0.44.0` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `read-fonts 0.46.0` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `skrifa 0.49.0` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2019 Fontations Developers
@@ -3626,8 +3626,8 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `vello_common 0.2.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
-- `vello_cpu 0.2.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `vello_common 0.4.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `vello_cpu 0.4.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 
 ```text
 Copyright 2020 the Vello Authors
@@ -4804,7 +4804,7 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `glifo 0.3.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `glifo 0.5.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 
 ```text
 Copyright 2025 the Vello Authors
@@ -4895,7 +4895,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `harfrust 0.12.0` (`MIT`, file: `LICENSE`)
+- `harfrust 0.15.0` (`MIT`, file: `LICENSE`)
 
 ```text
 The MIT License (MIT)

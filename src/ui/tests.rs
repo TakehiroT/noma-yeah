@@ -12816,7 +12816,7 @@ fn header_icon_loads_native_ico_tiers_and_selects_sharp_tier_for_dpi_scale() {
         (&images.px64, 64_usize),
         (&images.px128, 128_usize),
     ] {
-        assert_eq!(img.size, [expected_dim, expected_dim]);
+        assert_eq!(img.resolution(), [expected_dim, expected_dim]);
         let last = expected_dim - 1;
         for (x, y) in [(0, 0), (last, 0), (0, last), (last, last)] {
             assert_eq!(
@@ -12826,17 +12826,17 @@ fn header_icon_loads_native_ico_tiers_and_selects_sharp_tier_for_dpi_scale() {
             );
         }
     }
-    assert_eq!(images.px128.pixels, super::app_icon_image().pixels);
+    assert_eq!(images.px128.pixels(), super::app_icon_image().pixels());
 
     let h = sized(1120.0, 760.0);
     let icons = &h.state().view.icons;
-    assert_eq!(icons.for_scale(1.0).size(), [32, 32]);
-    assert_eq!(icons.for_scale(1.15).size(), [48, 48]);
-    assert_eq!(icons.for_scale(1.30).size(), [48, 48]);
-    assert_eq!(icons.for_scale(1.50).size(), [48, 48]);
-    assert_eq!(icons.for_scale(1.75).size(), [64, 64]);
-    assert_eq!(icons.for_scale(2.0).size(), [64, 64]);
-    assert_eq!(icons.for_scale(2.5).size(), [128, 128]);
+    assert_eq!(icons.for_scale(1.0).resolution(), [32, 32]);
+    assert_eq!(icons.for_scale(1.15).resolution(), [48, 48]);
+    assert_eq!(icons.for_scale(1.30).resolution(), [48, 48]);
+    assert_eq!(icons.for_scale(1.50).resolution(), [48, 48]);
+    assert_eq!(icons.for_scale(1.75).resolution(), [64, 64]);
+    assert_eq!(icons.for_scale(2.0).resolution(), [64, 64]);
+    assert_eq!(icons.for_scale(2.5).resolution(), [128, 128]);
 }
 
 /// Writes a valid PCM WAV carrying an embedded RIFF `id3 ` chunk with a genuine C2PA `GEOB`

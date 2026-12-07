@@ -1463,7 +1463,7 @@ fn convert_inspector_artwork(
                 ImageInput::Bytes { bytes, mime_type } => {
                     let key = format!("convert-bytes-{}", bytes.len());
                     if let Some(tex) = state.textures.get_or_load_bytes(ui.ctx(), &key, bytes) {
-                        let sz = tex.size();
+                        let sz = tex.resolution();
                         dim_line = format!("{}×{}", sz[0], sz[1]);
                         paint_fit_image(ui, thumb_rect.shrink(2.0), tex);
                     } else {
@@ -1583,7 +1583,7 @@ fn convert_inspector_artwork(
 }
 
 fn paint_fit_image(ui: &Ui, bounds: Rect, tex: &egui::TextureHandle) {
-    let ts = tex.size_vec2();
+    let ts = tex.resolution_vec2();
     let scale = (bounds.width() / ts.x.max(1.0)).min(bounds.height() / ts.y.max(1.0));
     let draw_size = ts * scale;
     egui::Image::new((tex.id(), draw_size))
