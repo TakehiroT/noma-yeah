@@ -1492,14 +1492,19 @@ fn wait_metadata_worker_idle(h: &mut AppHarness<'_>) {
         panic!("{err}");
     }
 }
+
+fn finish_history_click(h: &mut AppHarness<'_>) {
+    let rev_before = h.state().metadata.revision();
+    h.step(); // Dispatch the click before waiting for RequestRefreshHistory and HistoryLoaded.
+    wait_metadata_worker_fail_fast(h, rev_before + 2);
+}
+
 fn switch_to_metadata(h: &mut AppHarness<'_>) {
     let expects_history =
         h.state().view.mode != AppMode::Metadata && h.state().metadata.history.is_empty();
-    let rev_before = h.state().metadata.revision();
     h.get_by_role_and_label(Role::Tab, "タグ編集").click();
     if expects_history {
-        h.step();
-        wait_metadata_worker_fail_fast(h, rev_before + 2);
+        finish_history_click(h);
     } else {
         h.run();
     }
@@ -2973,10 +2978,25 @@ fn audit_scroll_sweep(
     )
 }
 
+fn click_control_real_pointer<T>(
+    h: &mut Harness<'_, T>,
+    role: Role,
+    label: &str,
+    state: &str,
+    bad: &mut Vec<String>,
+) -> bool {
+    if !queue_real_pointer_click(h, role, label, state, bad) {
+        return false;
+    }
+    h.run();
+    h.run();
+    true
+}
+
 /// H10 real-pointer click helper: scrolls target into view if needed, verifies hit-testable
 /// `interact_rect` inside the viewport without bypassing hit-testing via `click_accesskit()`,
-/// and sends real primary pointer press + release at the control's visible center.
-fn click_control_real_pointer<T>(
+/// and queues the release at the control's visible center so the caller can synchronize its effects.
+fn queue_real_pointer_click<T>(
     h: &mut Harness<'_, T>,
     role: Role,
     label: &str,
@@ -3035,8 +3055,6 @@ fn click_control_real_pointer<T>(
         pressed: false,
         modifiers: egui::Modifiers::NONE,
     });
-    h.run();
-    h.run();
     true
 }
 
@@ -9945,8 +9963,9 @@ fn a19_zero_dead_buttons_and_disabled_controls_consistency() {
         );
 
         // Tag Edit tab -> Filter -> History -> Clear -> Convert tab
-        click_control_real_pointer(&mut h, Role::Tab, "タグ編集", &tag_w, &mut bad);
-        settle(&mut h);
+        if queue_real_pointer_click(&mut h, Role::Tab, "タグ編集", &tag_w, &mut bad) {
+            finish_history_click(&mut h);
+        }
         assert_state_changed(
             &super::AppMode::Convert,
             &h.state().view.mode,
@@ -9975,8 +9994,10 @@ fn a19_zero_dead_buttons_and_disabled_controls_consistency() {
             &mut bad,
         );
 
-        click_control_real_pointer(&mut h, Role::Button, "上書き保存の履歴", &tag_w, &mut bad);
-        settle(&mut h);
+        if queue_real_pointer_click(&mut h, Role::Button, "上書き保存の履歴", &tag_w, &mut bad)
+        {
+            finish_history_click(&mut h);
+        }
         assert_state_changed(
             &false,
             &h.state().view.tools.history_open,
