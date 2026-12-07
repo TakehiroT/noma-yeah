@@ -674,7 +674,7 @@ The following third-party notices and license conditions appear inside individua
 
 ### 5.1 AccessKit — Chromium-Derived Accessibility Code (`BSD-3-Clause`, `LICENSE.chromium`)
 
-- **Applies to** (used by Windows UI Automation in `nomayeah.exe`): `accesskit 0.25.2` (`src/lib.rs:6-9`, Copyright 2018 The Chromium Authors); `accesskit_consumer 0.39.2` (`src/iterators.rs:6`, Copyright 2018 The Chromium Authors; `src/node.rs:6-9`, Copyright 2021 The Chromium Authors); `accesskit_windows 0.35.2` (`src/node.rs:6-9`, Copyright 2021 The Chromium Authors).
+- **Applies to** (used by Windows UI Automation in `nomayeah.exe`): `accesskit 0.25.2` (`src/lib.rs:6-9`, Copyright 2018 The Chromium Authors); `accesskit_consumer 0.39.3` (`src/iterators.rs:6`, Copyright 2018 The Chromium Authors; `src/node.rs:6-9`, Copyright 2021 The Chromium Authors); `accesskit_windows 0.35.3` (`src/node.rs:6-9`, Copyright 2021 The Chromium Authors).
 - **Primary source**: <https://github.com/AccessKit/accesskit/blob/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE.chromium> (referenced by the source headers above but omitted from the published crates.io archives).
 
 ```text
@@ -1048,15 +1048,15 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | Crate | Version | Declared SPDX License | Source |
 | :--- | :--- | :--- | :--- |
 | `accesskit` | `0.25.2` | `MIT OR Apache-2.0` | <https://github.com/AccessKit/accesskit> |
-| `accesskit_consumer` | `0.39.2` | `MIT OR Apache-2.0` | <https://github.com/AccessKit/accesskit> |
-| `accesskit_windows` | `0.35.2` | `MIT OR Apache-2.0` | <https://github.com/AccessKit/accesskit> |
-| `accesskit_winit` | `0.34.2` | `Apache-2.0` | <https://github.com/AccessKit/accesskit> |
+| `accesskit_consumer` | `0.39.3` | `MIT OR Apache-2.0` | <https://github.com/AccessKit/accesskit> |
+| `accesskit_windows` | `0.35.3` | `MIT OR Apache-2.0` | <https://github.com/AccessKit/accesskit> |
+| `accesskit_winit` | `0.34.3` | `Apache-2.0` | <https://github.com/AccessKit/accesskit> |
 | `adler2` | `2.0.1` | `0BSD OR MIT OR Apache-2.0` | <https://github.com/oyvindln/adler2> |
-| `ahash` | `0.8.12` | `MIT OR Apache-2.0` | <https://github.com/tkaitchuck/ahash> |
+| `ahash` | `0.8.16` | `MIT OR Apache-2.0` | <https://github.com/tkaitchuck/ahash> |
 | `aho-corasick` | `1.1.5` | `Unlicense OR MIT` | <https://github.com/BurntSushi/aho-corasick> |
 | `aotuv_lancer_vorbis_sys` | `0.1.6` | `BSD-3-Clause` | <https://github.com/ComunidadAylas/vorbis-rs> |
 | `arboard` | `3.7.0` | `MIT OR Apache-2.0` | <https://github.com/1Password/arboard> |
-| `arrayvec` | `0.7.8` | `MIT OR Apache-2.0` | <https://github.com/bluss/arrayvec> |
+| `arrayvec` | `0.7.9` | `MIT OR Apache-2.0` | <https://github.com/bluss/arrayvec> |
 | `audio-codec-algorithms` | `0.8.1` | `0BSD OR Apache-2.0` | <https://github.com/karip/audio-codec-algorithms> |
 | `audioadapter` | `5.0.0` | `MIT OR Apache-2.0` | <https://github.com/HEnquist/audioadapter-rs> |
 | `audioadapter-buffers` | `5.2.0` | `MIT OR Apache-2.0` | <https://github.com/HEnquist/audioadapter-buffers-rs> |
@@ -1068,16 +1068,16 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `bytemuck` | `1.25.2` | `Zlib OR Apache-2.0 OR MIT` | <https://github.com/Lokathor/bytemuck> |
 | `byteorder` | `1.5.1` | `Unlicense OR MIT` | <https://github.com/BurntSushi/byteorder> |
 | `byteorder-lite` | `0.1.0` | `Unlicense OR MIT` | <https://github.com/image-rs/byteorder-lite> |
-| `bytes` | `1.12.1` | `MIT` | <https://github.com/tokio-rs/bytes> |
+| `bytes` | `1.12.2` | `MIT` | <https://github.com/tokio-rs/bytes> |
 | `cfg-if` | `1.0.5` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/cfg-if> |
-| `clipboard-win` | `5.4.3` | `BSL-1.0` | <https://github.com/DoumanAsh/clipboard-win> |
+| `clipboard-win` | `5.5.0` | `BSL-1.0` | <https://github.com/DoumanAsh/clipboard-win> |
 | `color` | `0.3.3` | `Apache-2.0 OR MIT` | <https://github.com/linebender/color> |
-| `const-oid` | `0.10.2` | `Apache-2.0 OR MIT` | <https://github.com/RustCrypto/formats> |
+| `const-oid` | `0.10.3` | `Apache-2.0 OR MIT` | <https://github.com/RustCrypto/formats> |
 | `cpal` | `0.18.2` | `Apache-2.0` | <https://github.com/RustAudio/cpal> |
 | `cpufeatures` | `0.3.1` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/utils> |
 | `crc` | `3.4.0` | `MIT OR Apache-2.0` | <https://github.com/mrhooray/crc-rs.git> |
 | `crc-catalog` | `2.5.0` | `MIT OR Apache-2.0` | <https://github.com/akhilles/crc-catalog.git> |
-| `crc32fast` | `1.5.2` | `MIT OR Apache-2.0` | <https://github.com/srijs/rust-crc32fast> |
+| `crc32fast` | `1.5.6` | `MIT OR Apache-2.0` | <https://github.com/srijs/rust-crc32fast> |
 | `crypto-common` | `0.1.7` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/traits> |
 | `crypto-common` | `0.2.2` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/traits> |
 | `cursor-icon` | `1.2.0` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/rust-windowing/cursor-icon> |
@@ -1095,8 +1095,8 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `either` | `1.19.0` | `MIT OR Apache-2.0` | <https://github.com/rayon-rs/either> |
 | `emath` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/emath> |
 | `epaint` | `0.37.0` | `MIT OR Apache-2.0` | <https://github.com/emilk/egui/tree/main/crates/epaint> |
-| `equivalent` | `1.0.2` | `Apache-2.0 OR MIT` | <https://github.com/indexmap-rs/equivalent> |
-| `errno` | `0.3.14` | `MIT OR Apache-2.0` | <https://github.com/lambda-fairy/rust-errno> |
+| `equivalent` | `1.0.3` | `Apache-2.0 OR MIT` | <https://github.com/indexmap-rs/equivalent> |
+| `errno` | `0.3.15` | `MIT OR Apache-2.0` | <https://github.com/lambda-fairy/rust-errno> |
 | `error-code` | `3.4.0` | `BSL-1.0` | <https://github.com/DoumanAsh/error-code> |
 | `euclid` | `0.22.14` | `MIT OR Apache-2.0` | <https://github.com/servo/euclid> |
 | `fastrand` | `2.5.0` | `Apache-2.0 OR MIT` | <https://github.com/smol-rs/fastrand> |
@@ -1104,7 +1104,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `fdeflate` | `0.3.7` | `MIT OR Apache-2.0` | <https://github.com/image-rs/fdeflate> |
 | `fearless_simd` | `0.4.1` | `Apache-2.0 OR MIT` | <https://github.com/linebender/fearless_simd> |
 | `flacenc` | `0.5.1` | `Apache-2.0` | <https://github.com/yotarok/flacenc-rs/> |
-| `flate2` | `1.1.10` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/flate2-rs> |
+| `flate2` | `1.1.11` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/flate2-rs> |
 | `foldhash` | `0.2.0` | `Zlib` | <https://github.com/orlp/foldhash> |
 | `font-types` | `0.12.7` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
 | `form_urlencoded` | `1.2.3` | `MIT OR Apache-2.0` | <https://github.com/servo/rust-url> |
@@ -1117,7 +1117,6 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `futures-task` | `0.3.34` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/futures-rs> |
 | `futures-util` | `0.3.34` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/futures-rs> |
 | `generic-array` | `0.14.7` | `MIT` | <https://github.com/fizyk20/generic-array.git> |
-| `getrandom` | `0.3.4` | `MIT OR Apache-2.0` | <https://github.com/rust-random/getrandom> |
 | `getrandom` | `0.4.3` | `MIT OR Apache-2.0` | <https://github.com/rust-random/getrandom> |
 | `glifo` | `0.3.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
 | `glow` | `0.17.0` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/grovesNL/glow> |
@@ -1129,39 +1128,39 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `half` | `2.7.1` | `MIT OR Apache-2.0` | <https://github.com/VoidStarKat/half-rs> |
 | `harfrust` | `0.12.0` | `MIT` | <https://github.com/harfbuzz/harfrust> |
 | `hash32` | `0.3.1` | `MIT OR Apache-2.0` | <https://github.com/japaric/hash32> |
-| `hashbrown` | `0.17.1` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/hashbrown> |
+| `hashbrown` | `0.17.2` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/hashbrown> |
 | `heapless` | `0.8.0` | `MIT OR Apache-2.0` | <https://github.com/rust-embedded/heapless> |
 | `hybrid-array` | `0.4.15` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/hybrid-array> |
-| `icu_collections` | `2.3.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `icu_locale_core` | `2.3.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `icu_normalizer` | `2.3.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `icu_normalizer_data` | `2.3.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `icu_properties` | `2.3.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `icu_properties_data` | `2.3.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `icu_provider` | `2.3.1` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `icu_collections` | `2.4.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `icu_locale_core` | `2.4.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `icu_normalizer` | `2.4.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `icu_normalizer_data` | `2.4.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `icu_properties` | `2.4.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `icu_properties_data` | `2.4.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `icu_provider` | `2.4.0` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
 | `idna` | `1.1.0` | `MIT OR Apache-2.0` | <https://github.com/servo/rust-url/> |
 | `idna_adapter` | `1.2.2` | `Apache-2.0 OR MIT` | <https://github.com/hsivonen/idna_adapter> |
 | `image` | `0.25.10` | `MIT OR Apache-2.0` | <https://github.com/image-rs/image> |
-| `image-webp` | `0.2.4` | `MIT OR Apache-2.0` | <https://github.com/image-rs/image-webp> |
+| `image-webp` | `0.2.5` | `MIT OR Apache-2.0` | <https://github.com/image-rs/image-webp> |
 | `indexmap` | `2.14.2` | `Apache-2.0 OR MIT` | <https://github.com/indexmap-rs/indexmap> |
 | `itertools` | `0.15.0` | `MIT OR Apache-2.0` | <https://github.com/rust-itertools/itertools> |
 | `itoa` | `1.0.19` | `MIT OR Apache-2.0` | <https://github.com/dtolnay/itoa> |
-| `jiff` | `1.0.3` | `Unlicense OR MIT` | <https://github.com/BurntSushi/jiff> |
-| `jiff-core` | `1.0.2` | `Unlicense OR MIT` | <https://github.com/BurntSushi/jiff> |
+| `jiff` | `1.1.0` | `Unlicense OR MIT` | <https://github.com/BurntSushi/jiff> |
+| `jiff-core` | `1.1.0` | `Unlicense OR MIT` | <https://github.com/BurntSushi/jiff> |
 | `kurbo` | `0.13.1` | `Apache-2.0 OR MIT` | <https://github.com/linebender/kurbo> |
 | `lazy_static` | `1.5.1` | `MIT OR Apache-2.0` | <https://github.com/rust-lang-nursery/lazy-static.rs> |
-| `libc` | `0.2.189` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/libc> |
+| `libc` | `0.2.191` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/libc> |
 | `libloading` | `0.8.9` | `ISC` | <https://github.com/nagisa/rust_libloading/> |
 | `linebender_resource_handle` | `0.1.1` | `Apache-2.0 OR MIT` | <https://github.com/linebender/raw_resource_handle> |
 | `litemap` | `0.8.3` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
 | `lock_api` | `0.4.14` | `MIT OR Apache-2.0` | <https://github.com/Amanieu/parking_lot> |
 | `lofty` | `0.24.0` | `MIT OR Apache-2.0` | <https://github.com/Serial-ATA/lofty-rs> |
-| `log` | `0.4.34` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/log> |
+| `log` | `0.4.35` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/log> |
 | `md-5` | `0.10.6` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/hashes> |
-| `memchr` | `2.8.3` | `Unlicense OR MIT` | <https://github.com/BurntSushi/memchr> |
+| `memchr` | `2.8.4` | `Unlicense OR MIT` | <https://github.com/BurntSushi/memchr> |
 | `miniz_oxide` | `0.8.9` | `MIT OR Zlib OR Apache-2.0` | <https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide> |
 | `miniz_oxide` | `0.9.1` | `MIT OR Zlib OR Apache-2.0` | <https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide> |
-| `mio` | `1.2.4` | `MIT` | <https://github.com/tokio-rs/mio> |
+| `mio` | `1.2.5` | `MIT` | <https://github.com/tokio-rs/mio> |
 | `moxcms` | `0.8.1` | `BSD-3-Clause OR Apache-2.0` | <https://github.com/awxkee/moxcms.git> |
 | `mp3lame-encoder` | `0.2.5` | `LGPL-3.0` | <https://github.com/DoumanAsh/mp3lame-encoder> |
 | `mp3lame-sys` | `0.1.11` | `LGPL-3.0` | <https://github.com/DoumanAsh/mp3lame-sys> |
@@ -1189,7 +1188,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `rand_core` | `0.10.1` | `MIT OR Apache-2.0` | <https://github.com/rust-random/rand_core> |
 | `raw-window-handle` | `0.6.2` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/rust-windowing/raw-window-handle> |
 | `read-fonts` | `0.41.0` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
-| `realfft` | `3.5.0` | `MIT` | <https://github.com/HEnquist/realfft> |
+| `realfft` | `3.5.1` | `MIT` | <https://github.com/HEnquist/realfft> |
 | `ref-cast` | `1.0.27` | `MIT OR Apache-2.0` | <https://github.com/dtolnay/ref-cast> |
 | `regex` | `1.13.2` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/regex> |
 | `regex-automata` | `0.4.19` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/regex> |
@@ -1205,12 +1204,12 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `self_cell` | `1.3.0` | `Apache-2.0 OR GPL-2.0-only` | <https://github.com/Voultapher/self_cell> |
 | `serde` | `1.0.229` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
 | `serde_core` | `1.0.229` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
-| `serde_json` | `1.0.154` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/json> |
+| `serde_json` | `1.0.157` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/json> |
 | `sha2` | `0.11.3` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/hashes> |
 | `simd-adler32` | `0.3.10` | `MIT` | <https://github.com/mcountryman/simd-adler32> |
 | `skrifa` | `0.44.0` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
 | `slab` | `0.4.12` | `MIT` | <https://github.com/tokio-rs/slab> |
-| `smallvec` | `1.16.1` | `MIT OR Apache-2.0` | <https://github.com/servo/rust-smallvec> |
+| `smallvec` | `1.16.6` | `MIT OR Apache-2.0` | <https://github.com/smallvec/smallvec> |
 | `smol_str` | `0.2.2` | `MIT OR Apache-2.0` | <https://github.com/rust-analyzer/smol_str> |
 | `socket2` | `0.6.5` | `MIT OR Apache-2.0` | <https://github.com/rust-lang/socket2> |
 | `stable_deref_trait` | `1.2.1` | `MIT OR Apache-2.0` | <https://github.com/storyyeller/stable_deref_trait> |
@@ -1227,7 +1226,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `tempfile` | `3.27.0` | `MIT OR Apache-2.0` | <https://github.com/Stebalien/tempfile> |
 | `thiserror` | `2.0.21` | `MIT OR Apache-2.0` | <https://github.com/dtolnay/thiserror> |
 | `tiff` | `0.11.3` | `MIT` | <https://github.com/image-rs/image-tiff> |
-| `tinystr` | `0.8.4` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `tinystr` | `0.8.5` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
 | `tinyvec` | `1.13.3` | `Zlib OR Apache-2.0 OR MIT` | <https://github.com/Lokathor/tinyvec> |
 | `tokio` | `1.54.1` | `MIT` | <https://github.com/tokio-rs/tokio> |
 | `tokio-util` | `0.7.20` | `MIT` | <https://github.com/tokio-rs/tokio> |
@@ -1240,8 +1239,9 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `unicode-properties` | `0.1.5` | `(MIT OR Apache-2.0) AND Unicode-3.0` | <https://github.com/unicode-rs/unicode-properties> |
 | `unicode-segmentation` | `1.13.3` | `MIT OR Apache-2.0` | <https://github.com/unicode-rs/unicode-segmentation> |
 | `url` | `2.5.9` | `MIT OR Apache-2.0` | <https://github.com/servo/rust-url> |
-| `utf8_iter` | `1.0.4` | `Apache-2.0 OR MIT` | <https://github.com/hsivonen/utf8_iter> |
-| `uuid` | `1.26.1` | `Apache-2.0 OR MIT` | <https://github.com/uuid-rs/uuid> |
+| `utf8_iter` | `1.1.0` | `Apache-2.0 OR MIT` | <https://github.com/hsivonen/utf8_iter> |
+| `utf_types` | `1.0.0` | `Apache-2.0 OR MIT` | <https://github.com/hsivonen/utf_types> |
+| `uuid` | `1.29.3` | `Apache-2.0 OR MIT` | <https://github.com/uuid-rs/uuid> |
 | `vello_common` | `0.2.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
 | `vello_cpu` | `0.2.0` | `Apache-2.0 OR MIT` | <https://github.com/linebender/vello> |
 | `vorbis_rs` | `0.5.6` | `BSD-3-Clause` | <https://github.com/ComunidadAylas/vorbis-rs> |
@@ -1264,14 +1264,14 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `windows_x86_64_msvc` | `0.52.6` | `MIT OR Apache-2.0` | <https://github.com/microsoft/windows-rs> |
 | `winit` | `0.30.13` | `Apache-2.0` | <https://github.com/rust-windowing/winit> |
 | `writeable` | `0.6.4` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `yoke` | `0.8.3` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `zerocopy` | `0.8.57` | `BSD-2-Clause OR Apache-2.0 OR MIT` | <https://github.com/google/zerocopy> |
+| `yoke` | `0.8.4` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `zerocopy` | `0.8.66` | `BSD-2-Clause OR Apache-2.0 OR MIT` | <https://github.com/google/zerocopy> |
 | `zerofrom` | `0.1.8` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
 | `zerotrie` | `0.2.5` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `zerovec` | `0.11.8` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
-| `zlib-rs` | `0.6.8` | `Zlib` | <https://github.com/trifectatechfoundation/zlib-rs> |
+| `zerovec` | `0.11.9` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
+| `zlib-rs` | `0.6.9` | `Zlib` | <https://github.com/trifectatechfoundation/zlib-rs> |
 | `zmij` | `1.0.23` | `MIT` | <https://github.com/dtolnay/zmij> |
-| `zune-core` | `0.5.3` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/etemesi254/zune-image> |
+| `zune-core` | `0.5.4` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/etemesi254/zune-image> |
 | `zune-jpeg` | `0.5.15` | `MIT OR Apache-2.0 OR Zlib` | <https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg> |
 
 ### Crates Without a Packaged License File in Their Crate Archive
@@ -1279,10 +1279,10 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 The following crates declare their SPDX license in `Cargo.toml` without bundling a standalone `LICENSE` file in their published crates.io archive. Their applicable license terms appear in Section 2 (`vorbis_rs`), Section 5.1 (`accesskit*` Chromium portions), or Section 8 below.
 
 - `accesskit 0.25.2` (`MIT OR Apache-2.0`) — Authors: The AccessKit contributors
-- `accesskit_consumer 0.39.2` (`MIT OR Apache-2.0`) — Authors: The AccessKit contributors
-- `accesskit_windows 0.35.2` (`MIT OR Apache-2.0`) — Authors: The AccessKit contributors
-- `accesskit_winit 0.34.2` (`Apache-2.0`) — Authors: The AccessKit contributors
-- `clipboard-win 5.4.3` (`BSL-1.0`) — Authors: Douman <douman@gmx.se>
+- `accesskit_consumer 0.39.3` (`MIT OR Apache-2.0`) — Authors: The AccessKit contributors
+- `accesskit_windows 0.35.3` (`MIT OR Apache-2.0`) — Authors: The AccessKit contributors
+- `accesskit_winit 0.34.3` (`Apache-2.0`) — Authors: The AccessKit contributors
+- `clipboard-win 5.5.0` (`BSL-1.0`) — Authors: Douman <douman@gmx.se>
 - `crc-catalog 2.5.0` (`MIT OR Apache-2.0`) — Authors: Akhil Velagapudi <akhilvelagapudi@gmail.com>
 - `dasp_sample 0.11.0` (`MIT OR Apache-2.0`) — Authors: mitchmindtree <mitchell.nordine@gmail.com>
 - `ecolor 0.37.0` (`MIT OR Apache-2.0`) — Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>, Andreas Reich <reichandreas@gmx.de>
@@ -1295,7 +1295,6 @@ The following crates declare their SPDX license in `Cargo.toml` without bundling
 - `lofty 0.24.0` (`MIT OR Apache-2.0`) — Authors: Serial <69764315+Serial-ATA@users.noreply.github.com>
 - `ogg_pager 0.7.2` (`MIT OR Apache-2.0`) — Authors: Serial <69764315+Serial-ATA@users.noreply.github.com>
 - `profiling 1.0.18` (`MIT OR Apache-2.0`) — Authors: Philip Degarmo <aclysma@gmail.com>
-- `realfft 3.5.0` (`MIT`) — Authors: HEnquist <henrik.enquist@gmail.com>
 - `vorbis_rs 0.5.6` (`BSD-3-Clause`) — Authors: Alejandro González <me@alegon.dev>
 
 ---
@@ -1317,7 +1316,7 @@ Applies to:
 - `ref-cast 1.0.27` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `serde 1.0.229` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `serde_core 1.0.229` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `serde_json 1.0.154` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `serde_json 1.0.157` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `smol_str 0.2.2` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `thiserror 2.0.21` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `zmij 1.0.23` (`MIT`, file: `LICENSE-MIT`)
@@ -1352,21 +1351,21 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `icu_collections 2.3.0` (`Unicode-3.0`, file: `LICENSE`)
-- `icu_locale_core 2.3.0` (`Unicode-3.0`, file: `LICENSE`)
-- `icu_normalizer 2.3.0` (`Unicode-3.0`, file: `LICENSE`)
-- `icu_normalizer_data 2.3.0` (`Unicode-3.0`, file: `LICENSE`)
-- `icu_properties 2.3.0` (`Unicode-3.0`, file: `LICENSE`)
-- `icu_properties_data 2.3.0` (`Unicode-3.0`, file: `LICENSE`)
-- `icu_provider 2.3.1` (`Unicode-3.0`, file: `LICENSE`)
+- `icu_collections 2.4.0` (`Unicode-3.0`, file: `LICENSE`)
+- `icu_locale_core 2.4.0` (`Unicode-3.0`, file: `LICENSE`)
+- `icu_normalizer 2.4.0` (`Unicode-3.0`, file: `LICENSE`)
+- `icu_normalizer_data 2.4.0` (`Unicode-3.0`, file: `LICENSE`)
+- `icu_properties 2.4.0` (`Unicode-3.0`, file: `LICENSE`)
+- `icu_properties_data 2.4.0` (`Unicode-3.0`, file: `LICENSE`)
+- `icu_provider 2.4.0` (`Unicode-3.0`, file: `LICENSE`)
 - `litemap 0.8.3` (`Unicode-3.0`, file: `LICENSE`)
 - `potential_utf 0.1.6` (`Unicode-3.0`, file: `LICENSE`)
-- `tinystr 0.8.4` (`Unicode-3.0`, file: `LICENSE`)
+- `tinystr 0.8.5` (`Unicode-3.0`, file: `LICENSE`)
 - `writeable 0.6.4` (`Unicode-3.0`, file: `LICENSE`)
-- `yoke 0.8.3` (`Unicode-3.0`, file: `LICENSE`)
+- `yoke 0.8.4` (`Unicode-3.0`, file: `LICENSE`)
 - `zerofrom 0.1.8` (`Unicode-3.0`, file: `LICENSE`)
 - `zerotrie 0.2.5` (`Unicode-3.0`, file: `LICENSE`)
-- `zerovec 0.11.8` (`Unicode-3.0`, file: `LICENSE`)
+- `zerovec 0.11.9` (`Unicode-3.0`, file: `LICENSE`)
 
 ```text
 UNICODE LICENSE V3
@@ -1464,7 +1463,7 @@ MIT License
 Applies to:
 
 - `bitflags 2.13.2` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `log 0.4.34` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `log 0.4.35` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `num-complex 0.4.6` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `num-integer 0.1.47` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `num-traits 0.2.19` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
@@ -1939,9 +1938,9 @@ Applies to:
 - `aho-corasick 1.1.5` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
 - `byteorder 1.5.1` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
 - `byteorder-lite 0.1.0` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
-- `jiff 1.0.3` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
-- `jiff-core 1.0.2` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
-- `memchr 2.8.3` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
+- `jiff 1.1.0` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
+- `jiff-core 1.1.0` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
+- `memchr 2.8.4` (`Unlicense OR MIT`, file: `LICENSE-MIT`)
 
 ```text
 The MIT License (MIT)
@@ -2495,7 +2494,7 @@ Applies to:
 
 - `fdeflate 0.3.7` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `image 0.25.10` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `image-webp 0.2.4` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `image-webp 0.2.5` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 MIT License
@@ -2976,7 +2975,7 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `const-oid 0.10.2` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `const-oid 0.10.3` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 - `cpufeatures 0.3.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
@@ -3592,6 +3591,41 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
+- `utf8_iter 1.1.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `utf_types 1.0.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+
+```text
+Copyright Mozilla Foundation
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+### 8.32 MIT License
+
+Applies to:
+
 - `vello_common 0.2.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 - `vello_cpu 0.2.0` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 
@@ -3623,11 +3657,11 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.32 MIT License
+### 8.33 MIT License
 
 Applies to:
 
-- `zune-core 0.5.3` (`MIT OR Apache-2.0 OR Zlib`, file: `LICENSE-MIT`)
+- `zune-core 0.5.4` (`MIT OR Apache-2.0 OR Zlib`, file: `LICENSE-MIT`)
 - `zune-jpeg 0.5.15` (`MIT OR Apache-2.0 OR Zlib`, file: `LICENSE-MIT`)
 
 ```text
@@ -3654,11 +3688,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.33 MIT License
+### 8.34 MIT License
 
 Applies to:
 
-- `ahash 0.8.12` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `ahash 0.8.16` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2018 Tom Kaitchuck
@@ -3688,7 +3722,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.34 BSD 3-Clause License
+### 8.35 BSD 3-Clause License
 
 Applies to:
 
@@ -3726,7 +3760,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 8.35 MIT License
+### 8.36 MIT License
 
 Applies to:
 
@@ -3756,11 +3790,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.36 MIT License
+### 8.37 MIT License
 
 Applies to:
 
-- `arrayvec 0.7.8` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `arrayvec 0.7.9` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
@@ -3790,7 +3824,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.37 Apache License 2.0
+### 8.38 Apache License 2.0
 
 Applies to:
 
@@ -3975,7 +4009,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 END OF TERMS AND CONDITIONS
 ```
 
-### 8.38 MIT License
+### 8.39 MIT License
 
 Applies to:
 
@@ -4005,7 +4039,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### 8.39 MIT License
+### 8.40 MIT License
 
 Applies to:
 
@@ -4039,7 +4073,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.40 MIT License
+### 8.41 MIT License
 
 Applies to:
 
@@ -4073,7 +4107,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.41 MIT License
+### 8.42 MIT License
 
 Applies to:
 
@@ -4091,11 +4125,11 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.42 MIT License
+### 8.43 MIT License
 
 Applies to:
 
-- `bytes 1.12.1` (`MIT`, file: `LICENSE`)
+- `bytes 1.12.2` (`MIT`, file: `LICENSE`)
 
 ```text
 Copyright (c) 2018 Carl Lerche
@@ -4125,7 +4159,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.43 MIT License
+### 8.44 MIT License
 
 Applies to:
 
@@ -4155,11 +4189,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.44 MIT License
+### 8.45 MIT License
 
 Applies to:
 
-- `crc32fast 1.5.2` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `crc32fast 1.5.6` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 MIT License
@@ -4185,7 +4219,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.45 MIT License
+### 8.46 MIT License
 
 Applies to:
 
@@ -4219,7 +4253,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.46 MIT License
+### 8.47 MIT License
 
 Applies to:
 
@@ -4253,7 +4287,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.47 MIT License
+### 8.48 MIT License
 
 Applies to:
 
@@ -4281,7 +4315,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.48 MIT License
+### 8.49 MIT License
 
 Applies to:
 
@@ -4312,7 +4346,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.49 MIT License
+### 8.50 MIT License
 
 Applies to:
 
@@ -4346,7 +4380,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.50 MIT License
+### 8.51 MIT License
 
 Applies to:
 
@@ -4381,7 +4415,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.51 MIT License (`rust-lang/libm` / `musl` Notice)
+### 8.52 MIT License (`rust-lang/libm` / `musl` Notice)
 
 Applies to:
 
@@ -4441,11 +4475,11 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 ```
 
-### 8.52 MIT License
+### 8.53 MIT License
 
 Applies to:
 
-- `equivalent 1.0.2` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `equivalent 1.0.3` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2016--2023
@@ -4475,11 +4509,11 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.53 MIT License
+### 8.54 MIT License
 
 Applies to:
 
-- `errno 0.3.14` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `errno 0.3.15` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2014 Chris Wong
@@ -4509,7 +4543,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.54 Boost Software License 1.0 (BSL-1.0)
+### 8.55 Boost Software License 1.0 (BSL-1.0)
 
 Applies to:
 
@@ -4541,7 +4575,7 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.55 Apache License 2.0
+### 8.56 Apache License 2.0
 
 Applies to:
 
@@ -4555,7 +4589,7 @@ option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
 ```
 
-### 8.56 MIT License
+### 8.57 MIT License
 
 Applies to:
 
@@ -4589,7 +4623,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.57 MIT License
+### 8.58 MIT License
 
 Applies to:
 
@@ -4605,11 +4639,11 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.58 MIT License
+### 8.59 MIT License
 
 Applies to:
 
-- `flate2 1.1.10` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `flate2 1.1.11` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2014-2026 Alex Crichton
@@ -4639,7 +4673,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.59 Zlib License
+### 8.60 Zlib License
 
 Applies to:
 
@@ -4667,7 +4701,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### 8.60 MIT License
+### 8.61 MIT License
 
 Applies to:
 
@@ -4701,7 +4735,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.61 MIT License
+### 8.62 MIT License
 
 Applies to:
 
@@ -4729,41 +4763,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
-
-### 8.62 MIT License
-
-Applies to:
-
-- `getrandom 0.3.4` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-
-```text
-Copyright (c) 2018-2025 The rust-random Project Developers
-Copyright (c) 2014 The Rust Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
 ```
 
 ### 8.63 MIT License
@@ -4961,7 +4960,7 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `hashbrown 0.17.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `hashbrown 0.17.2` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2016 Amanieu d'Antras
@@ -5131,7 +5130,7 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `libc 0.2.189` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `libc 0.2.191` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) The Rust Project Developers
@@ -5222,7 +5221,7 @@ DEALINGS IN THE SOFTWARE.
 
 Applies to:
 
-- `mio 1.2.4` (`MIT`, file: `LICENSE`)
+- `mio 1.2.5` (`MIT`, file: `LICENSE`)
 
 ```text
 Copyright (c) 2014 Carl Lerche and other MIO contributors
@@ -6009,7 +6008,37 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.89 Unicode License v3 / Data Files Agreement (Unicode-3.0)
+### 8.89 MIT License
+
+Applies to:
+
+- `realfft 3.5.1` (`MIT`, file: `LICENSE`)
+
+```text
+MIT License
+
+Copyright (c) 2020 Henrik Enquist and RealFFT contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### 8.90 Unicode License v3 / Data Files Agreement (Unicode-3.0)
 
 Applies to:
 
@@ -6075,7 +6104,7 @@ use or other dealings in these Data Files or Software without prior
 written authorization of the copyright holder.
 ```
 
-### 8.90 MIT License
+### 8.91 MIT License
 
 Applies to:
 
@@ -6105,7 +6134,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.91 Apache License 2.0
+### 8.92 Apache License 2.0
 
 Applies to:
 
@@ -6330,7 +6359,7 @@ CC-BY-4.0. See https://creativecommons.org/licenses/by/4.0/legalcode for
 the full license text.
 ```
 
-### 8.92 MIT License
+### 8.93 MIT License
 
 Applies to:
 
@@ -6358,7 +6387,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.93 MIT License
+### 8.94 MIT License
 
 Applies to:
 
@@ -6388,7 +6417,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.94 MIT License
+### 8.95 MIT License
 
 Applies to:
 
@@ -6422,7 +6451,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.95 MIT License
+### 8.96 MIT License
 
 Applies to:
 
@@ -6459,7 +6488,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.96 MIT License
+### 8.97 MIT License
 
 Applies to:
 
@@ -6489,7 +6518,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.97 MIT License
+### 8.98 MIT License
 
 Applies to:
 
@@ -6523,11 +6552,11 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.98 MIT License
+### 8.99 MIT License
 
 Applies to:
 
-- `smallvec 1.16.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `smallvec 1.16.6` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2018 The Servo Project Developers
@@ -6557,7 +6586,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.99 MIT License
+### 8.100 MIT License
 
 Applies to:
 
@@ -6591,7 +6620,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.100 MIT License
+### 8.101 MIT License
 
 Applies to:
 
@@ -6621,7 +6650,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.101 MIT License
+### 8.102 MIT License
 
 Applies to:
 
@@ -6655,7 +6684,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.102 MIT License
+### 8.103 MIT License
 
 Applies to:
 
@@ -6685,7 +6714,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.103 MIT License
+### 8.104 MIT License
 
 Applies to:
 
@@ -6699,7 +6728,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.104 MIT License
+### 8.105 MIT License
 
 Applies to:
 
@@ -6729,7 +6758,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.105 MIT License
+### 8.106 MIT License
 
 Applies to:
 
@@ -6763,7 +6792,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.106 MIT License
+### 8.107 MIT License
 
 Applies to:
 
@@ -6793,7 +6822,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.107 Unicode License v3 / Data Files Agreement (Unicode-3.0)
+### 8.108 Unicode License v3 / Data Files Agreement (Unicode-3.0)
 
 Applies to:
 
@@ -6841,7 +6870,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
-### 8.108 Unicode License v3 / Data Files Agreement (Unicode-3.0)
+### 8.109 Unicode License v3 / Data Files Agreement (Unicode-3.0)
 
 Applies to:
 
@@ -6889,11 +6918,11 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
-### 8.109 Apache License 2.0
+### 8.110 Apache License 2.0
 
 Applies to:
 
-- `utf8_iter 1.0.4` (`Apache-2.0 OR MIT`, file: `COPYRIGHT`)
+- `utf8_iter 1.1.0` (`Apache-2.0 OR MIT`, file: `COPYRIGHT`)
 
 ```text
 Copyright Mozilla Foundation
@@ -6940,45 +6969,40 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 ```
 
-### 8.110 MIT License
+### 8.111 Apache License 2.0
 
 Applies to:
 
-- `utf8_iter 1.0.4` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `utf_types 1.0.0` (`Apache-2.0 OR MIT`, file: `COPYRIGHT`)
 
 ```text
 Copyright Mozilla Foundation
 
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
+Licensed under the Apache License (Version 2.0), or the MIT license,
+(the "Licenses") at your option. You may not use this file except in
+compliance with one of the Licenses. You may obtain copies of the
+Licenses at:
 
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
+   https://www.apache.org/licenses/LICENSE-2.0
+   https://opensource.org/licenses/MIT
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
+Unless required by applicable law or agreed to in writing, software
+distributed under the Licenses is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the Licenses for the specific language governing permissions and
+limitations under the Licenses.
+
+--
+
+Test code is dedicated to the Public Domain when so designated (see
+the individual files for PD/CC0-dedicated sections).
 ```
 
-### 8.111 MIT License
+### 8.112 MIT License
 
 Applies to:
 
-- `uuid 1.26.1` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `uuid 1.29.3` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2014 The Rust Project Developers
@@ -7009,7 +7033,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.112 MIT License
+### 8.113 MIT License
 
 Applies to:
 
@@ -7039,7 +7063,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.113 MIT License
+### 8.114 MIT License
 
 Applies to:
 
@@ -7069,7 +7093,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.114 MIT License
+### 8.115 MIT License
 
 Applies to:
 
@@ -7097,11 +7121,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 8.115 MIT License
+### 8.116 MIT License
 
 Applies to:
 
-- `zerocopy 0.8.57` (`BSD-2-Clause OR Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `zerocopy 0.8.66` (`BSD-2-Clause OR Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 
 ```text
 Copyright 2023 The Fuchsia Authors
@@ -7131,11 +7155,11 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 8.116 Zlib License
+### 8.117 Zlib License
 
 Applies to:
 
-- `zlib-rs 0.6.8` (`Zlib`, file: `LICENSE`)
+- `zlib-rs 0.6.9` (`Zlib`, file: `LICENSE`)
 
 ```text
 (C) 2024 Trifecta Tech Foundation
