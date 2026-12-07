@@ -29,7 +29,7 @@
   - 直接編集 Undo ジャーナル: `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\`
   - いずれも環境変数 `NOMAYEAH_DATA_DIR` でルートを上書き可能
 - **対象スコープ・MSRV**: Windows 10 (22H2+) / Windows 11 x64（OpenGL 2.0+、標準 Windows フォント `Segoe UI` / `Yu Gothic UI`）。MSRV は本体 **Rust 1.95**、`xtask/` 単体は **Rust 1.88**
-- **サポート方針**: 最新の `main` と直近 3 つの GitHub Release（`1.4.1` 以降）を対象とし、ベストエフォート（SLA なし）。セマンティックバージョニングに従い、破壊的変更はメジャーバージョンでのみ行う。過去版の LGPL 再リンクキット維持のため公開済み Release は削除しない
+- **サポート方針**: 最新の `main` と直近 3 つの GitHub Release（`1.4.2` 以降）を対象とし、ベストエフォート（SLA なし）。セマンティックバージョニングに従い、破壊的変更はメジャーバージョンでのみ行う。過去版の LGPL 再リンクキット維持のため公開済み Release は削除しない
 
 ---
 

@@ -18,8 +18,8 @@
 | Product name | NomaYeah (`nomayeah.exe` / `nomayeah-mcp.exe`) |
 | Cargo package / crate | `wav-silence-normalizer` / `wav_silence_normalizer_lib` |
 | App identifier | `io.github.nayuengin.nomayeah` |
-| Current version | v1.4.1 |
-| License & price | MIT License, free ($0); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with matching `v1.4.1-lgpl-relink-kit.zip` |
+| Current version | v1.4.2 |
+| License & price | MIT License, free ($0); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with matching `v1.4.2-lgpl-relink-kit.zip` |
 | Supported OS | Windows 10 (22H2+) / Windows 11 (x64), OpenGL 2.0+, standard Windows fonts (`Segoe UI`, `Yu Gothic UI` / `Meiryo UI`) |
 | Build MSRV | Rust 1.95+ stable (`x86_64-pc-windows-msvc`); standalone `xtask/` Rust 1.88+; Visual Studio Build Tools 2022 + Windows SDK |
 | Architecture | Native Rust GUI (`eframe`/`egui` 0.38, OpenGL `glow`, no WebView2), custom RIFF engine (`src/audio/riff.rs`), pure-Rust FLAC (`flacenc`), WASAPI preview (`cpal` + `symphonia`), MCP stdio (`rmcp`), bundled C codecs (LAME 3.100, libvorbis aoTuV/Lancer + libogg) |
@@ -36,8 +36,8 @@
 ## 2. Installation, Building from Source & Persistent Data Locations
 
 ### Release Assets (when binary distribution begins)
-- `NomaYeah_1.4.1_x64-setup.exe` — Per-user Windows NSIS installer installing `nomayeah.exe`, `nomayeah-mcp.exe`, and `legal/` (7 legal/license documents) into `%LOCALAPPDATA%\NomaYeah\` by default.
-- `v1.4.1-lgpl-relink-kit.zip` — Complete source for tag `v1.4.1`, `mp3lame-encoder-0.2.5`, `mp3lame-sys-0.1.11`, upstream LAME 3.100 source, GNU LGPL/GPL texts, Windows relinking guide, and `SHA256SUMS.txt`.
+- `NomaYeah_1.4.2_x64-setup.exe` — Per-user Windows NSIS installer installing `nomayeah.exe`, `nomayeah-mcp.exe`, and `legal/` (7 legal/license documents) into `%LOCALAPPDATA%\NomaYeah\` by default.
+- `v1.4.2-lgpl-relink-kit.zip` — Complete source for tag `v1.4.2`, `mp3lame-encoder-0.2.5`, `mp3lame-sys-0.1.11`, upstream LAME 3.100 source, GNU LGPL/GPL texts, Windows relinking guide, and `SHA256SUMS.txt`.
 
 ### Build Commands (Windows x64)
 ```powershell
@@ -132,5 +132,5 @@ cargo xtask verify
 - **OpenGL error dialog**: Update GPU driver or enable 3D acceleration in VM (requires OpenGL 2.0+).
 - **Missing `rc.exe` / `link.exe`**: Install Visual Studio Build Tools 2022 (C++ desktop workload + Windows 10/11 SDK).
 - **Hooks / gates**: Run `cargo xtask install-hooks` once per clone, then `cargo xtask verify` (all 11 gates: `stack-policy`, `docs-sync`, `third-party-notices`, and app + `xtask` `fmt` / `clippy -D warnings` / `test` / `cargo-deny`).
-- **Windows LGPL relink kit**: Extract `v1.4.1-lgpl-relink-kit.zip`, verify `SHA256SUMS.txt` or `cargo xtask relink-kit --verify`, modify `third-party-source/mp3lame-sys-0.1.11/lame-3.100/` or `mp3lame-encoder-0.2.5/src/`, then run `cargo build --release --locked` and `cargo test --release --locked` inside `relink-workspace/`.
-- **Vulnerability reporting**: Never open a public Issue. Report privately via https://github.com/nayuengin/noma-yeah/security/advisories/new (fallback: `github@nayuengin.dev`). Supported: latest `main` and latest 3 GitHub Releases (`1.4.1`+). Best-effort, no SLA.
+- **Windows LGPL relink kit**: Extract `v1.4.2-lgpl-relink-kit.zip`, verify `SHA256SUMS.txt` or `cargo xtask relink-kit --verify`, modify `third-party-source/mp3lame-sys-0.1.11/lame-3.100/` or `mp3lame-encoder-0.2.5/src/`, then run `cargo build --release --locked` and `cargo test --release --locked` inside `relink-workspace/`.
+- **Vulnerability reporting**: Never open a public Issue. Report privately via https://github.com/nayuengin/noma-yeah/security/advisories/new (fallback: `github@nayuengin.dev`). Supported: latest `main` and latest 3 GitHub Releases (`1.4.2`+). Best-effort, no SLA.

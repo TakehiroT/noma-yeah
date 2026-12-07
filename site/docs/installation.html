@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ja" data-nomayeah-version="1.4.1">
+<html lang="ja" data-nomayeah-version="1.4.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>動作環境と導入 — NomaYeah ドキュメント</title>
-<meta name="description" content="NomaYeah v1.4.1 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
+<meta name="description" content="NomaYeah v1.4.2 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://nayuengin.github.io/noma-yeah/docs/installation.html">
 <link rel="alternate" hreflang="ja" href="https://nayuengin.github.io/noma-yeah/docs/installation.html">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="NomaYeah">
 <meta property="og:title" content="動作環境と導入 — NomaYeah ドキュメント">
-<meta property="og:description" content="NomaYeah v1.4.1 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
+<meta property="og:description" content="NomaYeah v1.4.2 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
 <meta property="og:url" content="https://nayuengin.github.io/noma-yeah/docs/installation.html">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:locale:alternate" content="en_US">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="動作環境と導入 — NomaYeah ドキュメント">
-<meta name="twitter:description" content="NomaYeah v1.4.1 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
+<meta name="twitter:description" content="NomaYeah v1.4.2 の動作環境、GitHub Releases 配布物、Rust 1.95 以降を使ったソースビルド手順、設定と Undo ジャーナルの保存先、最初の変換手順。">
 <meta name="twitter:image" content="https://nayuengin.github.io/noma-yeah/assets/og-image.png">
 <meta name="twitter:image:alt" content="NomaYeah — WAV の前後無音を無劣化でそろえる Windows アプリとローカル MCP サーバー">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/ny-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/noma-yeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.1","description":"ばらばらな WAV の前後の無音をミリ秒単位で無劣化にそろえ、WAV・MP3・OGG Vorbis・FLAC へまとめて書き出せる Windows アプリ。タグとジャケットの直接編集や全 18 ツールのローカル MCP サーバーも同梱。","url":"https://nayuengin.github.io/noma-yeah/","downloadUrl":"https://github.com/nayuengin/noma-yeah/releases","installUrl":"https://nayuengin.github.io/noma-yeah/docs/installation.html","sameAs":["https://github.com/nayuengin/noma-yeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/noma-yeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/noma-yeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"featureList":["WAV の前後無音を無劣化・バイト単位保持でミリ秒単位に正規化（8〜32-bit PCM・32/64-bit IEEE float）","WAV・MP3（LAME）・OGG Vorbis（aoTuV）・FLAC（flacenc）への 4 形式一括書き出し（元ファイル非変更・no-clobber）","WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集と 7 段階保存保護・ディスク Undo ジャーナル","変換出力・直接編集・ジャケット画像に対する構造判定ベースの C2PA 既定除去（温存切替可）","一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI）","ローカル MCP stdio サーバー nomayeah-mcp.exe（全 18 ツール・Fail-Closed 許可ルート・2 段階コミット）"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nayuengin.github.io/noma-yeah/#software","name":"NomaYeah","alternateName":"wav-silence-normalizer","applicationCategory":"MultimediaApplication","applicationSubCategory":"Audio Editing & Conversion Software","operatingSystem":"Windows 10 (22H2+), Windows 11 (x64)","softwareRequirements":"Windows 10 (22H2+) or Windows 11 (x64), OpenGL 2.0+","softwareVersion":"1.4.2","description":"ばらばらな WAV の前後の無音をミリ秒単位で無劣化にそろえ、WAV・MP3・OGG Vorbis・FLAC へまとめて書き出せる Windows アプリ。タグとジャケットの直接編集や全 18 ツールのローカル MCP サーバーも同梱。","url":"https://nayuengin.github.io/noma-yeah/","downloadUrl":"https://github.com/nayuengin/noma-yeah/releases","installUrl":"https://nayuengin.github.io/noma-yeah/docs/installation.html","sameAs":["https://github.com/nayuengin/noma-yeah"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"inLanguage":["ja","en"],"screenshot":"https://nayuengin.github.io/noma-yeah/assets/img/added-ink.webp","image":"https://nayuengin.github.io/noma-yeah/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"featureList":["WAV の前後無音を無劣化・バイト単位保持でミリ秒単位に正規化（8〜32-bit PCM・32/64-bit IEEE float）","WAV・MP3（LAME）・OGG Vorbis（aoTuV）・FLAC（flacenc）への 4 形式一括書き出し（元ファイル非変更・no-clobber）","WAV・MP3・OGG・FLAC の 19 標準タグ・拡張タグ・複数ジャケット直接編集と 7 段階保存保護・ディスク Undo ジャーナル","変換出力・直接編集・ジャケット画像に対する構造判定ベースの C2PA 既定除去（温存切替可）","一時ファイルを書かない仮想タイムライン試聴と 4 形式 A/B 比較（WASAPI）","ローカル MCP stdio サーバー nomayeah-mcp.exe（全 18 ツール・Fail-Closed 許可ルート・2 段階コミット）"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://nayuengin.github.io/noma-yeah/"},{"@type":"ListItem","position":2,"name":"ドキュメント","item":"https://nayuengin.github.io/noma-yeah/docs/"},{"@type":"ListItem","position":3,"name":"動作環境と導入","item":"https://nayuengin.github.io/noma-yeah/docs/installation.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"動作環境と導入","inLanguage":"ja","url":"https://nayuengin.github.io/noma-yeah/docs/installation.html","image":"https://nayuengin.github.io/noma-yeah/assets/og-image.png","dateModified":"2026-12-06","about":{"@id":"https://nayuengin.github.io/noma-yeah/#software"}}</script>
 </head>
@@ -115,13 +115,13 @@
 
       <section aria-labelledby="releases">
         <h2 id="releases">入手方法と配布物</h2>
-        <p>現行バージョンは <code>v1.4.1</code> です。バイナリ配布の開始後は、<a href="https://github.com/nayuengin/noma-yeah/releases" rel="noopener noreferrer">GitHub Releases</a> の各 <code>v&lt;version&gt;</code> タグへ次の 2 資産を公開します。</p>
+        <p>現行バージョンは <code>v1.4.2</code> です。バイナリ配布の開始後は、<a href="https://github.com/nayuengin/noma-yeah/releases" rel="noopener noreferrer">GitHub Releases</a> の各 <code>v&lt;version&gt;</code> タグへ次の 2 資産を公開します。</p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="releases">
           <table>
             <thead><tr><th scope="col">資産名</th><th scope="col">内容</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><code>NomaYeah_1.4.1_x64-setup.exe</code></th><td>ユーザー単位（<code>currentUser</code>）の Windows NSIS インストーラー。既定で <code class="nw">%LOCALAPPDATA%\NomaYeah\</code> へ GUI（<code class="nw">nomayeah.exe</code>）、MCP サーバー（<code class="nw">nomayeah-mcp.exe</code>）、および <code>legal/</code> 7 文書を配置します。</td></tr>
-              <tr><th scope="row"><code>v1.4.1-lgpl-relink-kit.zip</code></th><td>同じリリースタグの完全なアプリソース、LGPL クレートと LAME 3.100 ソース、ライセンス本文、Windows 再リンク手順、SHA-256 manifest をまとめた再リンクキットです。</td></tr>
+              <tr><th scope="row"><code>NomaYeah_1.4.2_x64-setup.exe</code></th><td>ユーザー単位（<code>currentUser</code>）の Windows NSIS インストーラー。既定で <code class="nw">%LOCALAPPDATA%\NomaYeah\</code> へ GUI（<code class="nw">nomayeah.exe</code>）、MCP サーバー（<code class="nw">nomayeah-mcp.exe</code>）、および <code>legal/</code> 7 文書を配置します。</td></tr>
+              <tr><th scope="row"><code>v1.4.2-lgpl-relink-kit.zip</code></th><td>同じリリースタグの完全なアプリソース、LGPL クレートと LAME 3.100 ソース、ライセンス本文、Windows 再リンク手順、SHA-256 manifest をまとめた再リンクキットです。</td></tr>
             </tbody>
           </table>
         </div>

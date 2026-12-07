@@ -77,7 +77,7 @@ Non-Windows operating systems are currently outside the support scope.
 
 ## Downloads & Releases
 
-- **Current version**: `v1.4.1` (see [`CHANGELOG.md`](./CHANGELOG.md))
+- **Current version**: `v1.4.2` (see [`CHANGELOG.md`](./CHANGELOG.md))
 - Prebuilt Windows NSIS installers (`NomaYeah_<version>_x64-setup.exe`, bundling both `nomayeah.exe` and `nomayeah-mcp.exe` plus `legal/` notices) and the matching LGPL relink kit (`v<version>-lgpl-relink-kit.zip`) will be published on the [GitHub Releases](https://github.com/nayuengin/noma-yeah/releases) page once binary distribution begins.
 - Until prebuilt installers are published on Releases, build NomaYeah from source using the steps below.
 
@@ -193,7 +193,7 @@ For optional mutation testing (`cargo-mutants`), see [`docs/MUTATION_TESTING.md`
 
 ### Release & LGPL Relink Kit
 
-Each binary GitHub Release on `nayuengin/noma-yeah` uses the `v<version>` tag format (for example `v1.4.1`) and ships two assets: the Windows NSIS installer (`NomaYeah_<version>_x64-setup.exe`) and the matching LGPL relink kit (`v<version>-lgpl-relink-kit.zip`) built from the same tag. Published releases are retained without pruning so recipients of any distributed installer can always obtain its matching LGPL relink kit.
+Each binary GitHub Release on `nayuengin/noma-yeah` uses the `v<version>` tag format (for example `v1.4.2`) and ships two assets: the Windows NSIS installer (`NomaYeah_<version>_x64-setup.exe`) and the matching LGPL relink kit (`v<version>-lgpl-relink-kit.zip`) built from the same tag. Published releases are retained without pruning so recipients of any distributed installer can always obtain its matching LGPL relink kit.
 
 Maintainers can verify or publish a release from a clean, pushed `vX.Y.Z` tag via `cargo xtask release --tag vX.Y.Z` (`--validate-only` and `--no-upload` run preflight or local build/smoke without uploading) or the **Release** GitHub Actions workflow (triggered on `v[0-9]+.[0-9]+.[0-9]+` tag push or manual `workflow_dispatch` with optional `tag` when uniquely determined; an unconditional read-only `--no-upload` dry-run job gates the `publish` job, which alone holds `contents: write` under `environment: release`). Distribution builds run through `[profile.dist]` (`cargo xtask dist-build` / `cargo xtask bundle`) with dynamic `--remap-path-prefix` rules, `/PDBALTPATH:%_PDB%`, preserved `+crt-static`, and automated fail-closed personal-path and PE hygiene checks so build-machine paths are not embedded in shipped artifacts.
 

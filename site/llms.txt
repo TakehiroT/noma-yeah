@@ -6,8 +6,8 @@
 ## Key Facts
 
 - **Product Name**: NomaYeah (`nomayeah.exe` / `nomayeah-mcp.exe`, Cargo package `wav-silence-normalizer`, app ID `io.github.nayuengin.nomayeah`)
-- **Version**: 1.4.1 (`v1.4.1`)
-- **License & Price**: MIT License, free ($0, open source); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with a matching `v1.4.1-lgpl-relink-kit.zip` attached to every binary GitHub Release
+- **Version**: 1.4.2 (`v1.4.2`)
+- **License & Price**: MIT License, free ($0, open source); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with a matching `v1.4.2-lgpl-relink-kit.zip` attached to every binary GitHub Release
 - **Supported OS**: Windows 10 (22H2+) / Windows 11 (x64), OpenGL 2.0+, standard Windows UI fonts (`Segoe UI` / `Yu Gothic UI`)
 - **Desktop GUI Language**: Japanese only (`nomayeah-mcp.exe` tool schemas and descriptions are in English)
 - **Build Requirements (MSRV)**: Rust 1.95+ stable (`x86_64-pc-windows-msvc`), `xtask/` Rust 1.88+, Visual Studio Build Tools 2022 + Windows SDK
@@ -15,7 +15,7 @@
 - **C2PA Handling**: Structurally stripped by default in both conversion and direct tag editing, with explicit opt-out controls (`Keep C2PA` / `keep_c2pa: true` / `strip_c2pa: false`)
 - **Bundled MCP Server**: `nomayeah-mcp.exe` exposes 18 tools (6 read-only, 12 write), 3 Resources, and 3 Prompts over MCP stdio; Fail-Closed allowlist roots (`--allow-dir` / `NOMAYEAH_ALLOWED_DIRS` / `--accept-client-roots`), `--read-only` double defense, and default `dry_run: true` two-phase `plan_id` commits
 - **Persistent Data Paths**: Presets `%APPDATA%\nayuengin\NomaYeah\presets.json`, UI prefs `%APPDATA%\nayuengin\NomaYeah\ui_prefs.json`, Undo journal `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\` — all overridable via `NOMAYEAH_DATA_DIR`
-- **Release Assets**: `NomaYeah_1.4.1_x64-setup.exe` (Windows NSIS installer) and `v1.4.1-lgpl-relink-kit.zip` (to be published on GitHub Releases once binary distribution starts; build from source until then)
+- **Release Assets**: `NomaYeah_1.4.2_x64-setup.exe` (Windows NSIS installer) and `v1.4.2-lgpl-relink-kit.zip` (to be published on GitHub Releases once binary distribution starts; build from source until then)
 - **Telemetry & Network**: Zero telemetry, no HTTP listeners, strictly local execution
 
 ## Documentation (Japanese / Default)
@@ -40,7 +40,7 @@
 - [MCP Server (`nomayeah-mcp`)](https://nayuengin.github.io/noma-yeah/en/docs/mcp.html): CLI options, Fail-Closed security boundaries, two-phase commit, all 18 tools, 3 Resources, 3 Prompts, error codes, and workflow example.
 - [WAV Preservation Contract](https://nayuengin.github.io/noma-yeah/en/docs/wav-preservation.html): Byte-exact non-`data` RIFF chunk preservation, supported WAV sample formats (8/16/24/32-bit PCM, 32/64-bit float, EXTENSIBLE), 4 GiB RIFF32 limit, and silence algorithm.
 - [Troubleshooting](https://nayuengin.github.io/noma-yeah/en/docs/troubleshooting.html): OpenGL & font startup fixes, MSVC/`rc.exe` build fixes, `cargo xtask verify` gates, and known limitations.
-- [License, Security & Support Policy](https://nayuengin.github.io/noma-yeah/en/docs/project.html): MIT & third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, and v1.4.1 changelog.
+- [License, Security & Support Policy](https://nayuengin.github.io/noma-yeah/en/docs/project.html): MIT & third-party notices, Windows LGPL relink kit steps, private vulnerability reporting, support scope, and v1.4.2 changelog.
 
 ## Full Context & Machine-Readable Facts
 

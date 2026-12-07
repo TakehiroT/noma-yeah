@@ -536,7 +536,7 @@ mod tests {
         let with_wix = r#"
 [package]
 name = "wav-silence-normalizer"
-version = "1.4.1"
+version = "1.4.2"
 
 [package.metadata.packager]
 product-name = "NomaYeah"
@@ -607,7 +607,7 @@ languages = ["English", "Japanese"]
         let temp = TempDir::new().unwrap();
         let contract = PackagerContract {
             package_name: "wav-silence-normalizer".to_owned(),
-            version: "1.4.1".to_owned(),
+            version: "1.4.2".to_owned(),
             product_name: "NomaYeah".to_owned(),
             identifier: "io.github.nayuengin.nomayeah".to_owned(),
             main_binary_name: MAIN_BINARY_NAME.to_owned(),
@@ -616,7 +616,7 @@ languages = ["English", "Japanese"]
 
         assert!(find_packager_nsis_output(temp.path(), &contract).is_err());
 
-        let expected = temp.path().join("NomaYeah_1.4.1_x64-setup.exe");
+        let expected = temp.path().join("NomaYeah_1.4.2_x64-setup.exe");
         fs::write(&expected, b"MZ-installer").unwrap();
         assert_eq!(
             find_packager_nsis_output(temp.path(), &contract).unwrap(),

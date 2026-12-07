@@ -491,13 +491,13 @@ product-name = "NomaYeah"
     #[test]
     fn parses_collect_assets_cli_arguments() {
         let root = Path::new("D:/repo");
-        let parsed = parse_args(&["--tag", "v1.4.1"], root).unwrap();
-        assert_eq!(parsed.tag, "v1.4.1");
+        let parsed = parse_args(&["--tag", "v1.4.2"], root).unwrap();
+        assert_eq!(parsed.tag, "v1.4.2");
         assert_eq!(parsed.bundle_dir, root.join("target/dist/bundle"));
         assert_eq!(parsed.output_dir, root.join("release-assets"));
         assert_eq!(parsed.cargo_manifest, root.join("Cargo.toml"));
 
         assert!(parse_args(&[], root).is_err());
-        assert!(parse_args(&["--", "--tag", "v1.4.1"], root).is_err());
+        assert!(parse_args(&["--", "--tag", "v1.4.2"], root).is_err());
     }
 }

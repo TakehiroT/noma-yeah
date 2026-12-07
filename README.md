@@ -73,7 +73,7 @@ Windows 以外の OS はサポート対象外です。
 
 ## 入手方法（GitHub Releases）
 
-- **現行バージョン**: `v1.4.1`（変更履歴: [`CHANGELOG.md`](./CHANGELOG.md)）
+- **現行バージョン**: `v1.4.2`（変更履歴: [`CHANGELOG.md`](./CHANGELOG.md)）
 - Windows 用 NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`、`nomayeah.exe` と `nomayeah-mcp.exe` および `legal/` 文書を同梱）と、対応する LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）は、バイナリ配布開始後に [GitHub Releases](https://github.com/nayuengin/noma-yeah/releases) へ公開します。
 - バイナリの配布開始前は、下の「ソースからのビルド」手順でビルドして利用できます。
 
@@ -187,7 +187,7 @@ cargo xtask audit-paths <path>...                  # 任意のファイル／展
 
 ### リリースと LGPL 再リンクキット
 
-`nayuengin/noma-yeah` の各バイナリ GitHub Release は `v<version>` タグ形式（例: `v1.4.1`）で作成され、同じタグから生成した Windows NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`）と LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）の 2 資産を添付します。過去版の受領者が後からでも対応キットを入手できるよう、公開済み Release の自動削除（剪定）は行いません。
+`nayuengin/noma-yeah` の各バイナリ GitHub Release は `v<version>` タグ形式（例: `v1.4.2`）で作成され、同じタグから生成した Windows NSIS インストーラー（`NomaYeah_<version>_x64-setup.exe`）と LGPL 再リンクキット（`v<version>-lgpl-relink-kit.zip`）の 2 資産を添付します。過去版の受領者が後からでも対応キットを入手できるよう、公開済み Release の自動削除（剪定）は行いません。
 
 メンテナは clean な公開済み `vX.Y.Z` タグから `cargo xtask release --tag vX.Y.Z`（アップロードなしの検証には `--validate-only` / `--no-upload`）または **Release** GitHub Actions ワークフロー（`v[0-9]+.[0-9]+.[0-9]+` タグ push または `workflow_dispatch`［タグ一意確定時は `tag` 入力省略可］で起動し、公開前に必ず読み取り専用 `--no-upload` ドライラン検証を通過、公開ジョブのみ `environment: release`・`contents: write`）で公開できます。配布ビルドは `[profile.dist]`（`cargo xtask dist-build` / `cargo xtask bundle`）を使い、動的な `--remap-path-prefix`・`/PDBALTPATH:%_PDB%`・`+crt-static` 維持およびビルド後の個人パス／PE 自動監査（fail-closed）を通してビルド機の個人パス混入を防ぎます。
 
