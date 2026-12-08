@@ -212,6 +212,13 @@ cargo xtask audit-paths <path>...                  # 任意のファイル／展
 | [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) | Contributor Covenant v2.1 と非公開連絡先 |
 | [`CHANGELOG.md`](./CHANGELOG.md) | リリース履歴と既知の制約 |
 
+## コントリビューター
+
+NomaYeah はコントリビューターのみなさまに支えられています。ありがとうございます。
+
+<a href="https://github.com/TakehiroT"><img src="https://github.com/TakehiroT.png" width="64" height="64" alt="TakehiroT" /></a>
+
+- [@TakehiroT](https://github.com/TakehiroT) — macOS ソースビルド・ローカル実行サポート（#15 / #17）
 ## ライセンスとサードパーティ告知
 
 NomaYeah 本体のソースコードおよびオリジナルアイコン素材（`assets/icons/`）は [MIT ライセンス](./LICENSE) で提供されます。
