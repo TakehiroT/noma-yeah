@@ -315,19 +315,54 @@ pub const NUMERAL: &str = "numeral";
 pub const NUMERAL_BOLD: &str = "numeral_bold";
 
 /// The face index inside a `.ttc` collection is the second field.
-const LATIN_REGULAR: (&str, u32) = ("segoeui.ttf", 0);
+#[cfg(not(target_os = "macos"))]
+const LATIN_REGULAR: [(&str, u32); 1] = [("segoeui.ttf", 0)];
 /// Segoe UI Semibold shares Segoe UI / Yu Gothic UI vertical metrics (asc 2210 / desc 514 / gap 0),
 /// so headings, primary labels, and uppercase format badges sit on the exact same baseline (v3 §4.2).
-const LATIN_SEMIBOLD: (&str, u32) = ("seguisb.ttf", 0);
+#[cfg(not(target_os = "macos"))]
+const LATIN_SEMIBOLD: [(&str, u32); 1] = [("seguisb.ttf", 0)];
 /// Segoe UI Bold keeps tabular 0-9 widths matching Segoe UI Regular and Yu Gothic UI baselines.
-const LATIN_BOLD: (&str, u32) = ("segoeuib.ttf", 0);
+#[cfg(not(target_os = "macos"))]
+const LATIN_BOLD: [(&str, u32); 1] = [("segoeuib.ttf", 0)];
 /// Yu Gothic UI shares Segoe UI's vertical metrics, so mixed lines keep one baseline.
 /// Meiryo UI covers older systems without Yu Gothic UI.
+#[cfg(not(target_os = "macos"))]
 const JAPANESE_REGULAR: [(&str, u32); 2] = [("YuGothM.ttc", 1), ("meiryo.ttc", 2)];
 /// `YuGothB.ttc` face 2 is `Yu Gothic UI Semibold` (face 1 is `Yu Gothic UI Bold`).
 /// Loading this gives Japanese headings real weight hierarchy (U7).
+#[cfg(not(target_os = "macos"))]
 const JAPANESE_BOLD: [(&str, u32); 3] =
     [("YuGothB.ttc", 2), ("YuGothB.ttc", 1), ("meiryob.ttc", 2)];
+#[cfg(not(target_os = "macos"))]
+const LATIN_REGULAR_NAME: &str = "Segoe UI";
+#[cfg(not(target_os = "macos"))]
+const LATIN_SEMIBOLD_NAME: &str = "Segoe UI Semibold";
+#[cfg(not(target_os = "macos"))]
+const LATIN_BOLD_NAME: &str = "Segoe UI Bold";
+
+/// Helvetica Neue keeps tabular 0-9 widths (556/1000) across Regular (face 0),
+/// Medium (face 10), and Bold (face 1), whereas SFNS.ttf uses proportional digits.
+/// Helvetica.ttc (face 0 / face 1) serves as a tabular-digit fallback.
+#[cfg(target_os = "macos")]
+const LATIN_REGULAR: [(&str, u32); 2] = [("HelveticaNeue.ttc", 0), ("Helvetica.ttc", 0)];
+#[cfg(target_os = "macos")]
+const LATIN_SEMIBOLD: [(&str, u32); 2] = [("HelveticaNeue.ttc", 10), ("Helvetica.ttc", 1)];
+#[cfg(target_os = "macos")]
+const LATIN_BOLD: [(&str, u32); 2] = [("HelveticaNeue.ttc", 1), ("Helvetica.ttc", 1)];
+/// Hiragino Sans W3 (fallback W4) for regular Japanese prose, W6 for bold headings (U7).
+#[cfg(target_os = "macos")]
+const JAPANESE_REGULAR: [(&str, u32); 2] = [
+    ("ヒラギノ角ゴシック W3.ttc", 0),
+    ("ヒラギノ角ゴシック W4.ttc", 0),
+];
+#[cfg(target_os = "macos")]
+const JAPANESE_BOLD: [(&str, u32); 1] = [("ヒラギノ角ゴシック W6.ttc", 0)];
+#[cfg(target_os = "macos")]
+const LATIN_REGULAR_NAME: &str = "Helvetica Neue";
+#[cfg(target_os = "macos")]
+const LATIN_SEMIBOLD_NAME: &str = "Helvetica Neue Medium";
+#[cfg(target_os = "macos")]
+const LATIN_BOLD_NAME: &str = "Helvetica Neue Bold";
 
 pub fn emphasis_family() -> FontFamily {
     FontFamily::Name(EMPHASIS.into())
@@ -442,7 +477,10 @@ pub fn badge_layout_job(text: &str, color: Color32) -> egui::text::LayoutJob {
 /// / `OGG` / `FLAC`) so their painted ink sits on the same typographic baseline as 14 px Segoe UI
 /// row text and stays within <= 1.0 px ink-center delta against both digits (`3:42`) and mixed-case
 /// labels with descenders (`01_opening.wav` / `Opening`; v3 §2.5 A, M2).
+#[cfg(not(target_os = "macos"))]
 pub const BADGE_BASELINE_Y_OFFSET: f32 = 2.0;
+#[cfg(target_os = "macos")]
+pub const BADGE_BASELINE_Y_OFFSET: f32 = 1.5;
 
 /// Paints an uppercase format badge label aligned at `pos` with +0.5 px tracking and baseline
 /// alignment matching 14 px body text (v3 §4.2, §2.5 A).
@@ -654,12 +692,18 @@ pub fn apply_preferences(ctx: &Context, prefs: &UiPreferences) {
     });
 }
 
+#[cfg(target_os = "macos")]
+fn fonts_dir() -> PathBuf {
+    PathBuf::from("/System/Library/Fonts")
+}
+
+#[cfg(not(target_os = "macos"))]
 fn fonts_dir() -> PathBuf {
     let windows = std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into());
     PathBuf::from(windows).join("Fonts")
 }
 
-/// Process-wide cache of Windows system font definitions so repeated `Context` setups
+/// Process-wide cache of OS system font definitions so repeated `Context` setups
 /// (especially headless UI tests) share `Arc<FontData>` instead of re-reading ~30 MB of
 /// system `.ttf`/`.ttc` files from disk every time.
 fn system_font_definitions() -> FontDefinitions {
@@ -667,9 +711,18 @@ fn system_font_definitions() -> FontDefinitions {
     CACHE.get_or_init(|| font_definitions(&fonts_dir())).clone()
 }
 
-/// Only Windows system fonts: nothing is bundled, so no font license ships with
+/// Only OS system fonts: nothing is bundled, so no font license ships with
 /// the app, and paths keep `\` (Japanese fonts draw it as `¥`).
 pub(super) fn font_definitions(dir: &Path) -> FontDefinitions {
+    #[cfg(target_os = "macos")]
+    let read_tweaked = |(file, index): (&str, u32), scale: f32| {
+        let bytes = fs::read(dir.join(file)).ok()?;
+        let mut data = FontData::from_blob(Arc::new(bytes), index);
+        data.tweak.scale = scale;
+        Some(Arc::new(data))
+    };
+
+    #[cfg(not(target_os = "macos"))]
     let read = |(file, index): (&str, u32)| {
         let bytes = fs::read(dir.join(file)).ok()?;
         Some(Arc::new(FontData::from_blob(Arc::new(bytes), index)))
@@ -683,12 +736,60 @@ pub(super) fn font_definitions(dir: &Path) -> FontDefinitions {
         })
     };
 
-    let latin = register("Segoe UI", read(LATIN_REGULAR));
-    let latin_semibold = register("Segoe UI Semibold", read(LATIN_SEMIBOLD));
-    let latin_bold = register("Segoe UI Bold", read(LATIN_BOLD));
+    #[cfg(target_os = "macos")]
+    let (latin, latin_semibold, latin_bold, japanese, japanese_bold) = {
+        // Empirically tuned scale factors aligning macOS Helvetica Neue / Hiragino Sans
+        // advance widths and line height with Windows Segoe UI / Yu Gothic UI layout bounds
+        // so 4 px grid alignment and compact-viewport invariants hold on macOS too.
+        // Helvetica Neue Medium/Bold are slightly wider than Regular, so they take a tighter scale.
+        const MACOS_LATIN_REGULAR_SCALE: f32 = 0.94;
+        const MACOS_LATIN_HEAVY_SCALE: f32 = 0.91;
+        const MACOS_JP_SCALE: f32 = 0.86;
+        (
+            register(
+                LATIN_REGULAR_NAME,
+                LATIN_REGULAR
+                    .into_iter()
+                    .find_map(|spec| read_tweaked(spec, MACOS_LATIN_REGULAR_SCALE)),
+            ),
+            register(
+                LATIN_SEMIBOLD_NAME,
+                LATIN_SEMIBOLD
+                    .into_iter()
+                    .find_map(|spec| read_tweaked(spec, MACOS_LATIN_HEAVY_SCALE)),
+            ),
+            register(
+                LATIN_BOLD_NAME,
+                LATIN_BOLD
+                    .into_iter()
+                    .find_map(|spec| read_tweaked(spec, MACOS_LATIN_HEAVY_SCALE)),
+            ),
+            register(
+                "Japanese",
+                JAPANESE_REGULAR
+                    .into_iter()
+                    .find_map(|spec| read_tweaked(spec, MACOS_JP_SCALE)),
+            ),
+            register(
+                "Japanese Bold",
+                JAPANESE_BOLD
+                    .into_iter()
+                    .find_map(|spec| read_tweaked(spec, MACOS_JP_SCALE)),
+            ),
+        )
+    };
 
-    let japanese = register("Japanese", JAPANESE_REGULAR.into_iter().find_map(read));
-    let japanese_bold = register("Japanese Bold", JAPANESE_BOLD.into_iter().find_map(read));
+    #[cfg(not(target_os = "macos"))]
+    let (latin, latin_semibold, latin_bold, japanese, japanese_bold) = (
+        register(LATIN_REGULAR_NAME, LATIN_REGULAR.into_iter().find_map(read)),
+        register(
+            LATIN_SEMIBOLD_NAME,
+            LATIN_SEMIBOLD.into_iter().find_map(read),
+        ),
+        register(LATIN_BOLD_NAME, LATIN_BOLD.into_iter().find_map(read)),
+        register("Japanese", JAPANESE_REGULAR.into_iter().find_map(read)),
+        register("Japanese Bold", JAPANESE_BOLD.into_iter().find_map(read)),
+    );
 
     let regular: Vec<String> = [latin.clone(), japanese.clone()]
         .into_iter()
@@ -1752,6 +1853,7 @@ mod tests {
 
     /// Verifies Windows bold Japanese (`YuGothB.ttc`) loads cleanly and `badge` family is
     /// unified on `Segoe UI Semibold` without Bahnschrift (v3 §4.2).
+    #[cfg(windows)]
     #[test]
     fn system_fonts_load_bold_japanese_and_unify_badge_with_segoe_semibold() {
         let defs = font_definitions(&fonts_dir());
@@ -1773,6 +1875,41 @@ mod tests {
             badge.first().map(String::as_str),
             Some("Segoe UI Semibold"),
             "badge family must lead with Segoe UI Semibold: {badge:?}"
+        );
+        assert_eq!(
+            badge, emphasis,
+            "badge family must share vertical metrics with emphasis family"
+        );
+    }
+
+    /// Verifies macOS Latin (`HelveticaNeue.ttc`) and bold Japanese (`ヒラギノ角ゴシック W6.ttc`)
+    /// load cleanly from `/System/Library/Fonts` and `badge` matches `emphasis`.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_system_fonts_load_bold_japanese_and_unify_badge_with_emphasis() {
+        let defs = font_definitions(&fonts_dir());
+        for expected in [
+            LATIN_REGULAR_NAME,
+            LATIN_SEMIBOLD_NAME,
+            LATIN_BOLD_NAME,
+            "Japanese",
+            "Japanese Bold",
+        ] {
+            assert!(
+                defs.font_data.contains_key(expected),
+                "macOS system font {expected:?} should load from /System/Library/Fonts"
+            );
+        }
+        let emphasis = defs.families.get(&emphasis_family()).unwrap();
+        assert!(
+            emphasis.iter().any(|name| name == "Japanese Bold"),
+            "emphasis family must include Japanese Bold: {emphasis:?}"
+        );
+        let badge = defs.families.get(&badge_family()).unwrap();
+        assert_eq!(
+            badge.first().map(String::as_str),
+            Some(LATIN_SEMIBOLD_NAME),
+            "badge family must lead with {LATIN_SEMIBOLD_NAME}: {badge:?}"
         );
         assert_eq!(
             badge, emphasis,
