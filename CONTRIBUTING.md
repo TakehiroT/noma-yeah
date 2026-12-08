@@ -14,7 +14,7 @@ This repository is **operated and maintained by AI maintainers under the directi
 
 - **Supported versions**: Latest `main` and the latest 3 GitHub Releases (`1.4.2`+). Older releases remain archived for LGPL relink kit availability without active support.
 - **No SLA**: Issue triage and PR review are best-effort with no guaranteed turnaround time.
-- **Target scope**: Windows 10 (22H2+) / Windows 11 (x64), native Rust `egui` GUI (`nomayeah.exe`), and local MCP stdio server (`nomayeah-mcp.exe`). Requests outside this scope (other OSes, WebView/JS frontends) may be discussed in Issues, though implementation is not guaranteed.
+- **Target scope**: Official support and prebuilt binary releases (NSIS installer, LGPL relink kit) target Windows 10 (22H2+) / Windows 11 (x64), native Rust `egui` GUI (`nomayeah.exe`), and local MCP stdio server (`nomayeah-mcp.exe`). **macOS source builds and local execution (`cargo build` / `cargo run` / `cargo test`)** are also supported (`target/release/nomayeah` and `target/release/nomayeah-mcp`). Requests outside this scope (other OSes, prebuilt macOS installers, WebView/JS frontends) may be discussed in Issues, though implementation is not guaranteed.
 - **When to open an Issue first**: Small bug fixes, test improvements, and documentation fixes can be submitted directly as a PR. For new features, audio/metadata format additions, MCP schema changes, or architectural changes, please open an Issue first to align on design (`Status: Ready`).
 
 ---
@@ -82,19 +82,20 @@ The canonical label set is defined in [`.github/labels.yml`](.github/labels.yml)
 
 ## Development Environment Setup
 
-### Prerequisites (Windows x64)
+### Prerequisites (Windows x64 / macOS source build)
 
-- **OS**: Windows 10 22H2+ / Windows 11（x64）
-- **Rust**: **1.95 以降** の stable toolchain + MSVC target（開発ツール `xtask/` 単体は 1.88 以上）
+- **OS**: Windows 10 22H2+ / Windows 11（x64）（公式サポート・配布バイナリ対象）、または macOS（ソースビルド・ローカル実行対応）
+- **Rust**: **1.95 以降** の stable toolchain（Windows は MSVC target、macOS は標準 target。開発ツール `xtask/` 単体は 1.88 以上）
   ```bash
   rustup default stable
   rustup component add rustfmt clippy
   ```
 - **cargo-deny**: `cargo install --locked cargo-deny`
-- **cargo-packager**: `cargo install --locked cargo-packager`（NSIS インストーラー生成・Release 時のみ）
+- **cargo-packager**: `cargo install --locked cargo-packager`（Windows NSIS インストーラー生成・Release 時のみ）
 - **GitHub CLI**: `gh`（Release 担当者は `gh auth login` を実行）
-- **Visual Studio Build Tools 2022**: C++ workload と Windows SDK が必須（[download](https://visualstudio.microsoft.com/visual-cpp-build-tools/)）。同梱 C コーデック（LAME / libvorbis / libogg）のビルドと、`build.rs` が SDK の `rc.exe` で両 exe にアイコン・バージョン情報を埋め込む処理に必要
-- **日本語の Windows フォント**: `Segoe UI` と `Yu Gothic UI`（Windows 10/11 は標準搭載）。アプリはフォントを同梱せず実行時に読むため、UI テストもこのフォントで描く
+- **Visual Studio Build Tools 2022（Windows）**: C++ workload と Windows SDK が必須（[download](https://visualstudio.microsoft.com/visual-cpp-build-tools/)）。同梱 C コーデック（LAME / libvorbis / libogg）のビルドと、`build.rs` が SDK の `rc.exe` で両 exe にアイコン・バージョン情報を埋め込む処理に必要
+- **Xcode Command Line Tools（macOS）**: `xcode-select --install`（同梱 C コーデック LAME / libvorbis / libogg のコンパイルに必須）。生成バイナリは `target/release/nomayeah` と `target/release/nomayeah-mcp`
+- **システムフォント**: Windows は `Segoe UI` と `Yu Gothic UI`（標準搭載）、macOS は `/System/Library/Fonts` のシステムフォントを使用。アプリはフォントを同梱せず実行時に読むため、UI テストもこれらのフォントで描く
 
 ### Initial Setup
 
@@ -134,7 +135,17 @@ cargo run                    # 開発ビルドで起動
 cargo xtask verify
 ```
 
-上記 1 コマンドで全 11 ゲートを一括実行する（pre-push hook と同一。`.github/workflows/ci.yml` は同一の 11 ゲートを並列 Windows MSVC ジョブで実行し、必須チェック `Verify (Windows MSVC)` に集約する）：
+上記 1 コマンドで全 11 ゲートを一括実行する（Windows 前提・pre-push hook と同一。`.github/workflows/ci.yml` は同一の 11 ゲートを並列 Windows MSVC ジョブで実行し、必須チェック `Verify (Windows MSVC)` に集約する）。
+
+macOS でのローカル検証では、`xtask` の Windows 向けコード（`installer_smoke` 等）により `cargo xtask verify` 内の `xtask` clippy ゲートが通らないため、以下のコマンドを実行する：
+
+```bash
+cargo fmt --manifest-path Cargo.toml -- --check
+cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings
+cargo test --manifest-path Cargo.toml
+cargo xtask docs-sync
+cargo xtask notices --check
+```
 
 | ステップ | ゲート / コマンド | 備考 |
 | :--- | :--- | :--- |

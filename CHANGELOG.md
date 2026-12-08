@@ -3,6 +3,15 @@
 All notable changes to NomaYeah are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **macOS source build & local execution support** (Issue #15):
+  - Added runtime macOS system font loading (`/System/Library/Fonts`: Helvetica Neue / Helvetica and Hiragino Sans, no bundled fonts) so `cargo build` / `cargo run` / `cargo test` work natively on macOS.
+  - Accepted macOS standard system root symlinks (`/var` -> `/private/var`, `/tmp` -> `/private/tmp`, `/etc` -> `/private/etc`) after strict target verification in directory validation (`PathGuard`, `plan_outputs`, `write_noclobber`), while continuing to reject all user-created symlinks.
+  - Added `aarch64-apple-darwin` to `deny.toml` `[graph].targets` and documented macOS prerequisites, binary paths (`target/release/nomayeah` / `nomayeah-mcp`), XDG fallback data paths, and security boundaries across README, docs, and site pages. Official prebuilt binary releases (NSIS installer and LGPL relink kit) remain Windows 10 (22H2+) / Windows 11 (x64).
+
 ## [1.4.2] - 2026-12-07
 
 ### Changed

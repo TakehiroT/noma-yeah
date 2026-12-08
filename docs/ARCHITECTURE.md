@@ -403,7 +403,7 @@ WebdriverIO と WebView2 を v2 で削除した。
 
 ---
 
-## 21. フォントは同梱せず、Windows のシステムフォントを実行時に読む
+## 21. フォントは同梱せず、OS のシステムフォントを実行時に読む
 
 **代替候補**: egui 既定のフォント（Ubuntu-Light と絵文字フォント）を残す / 日本語フォントを同梱する /
 eframe の `system_fonts`（fontique による OS のフォールバック）に任せる
@@ -416,6 +416,7 @@ eframe の `system_fonts`（fontique による OS のフォールバック）に
   - 強調・見出し: `seguisb.ttf`（Segoe UI Semibold）＋ `YuGothB.ttc` face 2（Yu Gothic UI Semibold。なければ face 1 / `meiryob.ttc` face 2 / 本文和文）。12 px 太字は漢字の線潰れを防ぐため全面廃止し、強調は 14 px Semibold 以上とする（§31、`A28`）
   - 形式の札（スタンプ）: `Bahnschrift` を廃止し、強調と同じ `seguisb.ttf`（Segoe UI Semibold）12 px＋字間 `+0.5 px`（`BADGE_LETTER_SPACING`）＋光学ベースライン補正 `BADGE_BASELINE_Y_OFFSET = 2.0 pt`（`theme::paint_badge_text`）へ統一。本文と同じ縦メトリクス（ascent 2210 / descent -514）かつ実グリフインク中央差 `<= 1.0 px` を保つ（§31、`A28`）
   - 等幅数字（表・大数字）: `segoeui.ttf`（Regular）および `segoeuib.ttf`（Bold）。0〜9 が厳密に等幅かつ和文ベースラインと一致する Segoe UI / Segoe UI Bold を数字用フォントとする（単体テスト A12 で保証）。使用書体を 5→4 系統へ集約し、ヒンティングは 4 条件比較実測に基づき現行既定（有効・Smooth）を維持する
+- macOS ソースビルド（`#[cfg(target_os = "macos")]`）でも同様にフォント本体を同梱せず、`/System/Library/Fonts` から `HelveticaNeue.ttc`（face 0/10/1、フォールバック `Helvetica.ttc` face 0/1/1）および `ヒラギノ角ゴシック W3.ttc`（フォールバック `W4.ttc`）／`W6.ttc`（face 0）を実行時に読み込む。Windows（Segoe UI / Yu Gothic UI）のレイアウト境界と文字幅・行高を揃えるため、経験的に調整した `FontTweak.scale`（Helvetica Neue Regular `0.94`・Medium/Bold `0.91`・Hiragino Sans `0.86`）と macOS 向け `BADGE_BASELINE_Y_OFFSET = 1.5 pt` を適用する
 - フォントのライセンス（UFL / OFL）を配布物に足さずに済み、exe も小さい
 - 日本語フォントで描くとパスの `\` が `¥` に見える問題が起きない（Latin は Segoe UI が描く）
 - Yu Gothic UI（Regular / Semibold / Bold）は Segoe UI と縦のメトリクス（ascent 2210 / descent -514、2048 upm）が同じなので、
@@ -535,7 +536,7 @@ eframe の `system_fonts`（fontique による OS のフォールバック）に
 
 - GUI バイナリ（`src/main.rs`）は `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]` を宣言しており、Windows では端末や MCP クライアントからの stdio 接続時に標準入出力が切り離されやすい。またヘッドレス MCP 起動時に `eframe` / OpenGL DLL を読み込む必要もない。そこで console サブシステムの [`src/bin/mcp.rs`](../src/bin/mcp.rs)（`nomayeah-mcp.exe`）へ分離し、GUI と同じ `wav_silence_normalizer_lib` を直接呼び出してドメインロジックの重複をゼロにした
 - NSIS インストーラー（`Cargo.toml` `[package.metadata.packager].binaries`＋[`assets/nsis/installer.nsi`](../assets/nsis/installer.nsi)）へ両バイナリを同梱し、インストール・再インストール・アンインストール時の実行中プロセス検査と `cargo xtask installer-smoke` の `--version` / stdio `initialize` 検証まで自動化した
-- MCP は LLM エージェントが任意のパスを渡しうるため、`PathGuard` による **Allowlist Root 制＋未設定時 Fail-Closed**（`--allow-dir` / `NOMAYEAH_ALLOWED_DIRS` / 任意 `--accept-client-roots`）、symlink / NTFS ジャンクション脱出拒否、および `--read-only` 二重防御（`tools/list` 除外＋直接呼出し拒否）を必須化した
+- MCP は LLM エージェントが任意のパスを渡しうるため、`PathGuard` による **Allowlist Root 制＋未設定時 Fail-Closed**（`--allow-dir` / `NOMAYEAH_ALLOWED_DIRS` / 任意 `--accept-client-roots`）、symlink / NTFS ジャンクション脱出拒否（macOS では標準システムルートの symlink `/var` → `/private/var`、`/tmp` → `/private/tmp`、`/etc` → `/private/etc` のみターゲット検証後に受理し、ユーザー作成の symlink は拒否）、および `--read-only` 二重防御（`tools/list` 除外＋直接呼出し拒否）を必須化した
 - 変更系ツールは既定 `dry_run: true` とし、`PlanStore` が発行するワンタイム `plan_id`（既定 TTL 15 分、最大 32 件 LRU、全対象ファイルの `FileRevision` を束縛）経由の 2 段階コミットを基本とする。利便性との両立として、単一ファイルかつ `expected_revision` 明示の単純タグ更新のみ `dry_run: false` の 1 コール実行を許容し、複数ファイル・リネーム・全消去は常に `plan_id` 必須とした（利用仕様: [`docs/MCP_REFERENCE.md`](./MCP_REFERENCE.md)）
 - ツール名プレフィックスは `nomayeah_*` で固定した。なお、製品名・バイナリ名を `NomaYeah` / `nomayeah` / `nomayeah-mcp` へ統一したあとも、Cargo の内部パッケージ名（`wav-silence-normalizer`）とライブラリ名（`wav_silence_normalizer_lib`）は Cargo `-p`・Rust import・lockfile の互換性のため意図的に維持している
 

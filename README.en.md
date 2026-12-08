@@ -55,12 +55,12 @@
 
 | Item | Requirement |
 | --- | --- |
-| **OS** | Windows 10 (22H2 or later) / Windows 11 (x64) |
+| **OS** | Windows 10 (22H2 or later) / Windows 11 (x64) (official support & prebuilt binaries); macOS (source build & local execution) |
 | **Graphics (GUI)** | OpenGL 2.0 or higher graphics driver (if unavailable, `nomayeah.exe` shows a native error dialog on launch) |
-| **Fonts (GUI)** | Standard Windows UI fonts (`Segoe UI` and `Yu Gothic UI`, falling back to `Meiryo UI`; fonts are loaded from Windows at runtime rather than bundled) |
+| **Fonts (GUI)** | Standard Windows UI fonts (`Segoe UI` and `Yu Gothic UI`, falling back to `Meiryo UI`), or macOS system fonts from `/System/Library/Fonts` when built from source (fonts are loaded at runtime rather than bundled) |
 | **UI Language (GUI)** | Japanese only (`nomayeah-mcp.exe` tool schemas and descriptions are in English) |
 
-Non-Windows operating systems are currently outside the support scope.
+Official support and prebuilt binary releases (Windows NSIS installer and LGPL relink kit) remain **Windows 10 (22H2+) / Windows 11 (x64)**. **macOS source builds and local execution (`cargo build` / `cargo run` / `cargo test`)** are also supported.
 
 ## Quickstart: Your First Conversion
 
@@ -163,13 +163,16 @@ For CLI flags (`--allow-dir`, `--accept-client-roots`, `--read-only`, `--plan-tt
 | UI display & playback preferences | `%APPDATA%\nayuengin\NomaYeah\ui_prefs.json` | Override root via `NOMAYEAH_DATA_DIR` |
 | Direct-edit Undo journal | `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\` | Override root via `NOMAYEAH_DATA_DIR` (GC limit: 20 batches / 500 MiB) |
 
+On macOS / Unix (source builds), NomaYeah uses XDG fallback paths: `$XDG_CONFIG_HOME/nayuengin/NomaYeah/` (default `~/.config/nayuengin/NomaYeah/`) for `presets.json` and `ui_prefs.json`, and `$XDG_DATA_HOME/nayuengin/NomaYeah/undo/` (default `~/.local/share/nayuengin/NomaYeah/undo/`) for the Undo journal — all overridable via `NOMAYEAH_DATA_DIR`.
+
 ## Building from Source
 
 ### Prerequisites
 
-- **OS**: Windows 10 (22H2+) / Windows 11 (x64)
-- **Rust**: **1.95 or later** stable (`x86_64-pc-windows-msvc`) — install via `rustup default stable` (note: the standalone dev tooling crate `xtask/` requires Rust 1.88+)
-- **Visual Studio Build Tools 2022**: C++ workload and Windows SDK (MSVC compiles bundled C codecs and `build.rs` invokes `rc.exe` to embed icons and version resources)
+- **OS**: Windows 10 (22H2+) / Windows 11 (x64) (official support & prebuilt releases), or macOS (source build & local execution)
+- **Rust**: **1.95 or later** stable (`x86_64-pc-windows-msvc` / macOS) — install via `rustup default stable` (note: the standalone dev tooling crate `xtask/` requires Rust 1.88+)
+- **Visual Studio Build Tools 2022 (Windows)**: C++ workload and Windows SDK (MSVC compiles bundled C codecs and `build.rs` invokes `rc.exe` to embed icons and version resources)
+- **Xcode Command Line Tools (macOS)**: `xcode-select --install` (C compiler required for bundled LAME / libvorbis / libogg codecs)
 - **`cargo-deny`**: `cargo install --locked cargo-deny` (required for `cargo xtask verify`)
 - **`cargo-packager`**: `cargo install --locked cargo-packager` (only needed to build the NSIS installer via `cargo xtask bundle`)
 
@@ -179,10 +182,10 @@ For CLI flags (`--allow-dir`, `--accept-client-roots`, `--read-only`, `--plan-tt
 git clone https://github.com/nayuengin/noma-yeah.git
 cd noma-yeah
 cargo xtask install-hooks                          # Enable local git hooks (once per clone)
-cargo build --release --locked                     # Local release build -> target/release/nomayeah.exe and nomayeah-mcp.exe
+cargo build --release --locked                     # Local release build -> target/release/nomayeah(.exe) and nomayeah-mcp(.exe)
 cargo run                                          # Run GUI (debug build)
 cargo run --bin nomayeah-mcp -- --allow-dir <dir>  # Run local MCP stdio server
-cargo xtask verify                                 # Run all 11 quality gates (stack-policy, docs-sync, third-party-notices, fmt, clippy, test, deny)
+cargo xtask verify                                 # Run all 11 quality gates (Windows; see CONTRIBUTING.md for macOS local verification commands)
 cargo xtask notices --check                        # Verify THIRD_PARTY_NOTICES.md matches Cargo.lock (omit --check to regenerate)
 cargo xtask dist-build                             # Build pathless dist binaries (--profile dist) + host-path / static-CRT / bare-PDB audit
 cargo xtask bundle                                 # Build pathless dist binaries + audit + package Windows NSIS installer (target/dist/bundle/nsis/)

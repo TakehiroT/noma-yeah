@@ -40,7 +40,7 @@
       "title": "Installation & Build",
       "section": "Supported environment",
       "href": "installation.html#env",
-      "keywords": "Supported environment Supported environment OS Windows 10 (22H2 or later) / Windows 11 (x64). Non-Windows operating systems are outside the support scope. Graphics (GUI) OpenGL 2.0 or higher driver (native eframe / glow rendering; no WebView2 required). If unavailable, nomayeah.exe displays a native error dialog on launch. Fonts (GUI) Standard Windows UI fonts ( Segoe UI and Yu Gothic UI , falling back to Meiryo UI ). Fonts are loaded from Windows at runtime rather than bundled. UI language (GUI) The desktop GUI ( nomayeah.exe ) is currently available in Japanese only (English docs include exact Japanese UI labels in parentheses). MCP tool schemas and descriptions are in English. Network Strictly local execution — zero telemetry, no update checker, and no HTTP listener."
+      "keywords": "Supported environment Supported environment OS Official support and prebuilt binary releases (Windows NSIS installer and LGPL relink kit) remain Windows 10 (22H2 or later) / Windows 11 (x64). macOS source builds and local execution ( cargo build / cargo run / cargo test ) are also supported. Graphics (GUI) OpenGL 2.0 or higher driver (native eframe / glow rendering; no WebView2 required). If unavailable, nomayeah.exe displays a native error dialog on launch. Fonts (GUI) Standard Windows UI fonts ( Segoe UI and Yu Gothic UI , falling back to Meiryo UI ), or macOS system fonts from /System/Library/Fonts when built from source. Fonts are loaded at runtime rather than bundled. UI language (GUI) The desktop GUI ( nomayeah.exe ) is currently available in Japanese only (English docs include exact Japanese UI labels in parentheses). MCP tool schemas and descriptions are in English. Network Strictly local execution — zero telemetry, no update checker, and no HTTP listener."
     },
     {
       "title": "Installation & Build",
@@ -262,7 +262,7 @@
       "title": "Troubleshooting",
       "section": "Known limitations",
       "href": "troubleshooting.html#limitations",
-      "keywords": "Known limitations Known limitations Windows x64 only : Supports Windows 10 (22H2+) and Windows 11 with OpenGL 2.0+ and standard Windows UI fonts. Other OSes are outside support scope. RIFF32 4 GiB limit : RF64 / BW64 / Wave64 files (> 4 GiB) are explicitly rejected rather than truncated. FLAC bit depth : 32-bit integer PCM and 32/64-bit IEEE float inputs are rejected for FLAC export to avoid silent quantization; dither to 24-bit first if lossless FLAC is needed. C2PA frame scope : ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed/encrypted ID3 frames are left untouched by the C2PA stripper. Prebuilt installer availability : Public Windows NSIS installers ( NomaYeah_1.4.2_x64-setup.exe ) and matching LGPL relink kits will be published on GitHub Releases after release verification completes; until then, build from source."
+      "keywords": "Known limitations Known limitations Prebuilt binaries are Windows x64 only : Official support and prebuilt binary releases (Windows NSIS installer and LGPL relink kit) target Windows 10 (22H2+) and Windows 11 (x64) with OpenGL 2.0+ and standard Windows UI fonts. macOS source builds and local execution are also supported (other OSes are outside support scope). RIFF32 4 GiB limit : RF64 / BW64 / Wave64 files (> 4 GiB) are explicitly rejected rather than truncated. FLAC bit depth : 32-bit integer PCM and 32/64-bit IEEE float inputs are rejected for FLAC export to avoid silent quantization; dither to 24-bit first if lossless FLAC is needed. C2PA frame scope : ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed/encrypted ID3 frames are left untouched by the C2PA stripper. Prebuilt installer availability : Public Windows NSIS installers ( NomaYeah_1.4.2_x64-setup.exe ) and matching LGPL relink kits will be published on GitHub Releases after release verification completes; until then, build from source."
     },
     {
       "title": "License, Security & Support Policy",
@@ -280,7 +280,7 @@
       "title": "License, Security & Support Policy",
       "section": "Windows LGPL relink kit",
       "href": "project.html#relink",
-      "keywords": "Windows LGPL relink kit Windows LGPL relink kit Every binary GitHub Release includes v1.4.2-lgpl-relink-kit.zip built from the same tag, containing full application source, mp3lame-encoder-0.2.5 , mp3lame-sys-0.1.11 , LAME 3.100 source, GNU LGPL/GPL license texts, Windows relinking instructions, and a SHA-256 manifest. Prerequisites: Windows 10/11, Rust stable (MSRV 1.95+; xtask 1.88+), and Visual Studio Build Tools 2022 (C++ workload + Windows SDK). Verify the kit Check SHA256SUMS.txt after extracting, or run cargo xtask relink-kit --verify .\\v1.4.2-lgpl-relink-kit.zip . Replace LAME source Modify or replace third-party-source/mp3lame-sys-0.1.11/lame-3.100/ (or crate sources under mp3lame-encoder-0.2.5/src/ ). Build inside relink-workspace Always run Cargo from relink-workspace so .cargo/config.toml ( +crt-static ) is picked up. PowerShell Copy Push-Location .\\relink-workspace try { cargo build --release --locked cargo test --release --locked } finally { Pop-Location }"
+      "keywords": "Windows LGPL relink kit Windows LGPL relink kit Every binary GitHub Release includes v1.4.2-lgpl-relink-kit.zip built from the same tag, containing full application source, mp3lame-encoder-0.2.5 , mp3lame-sys-0.1.11 , LAME 3.100 source, GNU LGPL/GPL license texts, Windows relinking instructions, and a SHA-256 manifest. Windows relinking prerequisites: Windows 10/11, Rust stable (MSRV 1.95+; xtask 1.88+), and Visual Studio Build Tools 2022 (C++ workload + Windows SDK). Standard macOS source builds use Rust 1.95+ and Xcode Command Line Tools. Verify the kit Check SHA256SUMS.txt after extracting, or run cargo xtask relink-kit --verify .\\v1.4.2-lgpl-relink-kit.zip . Replace LAME source Modify or replace third-party-source/mp3lame-sys-0.1.11/lame-3.100/ (or crate sources under mp3lame-encoder-0.2.5/src/ ). Build inside relink-workspace Always run Cargo from relink-workspace so .cargo/config.toml ( +crt-static ) is picked up. PowerShell Copy Push-Location .\\relink-workspace try { cargo build --release --locked cargo test --release --locked } finally { Pop-Location }"
     },
     {
       "title": "License, Security & Support Policy",
@@ -342,7 +342,7 @@
       "title": "動作環境と導入",
       "section": "対応環境",
       "href": "installation.html#env",
-      "keywords": "対応環境 対応環境 OS Windows 10（22H2 以降）／Windows 11（x64）。Windows 以外の OS はサポート対象外です。 グラフィックス OpenGL 2.0 以上に対応したドライバー（GUI は eframe / glow 描画で、WebView2 は不要です）。不足時は起動時にネイティブダイアログで案内します。 フォント Windows 標準フォント（ Segoe UI と Yu Gothic UI 、なければ Meiryo UI ）。フォント本体は同梱せず、実行時に OS から読み込みます。 ネットワーク 完全ローカル実行です。テレメトリ送信、自動更新通信、HTTP リスナーはありません。"
+      "keywords": "対応環境 対応環境 OS 公式サポートおよび配布バイナリ（NSIS インストーラー・LGPL 再リンクキット）の対象は Windows 10（22H2 以降）／Windows 11（x64）です。macOS でのソースビルドおよびローカル実行（ cargo build / cargo run / cargo test ）にも対応しています。 グラフィックス OpenGL 2.0 以上に対応したドライバー（GUI は eframe / glow 描画で、WebView2 は不要です）。不足時は起動時にネイティブダイアログで案内します。 フォント Windows 標準フォント（ Segoe UI と Yu Gothic UI 、なければ Meiryo UI ）、または macOS ソースビルド時は /System/Library/Fonts のシステムフォント。フォント本体は同梱せず、実行時に OS から読み込みます。 ネットワーク 完全ローカル実行です。テレメトリ送信、自動更新通信、HTTP リスナーはありません。"
     },
     {
       "title": "動作環境と導入",
@@ -564,7 +564,7 @@
       "title": "トラブルシューティング",
       "section": "既知の制約",
       "href": "troubleshooting.html#limitations",
-      "keywords": "既知の制約 既知の制約 Windows x64 専用 : Windows 10（22H2 以降）と Windows 11（OpenGL 2.0 以上・標準日本語フォント）が対象です。他 OS はサポート対象外です。 RIFF32 の 4 GiB 上限 : RF64・BW64・Wave64 形式（4 GiB 超）の WAV は非対応で、切り捨てず明示拒否します。 FLAC のビット深度 : 32-bit 整数 PCM と 32／64-bit IEEE float はサイレント量子化を避けるため FLAC 変換を拒否します。必要に応じて先に 24-bit へディザしてください。 C2PA 除去の対象外フレーム : ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化 ID3 フレームは推測で改変せずそのまま残します。 事前ビルド済みインストーラー : 公開 Release の NSIS インストーラー（ NomaYeah_1.4.2_x64-setup.exe ）と再リンクキットはバイナリ配布開始後に公開予定です。それまではソースからビルドして利用できます。"
+      "keywords": "既知の制約 既知の制約 配布バイナリは Windows x64 のみ : 公式サポートおよび配布バイナリ（NSIS インストーラー・LGPL 再リンクキット）の対象は Windows 10（22H2 以降）と Windows 11（x64、OpenGL 2.0 以上・標準日本語フォント）です。macOS はソースビルドおよびローカル実行に対応しています（その他の OS はサポート対象外）。 RIFF32 の 4 GiB 上限 : RF64・BW64・Wave64 形式（4 GiB 超）の WAV は非対応で、切り捨てず明示拒否します。 FLAC のビット深度 : 32-bit 整数 PCM と 32／64-bit IEEE float はサイレント量子化を避けるため FLAC 変換を拒否します。必要に応じて先に 24-bit へディザしてください。 C2PA 除去の対象外フレーム : ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化 ID3 フレームは推測で改変せずそのまま残します。 事前ビルド済みインストーラー : 公開 Release の NSIS インストーラー（ NomaYeah_1.4.2_x64-setup.exe ）と再リンクキットはバイナリ配布開始後に公開予定です。それまではソースからビルドして利用できます。"
     },
     {
       "title": "ライセンスとサポート方針",
@@ -582,7 +582,7 @@
       "title": "ライセンスとサポート方針",
       "section": "LGPL 再リンクキットの手順",
       "href": "project.html#relink",
-      "keywords": "LGPL 再リンクキットの手順 LGPL 再リンクキットの手順 各バイナリ GitHub Release には、同じタグから生成した v1.4.2-lgpl-relink-kit.zip を添付します。完全なアプリソース、 mp3lame-encoder-0.2.5 、 mp3lame-sys-0.1.11 、LAME 3.100 ソース、GNU LGPL/GPL 本文、Windows 再リンク手順、SHA-256 manifest が含まれます。 必要環境は Windows 10/11、Rust stable（MSRV 1.95 以上、 xtask は 1.88 以上）、Visual Studio Build Tools 2022（C++ と Windows SDK）です。 キットを検証する 展開したフォルダーで SHA256SUMS.txt を照合するか、 cargo xtask relink-kit --verify .\\v1.4.2-lgpl-relink-kit.zip でアーカイブ全体を検証します。 LAME を差し替える third-party-source/mp3lame-sys-0.1.11/lame-3.100/ （または mp3lame-encoder-0.2.5/src/ ）を差し替えます。 relink-workspace で再リンクする 必ず relink-workspace へ移動してからビルドし、 .cargo/config.toml （ +crt-static ）を読み込ませます。 PowerShell コピー Push-Location .\\relink-workspace try { cargo build --release --locked cargo test --release --locked } finally { Pop-Location }"
+      "keywords": "LGPL 再リンクキットの手順 LGPL 再リンクキットの手順 各バイナリ GitHub Release には、同じタグから生成した v1.4.2-lgpl-relink-kit.zip を添付します。完全なアプリソース、 mp3lame-encoder-0.2.5 、 mp3lame-sys-0.1.11 、LAME 3.100 ソース、GNU LGPL/GPL 本文、Windows 再リンク手順、SHA-256 manifest が含まれます。 Windows 版の再リンクに必要な環境は Windows 10/11、Rust stable（MSRV 1.95 以上、 xtask は 1.88 以上）、Visual Studio Build Tools 2022（C++ と Windows SDK）です（通常の macOS ソースビルドは Rust 1.95 以上＋Xcode Command Line Tools でビルドできます）。 キットを検証する 展開したフォルダーで SHA256SUMS.txt を照合するか、 cargo xtask relink-kit --verify .\\v1.4.2-lgpl-relink-kit.zip でアーカイブ全体を検証します。 LAME を差し替える third-party-source/mp3lame-sys-0.1.11/lame-3.100/ （または mp3lame-encoder-0.2.5/src/ ）を差し替えます。 relink-workspace で再リンクする 必ず relink-workspace へ移動してからビルドし、 .cargo/config.toml （ +crt-static ）を読み込ませます。 PowerShell コピー Push-Location .\\relink-workspace try { cargo build --release --locked cargo test --release --locked } finally { Pop-Location }"
     },
     {
       "title": "ライセンスとサポート方針",

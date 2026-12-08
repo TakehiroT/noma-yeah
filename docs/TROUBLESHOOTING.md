@@ -33,6 +33,24 @@ Windows 10 SDK）を追加する。`RC_PATH` 環境変数で `rc.exe` の場所�
 
 ---
 
+### macOS のソースビルドで C コーデック（LAME / libvorbis / libogg）のコンパイルに失敗する
+
+**原因**: Xcode Command Line Tools の C コンパイラ（`cc` / `clang`）が未導入、またはライセンス未同意のため、同梱の `mp3lame-sys` / `vorbis_rs` ビルドスクリプトが失敗する。
+
+**対処**:
+
+```bash
+# Command Line Tools 未導入の場合
+xcode-select --install
+
+# 既存 Xcode のライセンス未同意の場合
+sudo xcodebuild -license
+
+cargo build --release --locked
+```
+
+---
+
 ### `cargo xtask verify`（や pre-commit）が `cargo fmt --check` で失敗する
 
 **原因**: Rust コードをエディターで直書きし、rustfmt にかけていない。
@@ -223,12 +241,9 @@ cargo xtask verify
 
 ### UI テスト（`cargo test`）が missing glyph で panic する
 
-**原因**: アプリはフォントを同梱せず、`%WINDIR%\Fonts` の Segoe UI と Yu Gothic UI
-（なければ Meiryo UI）を実行時に読む。egui_kittest は描けない文字があると panic するので、
-これらのフォントがない環境ではテストが落ちる。
+**原因**: アプリはフォントを同梱せず、Windows では `%WINDIR%\Fonts` の Segoe UI と Yu Gothic UI（なければ Meiryo UI）、macOS では `/System/Library/Fonts` のシステムフォントを実行時に読む。egui_kittest は描けない文字があると panic するので、これらのフォントがない環境ではテストが落ちる。
 
-**対処**: 日本語の Windows フォントがある Windows で実行する。新しい記号を画面に足して
-この panic が出た場合は、Segoe UI と Yu Gothic UI のどちらにもない文字を使っている。
+**対処**: 日本語の標準フォントがある Windows または macOS で実行する。新しい記号を画面に足してこの panic が出た場合は、システムフォントにない文字を使っている。
 
 ---
 

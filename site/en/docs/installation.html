@@ -106,9 +106,9 @@
       <section aria-labelledby="env">
         <h2 id="env">Supported environment</h2>
         <dl class="spec">
-          <div><dt>OS</dt><dd>Windows 10 (22H2 or later) / Windows 11 (x64). Non-Windows operating systems are outside the support scope.</dd></div>
+          <div><dt>OS</dt><dd>Official support and prebuilt binary releases (Windows NSIS installer and LGPL relink kit) remain Windows 10 (22H2 or later) / Windows 11 (x64). macOS source builds and local execution (<code>cargo build</code> / <code>cargo run</code> / <code>cargo test</code>) are also supported.</dd></div>
           <div><dt>Graphics (GUI)</dt><dd>OpenGL 2.0 or higher driver (native <code>eframe</code> / <code>glow</code> rendering; no WebView2 required). If unavailable, <code>nomayeah.exe</code> displays a native error dialog on launch.</dd></div>
-          <div><dt>Fonts (GUI)</dt><dd>Standard Windows UI fonts (<code>Segoe UI</code> and <code>Yu Gothic UI</code>, falling back to <code>Meiryo UI</code>). Fonts are loaded from Windows at runtime rather than bundled.</dd></div>
+          <div><dt>Fonts (GUI)</dt><dd>Standard Windows UI fonts (<code>Segoe UI</code> and <code>Yu Gothic UI</code>, falling back to <code>Meiryo UI</code>), or macOS system fonts from <code>/System/Library/Fonts</code> when built from source. Fonts are loaded at runtime rather than bundled.</dd></div>
           <div><dt>UI language (GUI)</dt><dd>The desktop GUI (<code>nomayeah.exe</code>) is currently available in <strong>Japanese only</strong> (English docs include exact Japanese UI labels in parentheses). MCP tool schemas and descriptions are in English.</dd></div>
           <div><dt>Network</dt><dd>Strictly local execution — zero telemetry, no update checker, and no HTTP listener.</dd></div>
         </dl>
@@ -134,21 +134,22 @@
 
       <section aria-labelledby="build">
         <h2 id="build">Building from source</h2>
-        <p>Compiling the Rust binaries, bundled C audio codecs (LAME, libvorbis, libogg), and Windows icon/version resources (<code>rc.exe</code>) requires:</p>
+        <p>Compiling the Rust binaries, bundled C audio codecs (LAME, libvorbis, libogg), and (on Windows) icon/version resources (<code>rc.exe</code>) requires:</p>
         <dl class="spec">
-          <div><dt>Rust</dt><dd><strong>1.95 or later</strong> stable (<code>x86_64-pc-windows-msvc</code>) via <code>rustup default stable</code>. The standalone dev tooling crate <code>xtask/</code> requires Rust <strong>1.88+</strong>.</dd></div>
-          <div><dt>Build tools</dt><dd>Visual Studio Build Tools 2022 with the C++ desktop workload and Windows SDK (required for bundled C codecs and <code>build.rs</code> calling <code>rc.exe</code>).</dd></div>
-          <div><dt>Optional tools</dt><dd><code>cargo-deny</code> (<code>cargo install --locked cargo-deny</code>) for <code>cargo xtask verify</code>; <code>cargo-packager</code> (<code>cargo install --locked cargo-packager</code>) only when building the NSIS installer with <code>cargo xtask bundle</code>.</dd></div>
+          <div><dt>Rust</dt><dd><strong>1.95 or later</strong> stable (<code>x86_64-pc-windows-msvc</code> on Windows, standard target on macOS) via <code>rustup default stable</code>. The standalone dev tooling crate <code>xtask/</code> requires Rust <strong>1.88+</strong>.</dd></div>
+          <div><dt>Build tools (Windows)</dt><dd>Visual Studio Build Tools 2022 with the C++ desktop workload and Windows SDK (required for bundled C codecs and <code>build.rs</code> calling <code>rc.exe</code>).</dd></div>
+          <div><dt>Build tools (macOS)</dt><dd>Xcode Command Line Tools (<code>xcode-select --install</code>) for compiling bundled LAME, libvorbis, and libogg C codecs. Release binaries are emitted as <code>target/release/nomayeah</code> and <code>target/release/nomayeah-mcp</code>.</dd></div>
+          <div><dt>Optional tools</dt><dd><code>cargo-deny</code> (<code>cargo install --locked cargo-deny</code>) for <code>cargo xtask verify</code>; <code>cargo-packager</code> (<code>cargo install --locked cargo-packager</code>) only when building the Windows NSIS installer with <code>cargo xtask bundle</code>.</dd></div>
         </dl>
         <div class="code" data-lang="shell">
-          <div class="code-bar"><span class="code-lang">PowerShell</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-install-build" aria-label="Copy build and verify commands"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
+          <div class="code-bar"><span class="code-lang">PowerShell / Shell</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-install-build" aria-label="Copy build and verify commands"><span class="copy-label">Copy</span></button><span class="tip" role="status"></span></span></div>
           <pre tabindex="0" role="region" aria-label="Build and verification commands"><code id="code-install-build">git clone https://github.com/nayuengin/noma-yeah.git
 cd noma-yeah
 
 # Enable local git hooks (once per clone)
 cargo xtask install-hooks
 
-# Build GUI (nomayeah.exe) and MCP server (nomayeah-mcp.exe)
+# Build GUI (nomayeah / nomayeah.exe) and MCP server (nomayeah-mcp / nomayeah-mcp.exe)
 cargo build --release --locked
 
 # Run GUI / local MCP stdio server / all 11 quality gates
@@ -182,6 +183,7 @@ cargo xtask verify</code></pre>
             </tbody>
           </table>
         </div>
+        <p class="fine">On macOS / Unix (source builds), NomaYeah uses the XDG fallback paths <code>~/.config/nayuengin/NomaYeah/</code> (<code>presets.json</code> and <code>ui_prefs.json</code>) and <code>~/.local/share/nayuengin/NomaYeah/undo/</code> (Undo journal) — all overridable via <code>NOMAYEAH_DATA_DIR</code>.</p>
       </section>
 
       <nav class="pager" aria-label="Page navigation">

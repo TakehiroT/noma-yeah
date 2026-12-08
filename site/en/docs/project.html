@@ -124,7 +124,7 @@
       <section aria-labelledby="relink">
         <h2 id="relink">Windows LGPL relink kit</h2>
         <p>Every binary GitHub Release includes <code>v1.4.2-lgpl-relink-kit.zip</code> built from the same tag, containing full application source, <code>mp3lame-encoder-0.2.5</code>, <code>mp3lame-sys-0.1.11</code>, LAME 3.100 source, GNU LGPL/GPL license texts, Windows relinking instructions, and a SHA-256 manifest.</p>
-        <p>Prerequisites: Windows 10/11, Rust stable (MSRV 1.95+; <code>xtask</code> 1.88+), and Visual Studio Build Tools 2022 (C++ workload + Windows SDK).</p>
+        <p>Windows relinking prerequisites: Windows 10/11, Rust stable (MSRV 1.95+; <code>xtask</code> 1.88+), and Visual Studio Build Tools 2022 (C++ workload + Windows SDK). Standard macOS source builds use Rust 1.95+ and Xcode Command Line Tools.</p>
         <ol class="steps">
           <li><strong>Verify the kit</strong><span>Check <code>SHA256SUMS.txt</code> after extracting, or run <code>cargo xtask relink-kit --verify .\v1.4.2-lgpl-relink-kit.zip</code>.</span></li>
           <li><strong>Replace LAME source</strong><span>Modify or replace <code>third-party-source/mp3lame-sys-0.1.11/lame-3.100/</code> (or crate sources under <code>mp3lame-encoder-0.2.5/src/</code>).</span></li>

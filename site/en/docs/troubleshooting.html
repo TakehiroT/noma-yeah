@@ -160,7 +160,7 @@ cargo xtask verify          # re-run all 11 quality gates</code></pre>
       <section aria-labelledby="limitations">
         <h2 id="limitations">Known limitations</h2>
         <ul class="plain">
-          <li><strong>Windows x64 only</strong>: Supports Windows 10 (22H2+) and Windows 11 with OpenGL 2.0+ and standard Windows UI fonts. Other OSes are outside support scope.</li>
+          <li><strong>Prebuilt binaries are Windows x64 only</strong>: Official support and prebuilt binary releases (Windows NSIS installer and LGPL relink kit) target Windows 10 (22H2+) and Windows 11 (x64) with OpenGL 2.0+ and standard Windows UI fonts. macOS source builds and local execution are also supported (other OSes are outside support scope).</li>
           <li><strong>RIFF32 4 GiB limit</strong>: RF64 / BW64 / Wave64 files (&gt; 4 GiB) are explicitly rejected rather than truncated.</li>
           <li><strong>FLAC bit depth</strong>: 32-bit integer PCM and 32/64-bit IEEE float inputs are rejected for FLAC export to avoid silent quantization; dither to 24-bit first if lossless FLAC is needed.</li>
           <li><strong>C2PA frame scope</strong>: ID3v2.2, tag-wide unsynchronisation, extended headers, and compressed/encrypted ID3 frames are left untouched by the C2PA stripper.</li>
