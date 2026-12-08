@@ -1330,7 +1330,10 @@ mod tests {
     #[test]
     fn renders_all_placeholders_and_path_pseudo_fields() {
         let meta = sample_meta();
+        #[cfg(windows)]
         let path = Path::new(r"D:\Audio\Masters\WinterEP\03_storm.wav");
+        #[cfg(not(windows))]
+        let path = Path::new("/Audio/Masters/WinterEP/03_storm.wav");
         let ctx = TemplateContext::new(&meta, Some(path));
 
         assert_eq!(
@@ -1480,9 +1483,21 @@ mod tests {
 
     #[test]
     fn capture_pattern_parses_filename_and_directory_segments() {
+        #[cfg(windows)]
+        let (p_music, p_dir, p_album) = (
+            Path::new(r"D:\Music\03 - Nayu - Winter - Remix.wav"),
+            Path::new(r"D:\Audio\WinterEP\01 - Opening.flac"),
+            Path::new(r"D:\Audio\Winter EP\02 - Ending.mp3"),
+        );
+        #[cfg(not(windows))]
+        let (p_music, p_dir, p_album) = (
+            Path::new("/Music/03 - Nayu - Winter - Remix.wav"),
+            Path::new("/Audio/WinterEP/01 - Opening.flac"),
+            Path::new("/Audio/Winter EP/02 - Ending.mp3"),
+        );
+
         let pat = CapturePattern::parse("%track% - %artist% - %title%").unwrap();
-        let path = Path::new(r"D:\Music\03 - Nayu - Winter - Remix.wav");
-        let captured = pat.match_path(path).unwrap();
+        let captured = pat.match_path(p_music).unwrap();
         let patch = captured
             .into_tag_patch(&TrackMetadata::default(), true)
             .unwrap();
@@ -1492,9 +1507,7 @@ mod tests {
 
         // Parent directory matching with `\` separator (design doc §4.3.3).
         let dir_pat = CapturePattern::parse(r"%_directory%\%track% - %title%").unwrap();
-        let captured_dir = dir_pat
-            .match_path(Path::new(r"D:\Audio\WinterEP\01 - Opening.flac"))
-            .unwrap();
+        let captured_dir = dir_pat.match_path(p_dir).unwrap();
         let patch_dir = captured_dir
             .into_tag_patch(&TrackMetadata::default(), true)
             .unwrap();
@@ -1504,7 +1517,7 @@ mod tests {
         // Extracting album from directory name!
         let album_dir_pat = CapturePattern::parse(r"%album%\%track% - %title%").unwrap();
         let patch_album = album_dir_pat
-            .match_path(Path::new(r"D:\Audio\Winter EP\02 - Ending.mp3"))
+            .match_path(p_album)
             .unwrap()
             .into_tag_patch(&TrackMetadata::default(), true)
             .unwrap();
@@ -1515,16 +1528,25 @@ mod tests {
 
     #[test]
     fn capture_pattern_reports_non_matching_filename_and_invalid_number() {
+        #[cfg(windows)]
+        let (p_no_sep, p_intro, p_ep) = (
+            Path::new(r"D:\Audio\NoSeparator.wav"),
+            Path::new(r"D:\Audio\Intro - Opening.wav"),
+            Path::new(r"D:\Audio\EP\Opening.wav"),
+        );
+        #[cfg(not(windows))]
+        let (p_no_sep, p_intro, p_ep) = (
+            Path::new("/Audio/NoSeparator.wav"),
+            Path::new("/Audio/Intro - Opening.wav"),
+            Path::new("/Audio/EP/Opening.wav"),
+        );
+
         let pat = CapturePattern::parse("%track% - %title%").unwrap();
-        let err = pat
-            .match_path(Path::new(r"D:\Audio\NoSeparator.wav"))
-            .unwrap_err();
+        let err = pat.match_path(p_no_sep).unwrap_err();
         assert!(err.message.contains("did not match"));
         assert_eq!(err.kind, MismatchKind::FileName);
 
-        let captured = pat
-            .match_path(Path::new(r"D:\Audio\Intro - Opening.wav"))
-            .unwrap();
+        let captured = pat.match_path(p_intro).unwrap();
         let num_err = captured
             .into_tag_patch(&TrackMetadata::default(), true)
             .unwrap_err();
@@ -1532,9 +1554,7 @@ mod tests {
         assert_eq!(num_err.kind, MismatchKind::NotANumber);
 
         let dir_pat = CapturePattern::parse(r"%album%\%track% - %title%").unwrap();
-        let dir_err = dir_pat
-            .match_path(Path::new(r"D:\Audio\EP\Opening.wav"))
-            .unwrap_err();
+        let dir_err = dir_pat.match_path(p_ep).unwrap_err();
         assert_eq!(dir_err.kind, MismatchKind::FileName);
     }
 

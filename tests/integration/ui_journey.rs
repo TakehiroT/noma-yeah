@@ -88,6 +88,7 @@ fn wait_for(h: &mut Harness<'_, App>, text: &str) {
 /// Avoids false-positive matches on error-row copy that quotes button names
 /// (e.g. `「失敗した曲だけ再変換」からやり直せます。`) one frame before
 /// `WorkerEvent::RunFinished` transitions the UI out of `Running`.
+#[cfg(windows)]
 fn wait_for_button(h: &mut Harness<'_, App>, label: &str) {
     let deadline = Instant::now() + Duration::from_secs(60);
     loop {

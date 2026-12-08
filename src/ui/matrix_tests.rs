@@ -868,14 +868,41 @@ const LONG_TAG_VALUE: &str = "Winter Night EP (Deluxe Edition) — remastered fo
 const LONG_TEMPLATE_92: &str =
     "$num(%track%,2) - %artist% - %album% - %title% - WinterNightMasteringEdition2026FinalDeliver";
 
+fn native_test_path(win_path: &str) -> PathBuf {
+    #[cfg(windows)]
+    {
+        PathBuf::from(win_path)
+    }
+    #[cfg(not(windows))]
+    {
+        let bytes = win_path.as_bytes();
+        let stripped = if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+            &win_path[2..]
+        } else {
+            win_path
+        };
+        let posix = stripped.replace('\\', "/");
+        if posix.starts_with('/') {
+            PathBuf::from(posix)
+        } else {
+            PathBuf::from(format!("/{posix}"))
+        }
+    }
+}
+
 fn long_path_200(file_name: &str) -> PathBuf {
-    let mut dir = String::from("C:\\Users\\user\\Music\\Projects");
+    #[cfg(windows)]
+    let (root, sep) = ("C:\\Users\\user\\Music\\Projects", '\\');
+    #[cfg(not(windows))]
+    let (root, sep) = ("/Users/user/Music/Projects", '/');
+    let mut dir = String::from(root);
     let mut i = 0_u32;
     while dir.len() + 1 + file_name.len() < 200 {
-        dir.push_str(&format!("\\winter_ep_session_{i:02}"));
+        dir.push(sep);
+        dir.push_str(&format!("winter_ep_session_{i:02}"));
         i += 1;
     }
-    PathBuf::from(format!("{dir}\\{file_name}"))
+    PathBuf::from(format!("{dir}{sep}{file_name}"))
 }
 
 fn long_folder_error_200() -> String {
@@ -1192,7 +1219,7 @@ fn queue_d8_tracks(h: &mut AppHarness<'_>) {
     let items: Vec<WavItem> = D8_TRACK_SPECS
         .iter()
         .map(|spec| {
-            let path = PathBuf::from(spec.path);
+            let path = native_test_path(spec.path);
             WavItem {
                 name: path
                     .file_name()
@@ -5889,8 +5916,9 @@ fn run_matrix_for_viewport_theme(
                     };
                     let stem = name.trim_end_matches(".wav");
                     let ext = fmt.extension();
-                    let out_path = format!(r"C:\Music\Out\{stem}.nomayeah.{ext}");
-                    let mut r = make_report(&out_path, ext);
+                    let out_path =
+                        native_test_path(&format!(r"C:\Music\Out\{stem}.nomayeah.{ext}"));
+                    let mut r = make_report(&out_path.to_string_lossy(), ext);
                     r.detected_head_silence_ms = Some(1400);
                     r.detected_tail_silence_ms = Some(18_500);
                     r.fade_out_applied = Some(true);
@@ -5903,16 +5931,15 @@ fn run_matrix_for_viewport_theme(
                 let first = &h.state().session.files[0];
                 let id = first.source_id;
                 let file_name = first.source.name.clone();
-                let path =
-                    first.source.path.clone().unwrap_or_else(|| {
-                        PathBuf::from(r"C:\Music\Album\01_summer_breeze_take.wav")
-                    });
+                let path = first.source.path.clone().unwrap_or_else(|| {
+                    native_test_path(r"C:\Music\Album\01_summer_breeze_take.wav")
+                });
                 let stem = file_name.trim_end_matches(".wav");
                 let outputs: Vec<CompletedOutputTrack> = OutputFormatKind::ALL
                     .into_iter()
                     .map(|fmt| CompletedOutputTrack {
                         format: fmt,
-                        path: PathBuf::from(format!(
+                        path: native_test_path(&format!(
                             r"C:\Music\Out\{stem}.nomayeah.{}",
                             fmt.extension()
                         )),
@@ -6052,7 +6079,7 @@ fn run_matrix_for_viewport_theme(
                 &mut h19,
                 PlaybackMode::AfterOutput(OutputFormatKind::Wav),
                 Some(ProcessingError::from(&AppError::PlaybackFileMissing {
-                    path: PathBuf::from(r"C:\Music\Out\final_mix_take3_20261203.nomayeah.wav"),
+                    path: native_test_path(r"C:\Music\Out\final_mix_take3_20261203.nomayeah.wav"),
                     detail: "output file removed".to_owned(),
                 })),
             );
@@ -6088,28 +6115,28 @@ fn run_matrix_for_viewport_theme(
             switch_to_metadata(&mut hm15);
             let snaps_d1 = vec![
                 make_snapshot(
-                    PathBuf::from("C:/Music/01_winter_song.flac"),
+                    native_test_path("C:/Music/01_winter_song.flac"),
                     AudioFormat::Flac,
                     Some("Winter Song"),
                     Some("Nayu"),
                     Some("Winter EP"),
                 ),
                 make_snapshot(
-                    PathBuf::from("C:/Music/02_night_walk.mp3"),
+                    native_test_path("C:/Music/02_night_walk.mp3"),
                     AudioFormat::Mp3,
                     Some("Night Walk"),
                     Some("Nayu"),
                     Some("Winter EP"),
                 ),
                 make_snapshot(
-                    PathBuf::from("C:/Music/03_forest.ogg"),
+                    native_test_path("C:/Music/03_forest.ogg"),
                     AudioFormat::Ogg,
                     Some("Forest"),
                     Some("Nayu"),
                     Some("Winter EP"),
                 ),
                 make_snapshot(
-                    PathBuf::from("C:/Music/04_master.wav"),
+                    native_test_path("C:/Music/04_master.wav"),
                     AudioFormat::Wav,
                     Some("Master"),
                     Some("Nayu"),
@@ -6133,7 +6160,7 @@ fn run_matrix_for_viewport_theme(
                     "02_night_walk.mp3",
                     AudioFormat::Mp3,
                     Some(ProcessingError::from(&AppError::PlaybackFileMissing {
-                        path: PathBuf::from(r"C:\Music\02_night_walk.mp3"),
+                        path: native_test_path(r"C:\Music\02_night_walk.mp3"),
                         detail: "missing file".to_owned(),
                     })),
                 );
@@ -6371,7 +6398,7 @@ fn seed_matrix_metadata_playback(
         .first()
         .map_or(MetadataEntryId(1), |e| e.id);
     let path = h.state().metadata.items.first().map_or_else(
-        || PathBuf::from(format!(r"C:\Music\{file_name}")),
+        || native_test_path(&format!(r"C:\Music\{file_name}")),
         |e| e.path.clone(),
     );
     let analysis = (format == AudioFormat::Wav).then(make_matrix_playback_analysis);
@@ -9501,12 +9528,12 @@ fn a19_zero_dead_buttons_and_disabled_controls_consistency() {
     let mut bad = Vec::new();
     let sample_tracks = [
         (
-            PathBuf::from(r"C:\Music\Album\01_opening.wav"),
+            native_test_path(r"C:\Music\Album\01_opening.wav"),
             Some("Opening"),
             Some("Nayu"),
         ),
         (
-            PathBuf::from(r"C:\Music\Album\02_theme.wav"),
+            native_test_path(r"C:\Music\Album\02_theme.wav"),
             Some("Theme"),
             Some("Nayu"),
         ),
@@ -9694,14 +9721,14 @@ fn a19_zero_dead_buttons_and_disabled_controls_consistency() {
 
                 let snaps = vec![
                     make_snapshot(
-                        PathBuf::from(r"C:\Music\Tags\01_song.flac"),
+                        native_test_path(r"C:\Music\Tags\01_song.flac"),
                         AudioFormat::Flac,
                         Some("Song 1"),
                         Some("Nayu"),
                         Some("Album"),
                     ),
                     make_snapshot(
-                        PathBuf::from(r"C:\Music\Tags\02_song.mp3"),
+                        native_test_path(r"C:\Music\Tags\02_song.mp3"),
                         AudioFormat::Mp3,
                         Some("Song 2"),
                         Some("Nayu"),
@@ -9750,7 +9777,7 @@ fn a19_zero_dead_buttons_and_disabled_controls_consistency() {
     for th in THEMES {
         let tag_w = format!("A19-V6/{}", th.id);
         let mut h = build_app(VIEWPORTS[5], th); // V6 wide
-        h.state_mut().settings.output_dir = Some(PathBuf::from(r"D:\Exports\Temp"));
+        h.state_mut().settings.output_dir = Some(native_test_path(r"D:\Exports\Temp"));
         settle(&mut h);
 
         // Quick preset chip & silence chip & format card & output folder reset
@@ -9978,7 +10005,7 @@ fn a19_zero_dead_buttons_and_disabled_controls_consistency() {
         );
 
         let snaps = vec![make_snapshot(
-            PathBuf::from(r"C:\Music\Tags\01_song.flac"),
+            native_test_path(r"C:\Music\Tags\01_song.flac"),
             AudioFormat::Flac,
             Some("Song 1"),
             Some("Nayu"),
@@ -10214,12 +10241,12 @@ fn a20_open_tool_focuses_single_primary_button_and_retires_exec_bar() {
     let mut bad = Vec::new();
     let tracks = [
         (
-            PathBuf::from(r"C:\Music\Album\01_opening.wav"),
+            native_test_path(r"C:\Music\Album\01_opening.wav"),
             Some("Opening"),
             Some("Nayu"),
         ),
         (
-            PathBuf::from(r"C:\Music\Album\02_theme.wav"),
+            native_test_path(r"C:\Music\Album\02_theme.wav"),
             Some("Theme"),
             Some("Nayu"),
         ),

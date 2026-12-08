@@ -1104,22 +1104,23 @@ mod tests {
 
     #[test]
     fn pipeline_chains_filename_to_tag_trim_case_and_auto_number() {
+        #[cfg(windows)]
+        let (p1, p2, p3) = (
+            r"D:\Audio\AlbumA\01 - nayu -  opening theme .wav",
+            r"D:\Audio\AlbumA\bad_name.wav",
+            r"D:\Audio\AlbumB\02 - nayu - ending song.wav",
+        );
+        #[cfg(not(windows))]
+        let (p1, p2, p3) = (
+            "/Audio/AlbumA/01 - nayu -  opening theme .wav",
+            "/Audio/AlbumA/bad_name.wav",
+            "/Audio/AlbumB/02 - nayu - ending song.wav",
+        );
+
         let snaps = vec![
-            fake_snapshot(
-                r"D:\Audio\AlbumA\01 - nayu -  opening theme .wav",
-                AudioFormat::Wav,
-                TrackMetadata::default(),
-            ),
-            fake_snapshot(
-                r"D:\Audio\AlbumA\bad_name.wav",
-                AudioFormat::Wav,
-                TrackMetadata::default(),
-            ),
-            fake_snapshot(
-                r"D:\Audio\AlbumB\02 - nayu - ending song.wav",
-                AudioFormat::Wav,
-                TrackMetadata::default(),
-            ),
+            fake_snapshot(p1, AudioFormat::Wav, TrackMetadata::default()),
+            fake_snapshot(p2, AudioFormat::Wav, TrackMetadata::default()),
+            fake_snapshot(p3, AudioFormat::Wav, TrackMetadata::default()),
         ];
 
         let actions = vec![
@@ -1347,7 +1348,10 @@ mod tests {
         fn sanitizer_never_panics_and_produces_safe_windows_paths(
             raw in ".*",
         ) {
+            #[cfg(windows)]
             let dir = Path::new(r"C:\Audio");
+            #[cfg(not(windows))]
+            let dir = Path::new("/Audio");
             let hint = dir.join("hint.wav");
             if let Ok(sanitized) = sanitize_filename_stem(&raw, "_", &hint) {
                 let candidate = dir.join(format!("{}.wav", sanitized.stem));

@@ -4095,14 +4095,24 @@ fn stage2_confirm_view_groups_common_changes_shows_unique_diffs_and_format_notic
 #[test]
 fn stage2_confirm_view_handles_mixed_folders_with_trailing_two_dirs() {
     let mut h = sized(1120.0, 760.0);
+    #[cfg(windows)]
+    let (p1, p2) = (
+        PathBuf::from(r"C:\Music\WinterEP\01_opening.wav"),
+        PathBuf::from(r"D:\Archive\2026\Bonus\02_bonus.wav"),
+    );
+    #[cfg(not(windows))]
+    let (p1, p2) = (
+        PathBuf::from("/Music/WinterEP/01_opening.wav"),
+        PathBuf::from("/Archive/2026/Bonus/02_bonus.wav"),
+    );
     let items = vec![
         WavItem {
-            path: PathBuf::from(r"C:\Music\WinterEP\01_opening.wav"),
+            path: p1,
             name: "01_opening.wav".to_owned(),
             size: 1024,
         },
         WavItem {
-            path: PathBuf::from(r"D:\Archive\2026\Bonus\02_bonus.wav"),
+            path: p2,
             name: "02_bonus.wav".to_owned(),
             size: 1024,
         },
@@ -4112,8 +4122,16 @@ fn stage2_confirm_view_handles_mixed_folders_with_trailing_two_dirs() {
 
     to_ready(&mut h);
     assert!(shows(&h, "複数のフォルダー"));
-    assert!(shows(&h, r"Music\WinterEP\01_opening.nomayeah.wav"));
-    assert!(shows(&h, r"2026\Bonus\02_bonus.nomayeah.wav"));
+    #[cfg(windows)]
+    {
+        assert!(shows(&h, r"Music\WinterEP\01_opening.nomayeah.wav"));
+        assert!(shows(&h, r"2026\Bonus\02_bonus.nomayeah.wav"));
+    }
+    #[cfg(not(windows))]
+    {
+        assert!(shows(&h, "Music/WinterEP/01_opening.nomayeah.wav"));
+        assert!(shows(&h, "2026/Bonus/02_bonus.nomayeah.wav"));
+    }
 }
 
 /// §4.7: Tag Edit save confirmation shares the inline Confirmation View (no modal backdrop),
