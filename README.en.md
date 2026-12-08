@@ -218,6 +218,13 @@ Maintainers can verify or publish a release from a clean, pushed `vX.Y.Z` tag vi
 | [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) | Contributor Covenant v2.1 and confidential reporting contact |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Release history and known limitations |
 
+## Contributors
+
+NomaYeah is supported by its contributors. Thank you!
+
+<a href="https://github.com/TakehiroT"><img src="https://github.com/TakehiroT.png" width="64" height="64" alt="TakehiroT" /></a>
+
+- [@TakehiroT](https://github.com/TakehiroT) — macOS source build & local execution support (#15 / #17)
 ## License & Third-Party Notices
 
 NomaYeah's own source code and original icon assets (`assets/icons/`) are licensed under the [MIT License](./LICENSE).
