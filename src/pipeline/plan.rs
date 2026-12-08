@@ -471,7 +471,7 @@ fn validate_directory(path: &Path) -> AppResult<()> {
                 format!("output directory component cannot be inspected: {error}"),
             )
         })?;
-        if is_reparse_or_symlink(&metadata) || !metadata.file_type().is_dir() {
+        if !is_existing_real_or_trusted_dir(component, &metadata) {
             return Err(invalid_path(
                 component,
                 "output directory cannot contain a link or reparse point",
@@ -605,6 +605,50 @@ pub(crate) fn is_reparse_or_symlink(metadata: &std::fs::Metadata) -> bool {
     }
 }
 
+/// Returns `true` when `metadata` represents an existing real directory, or—on
+/// macOS only—one of the standard system root symlinks (`/var`, `/tmp`, `/etc`)
+/// verified to resolve directly to its real `/private/<name>` directory.
+pub(crate) fn is_existing_real_or_trusted_dir(path: &Path, metadata: &std::fs::Metadata) -> bool {
+    if !is_reparse_or_symlink(metadata) {
+        return metadata.file_type().is_dir();
+    }
+    is_trusted_macos_system_root_symlink(path, metadata)
+}
+
+#[cfg(target_os = "macos")]
+fn is_trusted_macos_system_root_symlink(path: &Path, metadata: &std::fs::Metadata) -> bool {
+    if !metadata.file_type().is_symlink() {
+        return false;
+    }
+    let (expected_rel, expected_abs) = if path == Path::new("/var") {
+        (Path::new("private/var"), Path::new("/private/var"))
+    } else if path == Path::new("/tmp") {
+        (Path::new("private/tmp"), Path::new("/private/tmp"))
+    } else if path == Path::new("/etc") {
+        (Path::new("private/etc"), Path::new("/private/etc"))
+    } else {
+        return false;
+    };
+    let Ok(link_target) = std::fs::read_link(path) else {
+        return false;
+    };
+    if link_target != expected_rel && link_target != expected_abs {
+        return false;
+    }
+    let Ok(target_meta) = std::fs::symlink_metadata(expected_abs) else {
+        return false;
+    };
+    if is_reparse_or_symlink(&target_meta) || !target_meta.file_type().is_dir() {
+        return false;
+    }
+    matches!(std::fs::canonicalize(path), Ok(resolved) if resolved == expected_abs)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn is_trusted_macos_system_root_symlink(_path: &Path, _metadata: &std::fs::Metadata) -> bool {
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -693,13 +737,10 @@ mod tests {
         fs::write(&upper, b"one").unwrap();
         if fs::write(&lower, b"two").is_ok() && upper != lower {
             let result = plan_outputs(&[upper, lower], OutputFormatKind::Mp3, true);
-            #[cfg(windows)]
             assert!(
                 result.is_err(),
-                "Windows aliases must be rejected as duplicate inputs"
+                "case-colliding aliases must be rejected as duplicate inputs"
             );
-            #[cfg(not(windows))]
-            assert!(result.is_ok());
         }
     }
 
@@ -1101,5 +1142,135 @@ mod tests {
         );
         assert_eq!(err.code(), "file_locked");
         assert!(err.retryable(), "FileLocked must be retryable");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_system_root_symlinks_are_trusted_for_real_descendants() {
+        for system_root in ["/var", "/tmp", "/etc"] {
+            let root = Path::new(system_root);
+            let meta = fs::symlink_metadata(root).unwrap();
+            assert!(
+                is_existing_real_or_trusted_dir(root, &meta),
+                "expected macOS system root {system_root} to be trusted"
+            );
+        }
+
+        // Default macOS tempdir resolves through `/var` -> `private/var`.
+        let var_dir = tempfile::tempdir().unwrap();
+        let var_wav = var_dir.path().join("song.wav");
+        fs::write(&var_wav, b"stub").unwrap();
+        assert!(validate_directory_chain(var_dir.path()).is_ok());
+        assert_eq!(
+            validate_editable_target(&var_wav).unwrap(),
+            AudioFormat::Wav
+        );
+
+        // Paths under `/tmp` resolve through `/tmp` -> `private/tmp`.
+        let tmp_dir = tempfile::Builder::new()
+            .prefix("nomayeah-plan-")
+            .tempdir_in("/tmp")
+            .unwrap();
+        let tmp_mp3 = tmp_dir.path().join("track.mp3");
+        fs::write(&tmp_mp3, b"stub").unwrap();
+        assert!(validate_directory_chain(Path::new("/tmp")).is_ok());
+        assert!(validate_directory_chain(tmp_dir.path()).is_ok());
+        assert_eq!(
+            validate_editable_target(&tmp_mp3).unwrap(),
+            AudioFormat::Mp3
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn user_symlinks_are_rejected_for_directories_and_files() {
+        use std::os::unix::fs::symlink;
+
+        let check_in_dir = |base: &Path| {
+            let real_dir = base.join("real_dir");
+            fs::create_dir(&real_dir).unwrap();
+            let real_file = real_dir.join("track.wav");
+            fs::write(&real_file, b"stub").unwrap();
+
+            let dir_link = base.join("dir_link");
+            symlink(&real_dir, &dir_link).unwrap();
+            let file_link = real_dir.join("link.wav");
+            symlink(&real_file, &file_link).unwrap();
+
+            assert_eq!(
+                validate_directory_chain(&dir_link).unwrap_err().code(),
+                "invalid_path"
+            );
+            assert_eq!(
+                validate_editable_target(&dir_link.join("track.wav"))
+                    .unwrap_err()
+                    .code(),
+                "invalid_path"
+            );
+            assert_eq!(
+                validate_editable_target(&file_link).unwrap_err().code(),
+                "invalid_path"
+            );
+            assert_eq!(
+                crate::audio::atomic::write_noclobber(&dir_link.join("out.wav"), |_| Ok(()))
+                    .unwrap_err()
+                    .code(),
+                "invalid_path"
+            );
+        };
+
+        let var_dir = tempfile::tempdir().unwrap();
+        check_in_dir(var_dir.path());
+
+        #[cfg(target_os = "macos")]
+        {
+            let tmp_dir = tempfile::Builder::new()
+                .prefix("nomayeah-plan-symlink-")
+                .tempdir_in("/tmp")
+                .unwrap();
+            check_in_dir(tmp_dir.path());
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn spoofed_var_or_tmp_symlinks_under_tempdir_are_rejected() {
+        use std::os::unix::fs::symlink;
+
+        let dir = tempfile::tempdir().unwrap();
+        let fake_private_var = dir.path().join("private").join("var");
+        fs::create_dir_all(&fake_private_var).unwrap();
+        fs::write(fake_private_var.join("track.wav"), b"stub").unwrap();
+
+        // Relative spoof: `<tempdir>/var -> private/var`
+        let spoof_rel_var = dir.path().join("var");
+        symlink("private/var", &spoof_rel_var).unwrap();
+        let rel_meta = fs::symlink_metadata(&spoof_rel_var).unwrap();
+        assert!(!is_existing_real_or_trusted_dir(&spoof_rel_var, &rel_meta));
+        assert_eq!(
+            validate_directory_chain(&spoof_rel_var).unwrap_err().code(),
+            "invalid_path"
+        );
+        assert_eq!(
+            validate_editable_target(&spoof_rel_var.join("track.wav"))
+                .unwrap_err()
+                .code(),
+            "invalid_path"
+        );
+
+        // Absolute spoof pointing to the real macOS `/private/var` (or `<tempdir>/private/var` on non-macOS).
+        #[cfg(target_os = "macos")]
+        let abs_target = Path::new("/private/var");
+        #[cfg(not(target_os = "macos"))]
+        let abs_target = fake_private_var.as_path();
+
+        let spoof_abs_tmp = dir.path().join("tmp");
+        symlink(abs_target, &spoof_abs_tmp).unwrap();
+        let abs_meta = fs::symlink_metadata(&spoof_abs_tmp).unwrap();
+        assert!(!is_existing_real_or_trusted_dir(&spoof_abs_tmp, &abs_meta));
+        assert_eq!(
+            validate_directory_chain(&spoof_abs_tmp).unwrap_err().code(),
+            "invalid_path"
+        );
     }
 }
