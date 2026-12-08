@@ -106,9 +106,9 @@
       <section aria-labelledby="env">
         <h2 id="env">対応環境</h2>
         <dl class="spec">
-          <div><dt>OS</dt><dd>Windows 10（22H2 以降）／Windows 11（x64）。Windows 以外の OS はサポート対象外です。</dd></div>
+          <div><dt>OS</dt><dd>公式サポートおよび配布バイナリ（NSIS インストーラー・LGPL 再リンクキット）の対象は Windows 10（22H2 以降）／Windows 11（x64）です。macOS でのソースビルドおよびローカル実行（<code>cargo build</code> / <code>cargo run</code> / <code>cargo test</code>）にも対応しています。</dd></div>
           <div><dt>グラフィックス</dt><dd>OpenGL 2.0 以上に対応したドライバー（GUI は <code>eframe</code> / <code>glow</code> 描画で、WebView2 は不要です）。不足時は起動時にネイティブダイアログで案内します。</dd></div>
-          <div><dt>フォント</dt><dd>Windows 標準フォント（<code>Segoe UI</code> と <code>Yu Gothic UI</code>、なければ <code>Meiryo UI</code>）。フォント本体は同梱せず、実行時に OS から読み込みます。</dd></div>
+          <div><dt>フォント</dt><dd>Windows 標準フォント（<code>Segoe UI</code> と <code>Yu Gothic UI</code>、なければ <code>Meiryo UI</code>）、または macOS ソースビルド時は <code>/System/Library/Fonts</code> のシステムフォント。フォント本体は同梱せず、実行時に OS から読み込みます。</dd></div>
           <div><dt>ネットワーク</dt><dd>完全ローカル実行です。テレメトリ送信、自動更新通信、HTTP リスナーはありません。</dd></div>
         </dl>
       </section>
@@ -133,21 +133,22 @@
 
       <section aria-labelledby="build">
         <h2 id="build">ソースからのビルド</h2>
-        <p>Rust 本体と C 音声コーデック（LAME・libvorbis・libogg）および Windows リソース埋め込み（<code>rc.exe</code>）のため、次の環境が必要です。</p>
+        <p>Rust 本体と C 音声コーデック（LAME・libvorbis・libogg）および（Windows の）リソース埋め込み（<code>rc.exe</code>）のため、次の環境が必要です。</p>
         <dl class="spec">
-          <div><dt>Rust</dt><dd><strong>1.95 以降</strong> の stable（<code>x86_64-pc-windows-msvc</code>）。<code>rustup default stable</code> で導入します。開発ツール <code>xtask/</code> 単体は <strong>1.88 以上</strong> です。</dd></div>
-          <div><dt>ビルドツール</dt><dd>Visual Studio Build Tools 2022（「C++ によるデスクトップ開発」および Windows SDK）。同梱 C コーデックのコンパイルと <code>build.rs</code> のアイコン・バージョン埋め込みに必須です。</dd></div>
-          <div><dt>任意の検証ツール</dt><dd>品質ゲート <code>cargo xtask verify</code> には <code>cargo-deny</code>（<code>cargo install --locked cargo-deny</code>）、NSIS インストーラー生成 <code>cargo xtask bundle</code> には <code>cargo-packager</code>（<code>cargo install --locked cargo-packager</code>）が必要です。</dd></div>
+          <div><dt>Rust</dt><dd><strong>1.95 以降</strong> の stable（Windows は <code>x86_64-pc-windows-msvc</code>、macOS は標準 target）。<code>rustup default stable</code> で導入します。開発ツール <code>xtask/</code> 単体は <strong>1.88 以上</strong> です。</dd></div>
+          <div><dt>ビルドツール（Windows）</dt><dd>Visual Studio Build Tools 2022（「C++ によるデスクトップ開発」および Windows SDK）。同梱 C コーデックのコンパイルと <code>build.rs</code> のアイコン・バージョン埋め込みに必須です。</dd></div>
+          <div><dt>ビルドツール（macOS）</dt><dd>Xcode Command Line Tools（<code>xcode-select --install</code>）。同梱 C コーデック（LAME・libvorbis・libogg）のコンパイルに必須です。生成バイナリは <code>target/release/nomayeah</code> と <code>target/release/nomayeah-mcp</code> です。</dd></div>
+          <div><dt>任意の検証ツール</dt><dd>品質ゲート <code>cargo xtask verify</code> には <code>cargo-deny</code>（<code>cargo install --locked cargo-deny</code>）、Windows NSIS インストーラー生成 <code>cargo xtask bundle</code> には <code>cargo-packager</code>（<code>cargo install --locked cargo-packager</code>）が必要です。</dd></div>
         </dl>
         <div class="code" data-lang="shell">
-          <div class="code-bar"><span class="code-lang">PowerShell</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-install-build" aria-label="ビルドと検証のコマンドをコピー"><span class="copy-label">コピー</span></button><span class="tip" role="status"></span></span></div>
+          <div class="code-bar"><span class="code-lang">PowerShell / Shell</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-install-build" aria-label="ビルドと検証のコマンドをコピー"><span class="copy-label">コピー</span></button><span class="tip" role="status"></span></span></div>
           <pre tabindex="0" role="region" aria-label="ビルドと検証のコマンド"><code id="code-install-build">git clone https://github.com/nayuengin/noma-yeah.git
 cd noma-yeah
 
 # git フックを有効化（clone ごとに初回のみ）
 cargo xtask install-hooks
 
-# GUI（nomayeah.exe）と MCP サーバー（nomayeah-mcp.exe）をビルド
+# GUI（nomayeah / nomayeah.exe）と MCP サーバー（nomayeah-mcp / nomayeah-mcp.exe）をビルド
 cargo build --release --locked
 
 # 開発ビルドで GUI・MCP サーバーを起動 / 全 11 品質ゲートを一括実行
@@ -181,6 +182,7 @@ cargo xtask verify</code></pre>
             </tbody>
           </table>
         </div>
+        <p class="fine">macOS（ソースビルド実行）を含む Unix 系では、XDG フォールバックとして <code>presets.json</code> / <code>ui_prefs.json</code> は <code>~/.config/nayuengin/NomaYeah/</code>、Undo ジャーナルは <code>~/.local/share/nayuengin/NomaYeah/undo/</code> に保存されます（いずれも <code>NOMAYEAH_DATA_DIR</code> で上書き可）。</p>
       </section>
 
       <nav class="pager" aria-label="前後のページ">

@@ -124,7 +124,7 @@
       <section aria-labelledby="relink">
         <h2 id="relink">LGPL 再リンクキットの手順</h2>
         <p>各バイナリ GitHub Release には、同じタグから生成した <code>v1.4.2-lgpl-relink-kit.zip</code> を添付します。完全なアプリソース、<code>mp3lame-encoder-0.2.5</code>、<code>mp3lame-sys-0.1.11</code>、LAME 3.100 ソース、GNU LGPL/GPL 本文、Windows 再リンク手順、SHA-256 manifest が含まれます。</p>
-        <p>必要環境は Windows 10/11、Rust stable（MSRV 1.95 以上、<code>xtask</code> は 1.88 以上）、Visual Studio Build Tools 2022（C++ と Windows SDK）です。</p>
+        <p>Windows 版の再リンクに必要な環境は Windows 10/11、Rust stable（MSRV 1.95 以上、<code>xtask</code> は 1.88 以上）、Visual Studio Build Tools 2022（C++ と Windows SDK）です（通常の macOS ソースビルドは Rust 1.95 以上＋Xcode Command Line Tools でビルドできます）。</p>
         <ol class="steps">
           <li><strong>キットを検証する</strong><span>展開したフォルダーで <code>SHA256SUMS.txt</code> を照合するか、<code>cargo xtask relink-kit --verify .\v1.4.2-lgpl-relink-kit.zip</code> でアーカイブ全体を検証します。</span></li>
           <li><strong>LAME を差し替える</strong><span><code>third-party-source/mp3lame-sys-0.1.11/lame-3.100/</code>（または <code>mp3lame-encoder-0.2.5/src/</code>）を差し替えます。</span></li>

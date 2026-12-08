@@ -52,13 +52,13 @@ GitHub の非公開報告画面を利用できない場合は、`github@nayuengi
    - 変換モードの入力はダイアログまたは D&D で選択した WAV に限定（`SelectionMode::ConvertWav`、symlink / NTFS reparse point 拒否）。
    - 出力先は `plan_outputs` / `plan_outputs_in_dir` / `plan_outputs_with_stems_in_dir` / `plan_outputs_with_template` が既定で入力と同じフォルダー、または利用者が変換設定・確認画面で明示的に選んだ出力先フォルダー（`validate_output_dir` で相対パス・未存在・reparse point・書込不可を拒否）に決定し、Windows 禁止文字・予約名・240 UTF-16 文字上限を検証したうえで、書き出し直前に `validate_output_path` で再検査し `atomic::write_noclobber` で新規作成する（元ファイルや既存ファイルは上書きせず番号を付けて回避）。
 3. **元データ直接編集における TOCTOU・競合・ファイル破損**
-   - 入口（`SelectionMode::MetadataEdit`）および書き換え直前（`validate_editable_target`）の二重で親ディレクトリ全階層と対象ファイルの symlink / NTFS reparse point・通常ファイル・拡張子（`.wav`/`.mp3`/`.ogg`/`.flac`）を検査。
+   - 入口（`SelectionMode::MetadataEdit`）および書き換え直前（`validate_editable_target`）の二重で親ディレクトリ全階層と対象ファイルの symlink / NTFS reparse point・通常ファイル・拡張子（`.wav`/`.mp3`/`.ogg`/`.flac`）を検査（macOS では標準システムルートの symlink `/var` → `/private/var`、`/tmp` → `/private/tmp`、`/etc` → `/private/etc` のみターゲット検証後に受理し、ユーザー作成の symlink は拒否）。
    - GUI では非破壊ステージング＋保存前 Diff 確認、書き換え直前に `FileRevision`（サイズ＋更新時刻＋先頭/末尾 64 KiB SHA-256）の楽観ロック照合（不一致時は `stale_file` で中止）。
    - `src/audio/atomic.rs::write_replace` が同一ディレクトリの一時ファイルへ書き出して `sync_all()` し、**原子的置換の直前に一時ファイルを再パースして音声本体不変性と変更後タグを自己検証**（`verification_failed` 時は置換を中止し元ファイルを無傷で保持）。置換は safe Rust の `NamedTempFile::persist()` を使用。
    - リネーム時は Windows 予約名・禁止文字・衝突検出・2 段階大文字小文字リネームを強制し、保存成功ごとにバッチ単位のディスク Undo ジャーナルを記録（任意 `.bak` フルバックアップも選択可）。
 4. **MCP サーバー経由の任意パス操作・意図しない破壊操作**
    - **許可ディレクトリ制（Allowlist Roots）＋ Fail-Closed**: `--allow-dir` / `NOMAYEAH_ALLOWED_DIRS` / 任意 `--accept-client-roots`（`file://` ローカルパスのみ、UNC/リモートホスト拒否）で許可ルートを登録。許可ルートが 0 件の状態では読み取りを含め全ファイル操作を `allowed_roots_not_configured` で拒否。
-   - **厳密なパスガード（`src/mcp/guard.rs::PathGuard`）**: 全パス引数（音声・ジャケット画像・パッチ内画像パス・抽出先ディレクトリ・Undo 対象パス）に対し、絶対パス必須、`..` 拒否、親全階層の symlink / NTFS ジャンクション拒否、`canonicalize` 後の許可ルート配下照合、拡張子ホワイトリスト（音声 4 形式 / 画像 4 形式）、1 バッチ最大 1,000 ファイル上限を強制。
+   - **厳密なパスガード（`src/mcp/guard.rs::PathGuard`）**: 全パス引数（音声・ジャケット画像・パッチ内画像パス・抽出先ディレクトリ・Undo 対象パス）に対し、絶対パス必須、`..` 拒否、親全階層の symlink / NTFS ジャンクション拒否（macOS では標準システムルートの symlink `/var` → `/private/var`、`/tmp` → `/private/tmp`、`/etc` → `/private/etc` のみターゲット検証後に受理し、ユーザー作成の symlink は拒否）、`canonicalize` 後の許可ルート配下照合、拡張子ホワイトリスト（音声 4 形式 / 画像 4 形式）、1 バッチ最大 1,000 ファイル上限を強制。
    - **`--read-only` 二重防御**: 書き込み系 12 ツールを `tools/list` から除外したうえで、直接呼出しも `read_only_mode` で拒否。
    - **2 段階コミット（`PlanStore`）**: 変更系ツールは既定 `dry_run: true` で Diff とワンタイム `plan_id`（既定 TTL 15 分、最大 32 件 LRU、適用後消費済み）を返却。単一ファイルかつ `expected_revision` 明示の単純タグ更新のみ `dry_run: false` の 1 コール実行を許容し、複数ファイル・リネーム・全消去は常に `plan_id` を必須化。
 5. **ジャケット画像デコード DoS（デコード爆弾・過大メモリ消費）**

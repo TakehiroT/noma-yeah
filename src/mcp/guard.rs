@@ -21,7 +21,8 @@ use serde::{Deserialize, Serialize};
 use crate::error::{AppError, ProcessingError};
 use crate::metadata::model::{AudioFormat, ImageInput, PicturePatch, TagPatch};
 use crate::pipeline::plan::{
-    is_reparse_or_symlink, validate_artwork_path, validate_directory_chain, validate_safe_path,
+    is_existing_real_or_trusted_dir, is_reparse_or_symlink, validate_artwork_path,
+    validate_directory_chain, validate_safe_path,
 };
 
 /// Environment variable specifying `;`-separated (Windows) / `:`-separated (Unix)
@@ -436,7 +437,7 @@ impl PathGuard {
         let existing_ancestor = loop {
             match fs::symlink_metadata(cursor) {
                 Ok(meta) => {
-                    if is_reparse_or_symlink(&meta) || !meta.file_type().is_dir() {
+                    if !is_existing_real_or_trusted_dir(cursor, &meta) {
                         return Err(McpToolError::path_outside_allowed_roots(
                             path,
                             "output directory or ancestor is a symlink, reparse point, or non-directory",
@@ -921,6 +922,105 @@ mod tests {
             format!("file://{encoded}")
         } else {
             format!("file:///{encoded}")
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_system_root_symlinks_work_with_path_guard() {
+        let var_dir = tempfile::tempdir().unwrap();
+        let var_wav = var_dir.path().join("song.wav");
+        fs::write(&var_wav, b"stub").unwrap();
+
+        let var_guard = PathGuard::new(&[var_dir.path().to_path_buf()], false, false).unwrap();
+        assert!(var_guard.validate_audio_file(&var_wav, false).is_ok());
+        assert!(var_guard
+            .validate_output_dir(&var_dir.path().join("new_out"))
+            .is_ok());
+
+        let tmp_dir = tempfile::Builder::new()
+            .prefix("nomayeah-guard-")
+            .tempdir_in("/tmp")
+            .unwrap();
+        let tmp_wav = tmp_dir.path().join("song.wav");
+        fs::write(&tmp_wav, b"stub").unwrap();
+
+        let tmp_guard = PathGuard::new(&[PathBuf::from("/tmp")], false, false).unwrap();
+        assert!(tmp_guard.validate_audio_file(&tmp_wav, false).is_ok());
+        let direct_tmp_out = Path::new("/tmp").join(format!(
+            "{}-out",
+            tmp_dir.path().file_name().unwrap().to_string_lossy()
+        ));
+        assert!(tmp_guard.validate_output_dir(&direct_tmp_out).is_ok());
+
+        let sub_guard = PathGuard::new(&[tmp_dir.path().to_path_buf()], false, false).unwrap();
+        assert!(sub_guard.validate_audio_file(&tmp_wav, false).is_ok());
+        assert!(sub_guard
+            .validate_output_dir(&tmp_dir.path().join("nested").join("out"))
+            .is_ok());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn user_symlinks_are_rejected_by_path_guard() {
+        use std::os::unix::fs::symlink;
+
+        let check_in_dir = |base: &Path| {
+            let real_dir = base.join("real");
+            fs::create_dir(&real_dir).unwrap();
+            let real_wav = real_dir.join("track.wav");
+            fs::write(&real_wav, b"stub").unwrap();
+
+            let dir_link = base.join("dir_link");
+            symlink(&real_dir, &dir_link).unwrap();
+            let file_link = real_dir.join("file_link.wav");
+            symlink(&real_wav, &file_link).unwrap();
+
+            assert_eq!(
+                PathGuard::new(std::slice::from_ref(&dir_link), false, false)
+                    .unwrap_err()
+                    .code,
+                "path_outside_allowed_roots"
+            );
+
+            let guard = PathGuard::new(&[base.to_path_buf()], false, false).unwrap();
+            assert_eq!(
+                guard
+                    .validate_audio_file(&file_link, false)
+                    .unwrap_err()
+                    .code,
+                "path_outside_allowed_roots"
+            );
+            assert_eq!(
+                guard
+                    .validate_audio_file(&dir_link.join("track.wav"), false)
+                    .unwrap_err()
+                    .code,
+                "path_outside_allowed_roots"
+            );
+            assert_eq!(
+                guard.validate_output_dir(&dir_link).unwrap_err().code,
+                "path_outside_allowed_roots"
+            );
+            assert_eq!(
+                guard
+                    .validate_output_dir(&dir_link.join("new_sub"))
+                    .unwrap_err()
+                    .code,
+                "path_outside_allowed_roots"
+            );
+        };
+
+        let var_dir = tempfile::tempdir().unwrap();
+        check_in_dir(var_dir.path());
+
+        #[cfg(target_os = "macos")]
+        {
+            let tmp_dir = tempfile::Builder::new()
+                .prefix("nomayeah-guard-symlink-")
+                .tempdir_in("/tmp")
+                .unwrap();
+            check_in_dir(tmp_dir.path());
         }
     }
 }

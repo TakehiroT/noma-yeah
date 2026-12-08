@@ -5,7 +5,8 @@ use std::path::Path;
 use crate::error::{AppError, AppResult};
 use crate::metadata::model::FileRevision;
 use crate::pipeline::plan::{
-    is_reparse_or_symlink, is_write_denied_error, validate_directory_chain,
+    is_existing_real_or_trusted_dir, is_reparse_or_symlink, is_write_denied_error,
+    validate_directory_chain,
 };
 
 pub(crate) fn write_noclobber(
@@ -21,22 +22,26 @@ pub(crate) fn write_noclobber(
         path: parent.to_path_buf(),
         source,
     })?;
-    if !metadata.file_type().is_dir() || metadata.file_type().is_symlink() {
+    if !is_existing_real_or_trusted_dir(parent, &metadata) {
+        #[cfg(windows)]
+        let detail = {
+            use std::os::windows::fs::MetadataExt;
+            const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+            if metadata.file_type().is_dir()
+                && !metadata.file_type().is_symlink()
+                && metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+            {
+                "output parent cannot be a reparse point"
+            } else {
+                "output parent must be a real directory"
+            }
+        };
+        #[cfg(not(windows))]
+        let detail = "output parent must be a real directory";
         return Err(AppError::InvalidPath {
             path: parent.to_path_buf(),
-            detail: "output parent must be a real directory".into(),
+            detail: detail.into(),
         });
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-        if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-            return Err(AppError::InvalidPath {
-                path: parent.to_path_buf(),
-                detail: "output parent cannot be a reparse point".into(),
-            });
-        }
     }
 
     let mut temporary = tempfile::Builder::new()
@@ -694,5 +699,53 @@ mod tests {
         assert_eq!(err.path(), Some(output.as_path()));
         assert!(!output.exists());
         assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 0);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn write_noclobber_accepts_direct_tmp_parent_on_macos() {
+        struct CleanupFile(std::path::PathBuf);
+        impl Drop for CleanupFile {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_file(&self.0);
+            }
+        }
+
+        let unique = tempfile::Builder::new()
+            .prefix("nomayeah-atomic-")
+            .tempdir_in("/tmp")
+            .unwrap();
+        let output = Path::new("/tmp").join(format!(
+            "{}.wav",
+            unique.path().file_name().unwrap().to_string_lossy()
+        ));
+        let _cleanup = CleanupFile(output.clone());
+
+        write_noclobber(&output, |file| {
+            file.write_all(b"tmp-direct")?;
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(std::fs::read(&output).unwrap(), b"tmp-direct");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn write_noclobber_rejects_user_symlink_parent() {
+        use std::os::unix::fs::symlink;
+
+        let directory = tempfile::tempdir().unwrap();
+        let real_dir = directory.path().join("real");
+        std::fs::create_dir(&real_dir).unwrap();
+        let link_dir = directory.path().join("link");
+        symlink(&real_dir, &link_dir).unwrap();
+
+        let err = write_noclobber(&link_dir.join("out.wav"), |file| {
+            file.write_all(b"nope")?;
+            Ok(())
+        })
+        .unwrap_err();
+        assert!(matches!(err, AppError::InvalidPath { .. }));
+        assert_eq!(err.code(), "invalid_path");
     }
 }

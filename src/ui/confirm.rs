@@ -660,12 +660,12 @@ pub(super) fn detect_common_directory(paths: &[&Path]) -> Option<String> {
     }
     let mut rendered = first_parent.display().to_string();
     if !rendered.ends_with('\\') && !rendered.ends_with('/') {
-        rendered.push('\\');
+        rendered.push(std::path::MAIN_SEPARATOR);
     }
     Some(rendered)
 }
 
-/// Returns the trailing 2 normal directory segments of `path`'s parent (e.g. `Music\WinterEP\`).
+/// Returns the trailing 2 normal directory segments of `path`'s parent (e.g. `Music\WinterEP\` on Windows).
 pub(super) fn trailing_two_dirs(path: &Path) -> String {
     let Some(parent) = path.parent() else {
         return String::new();
@@ -681,7 +681,8 @@ pub(super) fn trailing_two_dirs(path: &Path) -> String {
         return String::new();
     }
     let start = parts.len().saturating_sub(2);
-    format!("{}\\", parts[start..].join("\\"))
+    let sep = std::path::MAIN_SEPARATOR_STR;
+    format!("{}{sep}", parts[start..].join(sep))
 }
 
 /// Splits a single file path into `(dir_prefix + stem, protected_suffix)`.
@@ -3194,30 +3195,55 @@ mod tests {
 
     #[test]
     fn directory_grouping_and_trailing_two_dirs_follow_section_4_7() {
-        let p1 = PathBuf::from(r"C:\Music\WinterEP\01_opening.nomayeah.wav");
-        let p2 = PathBuf::from(r"C:\Music\WinterEP\02_night_drive.nomayeah.wav");
-        let p3 = PathBuf::from(r"D:\Archive\2026\Bonus\03_ending.nomayeah.wav");
+        #[cfg(windows)]
+        let (p1, p2, p3, expected_common, expected_trailing) = (
+            PathBuf::from(r"C:\Music\WinterEP\01_opening.nomayeah.wav"),
+            PathBuf::from(r"C:\Music\WinterEP\02_night_drive.nomayeah.wav"),
+            PathBuf::from(r"D:\Archive\2026\Bonus\03_ending.nomayeah.wav"),
+            r"C:\Music\WinterEP\",
+            r"2026\Bonus\",
+        );
+        #[cfg(not(windows))]
+        let (p1, p2, p3, expected_common, expected_trailing) = (
+            PathBuf::from("/Music/WinterEP/01_opening.nomayeah.wav"),
+            PathBuf::from("/Music/WinterEP/02_night_drive.nomayeah.wav"),
+            PathBuf::from("/Archive/2026/Bonus/03_ending.nomayeah.wav"),
+            "/Music/WinterEP/",
+            "2026/Bonus/",
+        );
 
         assert_eq!(
             detect_common_directory(&[p1.as_path(), p2.as_path()]),
-            Some(r"C:\Music\WinterEP\".to_owned())
+            Some(expected_common.to_owned())
         );
         assert_eq!(detect_common_directory(&[p1.as_path(), p3.as_path()]), None);
-        assert_eq!(trailing_two_dirs(&p3), r"2026\Bonus\");
+        assert_eq!(trailing_two_dirs(&p3), expected_trailing);
     }
 
     #[test]
     fn multi_format_output_display_merges_shared_stem_extensions() {
-        let outs = vec![
-            PathBuf::from(r"C:\Music\WinterEP\01_opening.nomayeah.wav"),
-            PathBuf::from(r"C:\Music\WinterEP\01_opening.nomayeah.mp3"),
-        ];
+        #[cfg(windows)]
+        let (outs, expected_mixed) = (
+            vec![
+                PathBuf::from(r"C:\Music\WinterEP\01_opening.nomayeah.wav"),
+                PathBuf::from(r"C:\Music\WinterEP\01_opening.nomayeah.mp3"),
+            ],
+            r"Music\WinterEP\01_opening",
+        );
+        #[cfg(not(windows))]
+        let (outs, expected_mixed) = (
+            vec![
+                PathBuf::from("/Music/WinterEP/01_opening.nomayeah.wav"),
+                PathBuf::from("/Music/WinterEP/01_opening.nomayeah.mp3"),
+            ],
+            "Music/WinterEP/01_opening",
+        );
         let (stem, suffix) = split_multi_output_display(&outs, true);
         assert_eq!(stem, "01_opening");
         assert_eq!(suffix, ".nomayeah.wav / .mp3");
 
         let (mixed_stem, mixed_suffix) = split_multi_output_display(&outs, false);
-        assert_eq!(mixed_stem, r"Music\WinterEP\01_opening");
+        assert_eq!(mixed_stem, expected_mixed);
         assert_eq!(mixed_suffix, ".nomayeah.wav / .mp3");
     }
 

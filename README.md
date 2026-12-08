@@ -52,11 +52,11 @@
 
 | 項目 | 要件 |
 | --- | --- |
-| **OS** | Windows 10（22H2 以降）/ Windows 11（x64） |
+| **OS** | Windows 10（22H2 以降）/ Windows 11（x64）（公式サポート・配布バイナリ）、macOS（ソースビルド・ローカル実行対応） |
 | **グラフィックス（GUI）** | OpenGL 2.0 以上に対応したドライバー（不足時は起動時にダイアログで案内します） |
-| **フォント（GUI）** | Windows 標準フォント（`Segoe UI` と `Yu Gothic UI`、なければ `Meiryo UI`。フォント本体は同梱せず実行時に読み込みます） |
+| **フォント（GUI）** | Windows 標準フォント（`Segoe UI` と `Yu Gothic UI`、なければ `Meiryo UI`）。macOS ソースビルド時は `/System/Library/Fonts` のシステムフォントを使用（いずれもフォント本体は同梱せず実行時に読み込みます） |
 
-Windows 以外の OS はサポート対象外です。
+公式サポートおよび配布バイナリ（NSIS インストーラー・LGPL 再リンクキット）の対象は **Windows 10（22H2 以降）/ Windows 11（x64）** です。**macOS でのソースビルドおよびローカル実行（`cargo build` / `cargo run` / `cargo test`）**にも対応しています。
 
 ## 最初の変換までの手順
 
@@ -157,13 +157,16 @@ GUI 固有の対話機能（スピーカーでの試聴・A/B 再生、Windows E
 | UI 表示・試聴設定 | `%APPDATA%\nayuengin\NomaYeah\ui_prefs.json` | 環境変数 `NOMAYEAH_DATA_DIR` で上書き可 |
 | 直接編集 Undo ジャーナル | `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\` | 環境変数 `NOMAYEAH_DATA_DIR` で上書き可（直近 20 バッチ / 500 MiB 上限 GC） |
 
+macOS（ソースビルド実行）を含む Unix 系では、XDG フォールバックとして `presets.json` / `ui_prefs.json` は `$XDG_CONFIG_HOME/nayuengin/NomaYeah/`（未設定時は `~/.config/nayuengin/NomaYeah/`）、Undo ジャーナルは `$XDG_DATA_HOME/nayuengin/NomaYeah/undo/`（未設定時は `~/.local/share/nayuengin/NomaYeah/undo/`）に保存されます（いずれも `NOMAYEAH_DATA_DIR` で上書き可）。
+
 ## ソースからのビルド
 
 ### 前提環境
 
-- **OS**: Windows 10（22H2 以降）/ Windows 11（x64）
-- **Rust**: **1.95 以降** の stable（`x86_64-pc-windows-msvc`）— `rustup default stable` で導入（開発ツール `xtask/` 単体は 1.88 以上）
-- **Visual Studio Build Tools 2022**: 「C++ によるデスクトップ開発」および Windows SDK（同梱 C コーデックのビルドと、`build.rs` による `rc.exe` アイコン・バージョン埋め込みに必須）
+- **OS**: Windows 10（22H2 以降）/ Windows 11（x64）（公式サポート・配布バイナリ対象）、または macOS（ソースビルド・ローカル実行対応）
+- **Rust**: **1.95 以降** の stable（`x86_64-pc-windows-msvc` / macOS）— `rustup default stable` で導入（開発ツール `xtask/` 単体は 1.88 以上）
+- **Visual Studio Build Tools 2022（Windows）**: 「C++ によるデスクトップ開発」および Windows SDK（同梱 C コーデックのビルドと、`build.rs` による `rc.exe` アイコン・バージョン埋め込みに必須）
+- **Xcode Command Line Tools（macOS）**: `xcode-select --install`（同梱 C コーデック LAME / libvorbis / libogg のコンパイルに必須）
 - **`cargo-deny`**: `cargo install --locked cargo-deny`（`cargo xtask verify` 実行時）
 - **`cargo-packager`**: `cargo install --locked cargo-packager`（`cargo xtask bundle` で NSIS インストーラーをビルドする場合のみ）
 
@@ -173,10 +176,10 @@ GUI 固有の対話機能（スピーカーでの試聴・A/B 再生、Windows E
 git clone https://github.com/nayuengin/noma-yeah.git
 cd noma-yeah
 cargo xtask install-hooks                          # git フックを有効化（clone ごとに初回のみ）
-cargo build --release --locked                     # ローカル release ビルド -> target/release/nomayeah.exe と nomayeah-mcp.exe
+cargo build --release --locked                     # ローカル release ビルド -> target/release/nomayeah(.exe) と nomayeah-mcp(.exe)
 cargo run                                          # GUI を開発ビルドで起動
 cargo run --bin nomayeah-mcp -- --allow-dir <dir>  # MCP サーバーをローカル起動
-cargo xtask verify                                 # 全 11 品質ゲート（stack-policy / docs-sync / third-party-notices / fmt / clippy / test / deny）
+cargo xtask verify                                 # 全 11 品質ゲート（Windows 向け。macOS 向け手順は CONTRIBUTING.md を参照）
 cargo xtask notices --check                        # THIRD_PARTY_NOTICES.md と Cargo.lock の一致検証（再生成は --check なし）
 cargo xtask dist-build                             # パス無し配布バイナリ生成（--profile dist）＋個人パス・静的 CRT・PDB 自動監査
 cargo xtask bundle                                 # パス無し配布バイナリ生成＋監査＋NSIS インストーラー生成（target/dist/bundle/nsis/）

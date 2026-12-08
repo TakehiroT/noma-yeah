@@ -160,7 +160,7 @@ cargo xtask verify          # 全 11 ゲートを再実行</code></pre>
       <section aria-labelledby="limitations">
         <h2 id="limitations">既知の制約</h2>
         <ul class="plain">
-          <li><strong>Windows x64 専用</strong>: Windows 10（22H2 以降）と Windows 11（OpenGL 2.0 以上・標準日本語フォント）が対象です。他 OS はサポート対象外です。</li>
+          <li><strong>配布バイナリは Windows x64 のみ</strong>: 公式サポートおよび配布バイナリ（NSIS インストーラー・LGPL 再リンクキット）の対象は Windows 10（22H2 以降）と Windows 11（x64、OpenGL 2.0 以上・標準日本語フォント）です。macOS はソースビルドおよびローカル実行に対応しています（その他の OS はサポート対象外）。</li>
           <li><strong>RIFF32 の 4 GiB 上限</strong>: RF64・BW64・Wave64 形式（4 GiB 超）の WAV は非対応で、切り捨てず明示拒否します。</li>
           <li><strong>FLAC のビット深度</strong>: 32-bit 整数 PCM と 32／64-bit IEEE float はサイレント量子化を避けるため FLAC 変換を拒否します。必要に応じて先に 24-bit へディザしてください。</li>
           <li><strong>C2PA 除去の対象外フレーム</strong>: ID3v2.2、タグ全体の unsynchronisation、拡張ヘッダー、圧縮・暗号化 ID3 フレームは推測で改変せずそのまま残します。</li>

@@ -1137,7 +1137,9 @@ mod tests {
         );
         assert_eq!(
             windows_default,
-            PathBuf::from(r"C:\Users\u\AppData\Local\nayuengin\NomaYeah")
+            PathBuf::from(r"C:\Users\u\AppData\Local")
+                .join("nayuengin")
+                .join("NomaYeah")
         );
 
         let roaming_default = resolve_data_dir_from(
@@ -1149,7 +1151,9 @@ mod tests {
         );
         assert_eq!(
             roaming_default,
-            PathBuf::from(r"C:\Users\u\AppData\Roaming\nayuengin\NomaYeah")
+            PathBuf::from(r"C:\Users\u\AppData\Roaming")
+                .join("nayuengin")
+                .join("NomaYeah")
         );
     }
 

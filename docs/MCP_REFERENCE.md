@@ -28,7 +28,7 @@ nomayeah-mcp [OPTIONS]
 
 ### MCP クライアント設定例
 
-NSIS インストーラーで導入した場合、`nomayeah-mcp.exe` は既定で `%LOCALAPPDATA%\NomaYeah\nomayeah-mcp.exe` に配置されます（ソースビルド時は `target\release\nomayeah-mcp.exe`）。
+NSIS インストーラーで導入した場合、`nomayeah-mcp.exe` は既定で `%LOCALAPPDATA%\NomaYeah\nomayeah-mcp.exe` に配置されます（Windows ソースビルド時は `target\release\nomayeah-mcp.exe`、macOS ソースビルド時は `target/release/nomayeah-mcp`）。
 
 ```json
 {
@@ -51,7 +51,7 @@ NSIS インストーラーで導入した場合、`nomayeah-mcp.exe` は既定�
 ### Fail-Closed の許可ルート制 (`PathGuard`)
 
 - **許可ルート未設定時は全拒否**: `--allow-dir`、`NOMAYEAH_ALLOWED_DIRS`、`--accept-client-roots` のいずれも設定されていない状態では、読み取りを含めすべてのファイル操作ツールが `allowed_roots_not_configured` で拒否されます。
-- **厳格なパス検証**: 音声ファイル・ジャケット画像・抽出先ディレクトリ・Undo 対象を含む全パス引数に対し、絶対パス必須、`..` 拒否、許可ルートから対象までの全親階層の symlink / NTFS reparse point（ジャンクション等）拒否、`canonicalize` 後の許可ルート配下照合を強制します。
+- **厳格なパス検証**: 音声ファイル・ジャケット画像・抽出先ディレクトリ・Undo 対象を含む全パス引数に対し、絶対パス必須、`..` 拒否、許可ルートから対象までの全親階層の symlink / NTFS reparse point（ジャンクション等）拒否、`canonicalize` 後の許可ルート配下照合を強制します。macOS では、標準システムルートの symlink（`/var` → `/private/var`、`/tmp` → `/private/tmp`、`/etc` → `/private/etc`）のみターゲット検証後に受理し、ユーザーが作成した symlink は引き続き拒否します。
 - **拡張子と規模の上限**:
   - 対象音声形式: `.wav`, `.mp3`, `.ogg`, `.flac`（変換入力は `.wav` のみ）
   - 対象ジャケット画像形式: `.png`, `.jpg`, `.jpeg`, `.webp`

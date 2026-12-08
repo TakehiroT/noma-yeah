@@ -20,8 +20,8 @@
 | App identifier | `io.github.nayuengin.nomayeah` |
 | Current version | v1.4.2 |
 | License & price | MIT License, free ($0); MP3 encoding statically links LAME 3.100 (`mp3lame-sys` 0.1.11 / `mp3lame-encoder` 0.2.5, LGPL) with matching `v1.4.2-lgpl-relink-kit.zip` |
-| Supported OS | Windows 10 (22H2+) / Windows 11 (x64), OpenGL 2.0+, standard Windows fonts (`Segoe UI`, `Yu Gothic UI` / `Meiryo UI`) |
-| Build MSRV | Rust 1.95+ stable (`x86_64-pc-windows-msvc`); standalone `xtask/` Rust 1.88+; Visual Studio Build Tools 2022 + Windows SDK |
+| Supported OS | Official support & prebuilt releases: Windows 10 (22H2+) / Windows 11 (x64), OpenGL 2.0+, standard Windows fonts (`Segoe UI`, `Yu Gothic UI` / `Meiryo UI`). macOS source build & local execution (`cargo build` / `cargo run` / `cargo test`) supported (system fonts loaded from `/System/Library/Fonts` at runtime) |
+| Build MSRV | Rust 1.95+ stable (`x86_64-pc-windows-msvc` / macOS); standalone `xtask/` Rust 1.88+; Visual Studio Build Tools 2022 + Windows SDK (Windows) or Xcode Command Line Tools (macOS) |
 | Architecture | Native Rust GUI (`eframe`/`egui` 0.38, OpenGL `glow`, no WebView2), custom RIFF engine (`src/audio/riff.rs`), pure-Rust FLAC (`flacenc`), WASAPI preview (`cpal` + `symphonia`), MCP stdio (`rmcp`), bundled C codecs (LAME 3.100, libvorbis aoTuV/Lancer + libogg) |
 | Conversion input / output | Input `.wav` only -> Batch output WAV / MP3 / OGG Vorbis / FLAC (source WAV never altered; no-clobber) |
 | Direct metadata edit formats | `.wav`, `.mp3`, `.ogg`, `.flac` (19 standard fields, extended tags, multiple artwork slots) |
@@ -39,19 +39,19 @@
 - `NomaYeah_1.4.2_x64-setup.exe` — Per-user Windows NSIS installer installing `nomayeah.exe`, `nomayeah-mcp.exe`, and `legal/` (7 legal/license documents) into `%LOCALAPPDATA%\NomaYeah\` by default.
 - `v1.4.2-lgpl-relink-kit.zip` — Complete source for tag `v1.4.2`, `mp3lame-encoder-0.2.5`, `mp3lame-sys-0.1.11`, upstream LAME 3.100 source, GNU LGPL/GPL texts, Windows relinking guide, and `SHA256SUMS.txt`.
 
-### Build Commands (Windows x64)
+### Build Commands (Windows x64 / macOS source build)
 ```powershell
 git clone https://github.com/nayuengin/noma-yeah.git
 cd noma-yeah
 cargo xtask install-hooks
-cargo build --release --locked
+cargo build --release --locked   # Windows: target\release\nomayeah.exe & nomayeah-mcp.exe; macOS: target/release/nomayeah & nomayeah-mcp
 cargo xtask verify
 ```
 
 ### Persistent Data Locations (all overridable via `NOMAYEAH_DATA_DIR`)
-- Presets (shared by GUI & MCP): `%APPDATA%\nayuengin\NomaYeah\presets.json`
-- UI display & playback preferences: `%APPDATA%\nayuengin\NomaYeah\ui_prefs.json`
-- Direct-edit Undo journal: `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\` (GC limit: 20 batches / 500 MiB)
+- Presets (shared by GUI & MCP): `%APPDATA%\nayuengin\NomaYeah\presets.json` (macOS/Unix XDG fallback: `~/.config/nayuengin/NomaYeah/presets.json`)
+- UI display & playback preferences: `%APPDATA%\nayuengin\NomaYeah\ui_prefs.json` (macOS/Unix XDG fallback: `~/.config/nayuengin/NomaYeah/ui_prefs.json`)
+- Direct-edit Undo journal: `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\` (macOS/Unix XDG fallback: `~/.local/share/nayuengin/NomaYeah/undo/`; GC limit: 20 batches / 500 MiB)
 
 ---
 
@@ -89,7 +89,7 @@ cargo xtask verify
 
 ### Security Boundaries & Two-Phase Commit
 - **Fail-Closed**: Zero allowed roots configured -> all file tools (including reads) fail with `allowed_roots_not_configured`.
-- **PathGuard**: Absolute paths required; `..` and symlink/NTFS junction traversal anywhere under an allowed root rejected; max 1,000 files per batch (100 for `nomayeah_read_metadata`, 500/page & 10,000 scan limit for `nomayeah_list_files`).
+- **PathGuard**: Absolute paths required; `..` and symlink/NTFS junction traversal anywhere under an allowed root rejected (on macOS, standard system root symlinks `/var` -> `/private/var`, `/tmp` -> `/private/tmp`, `/etc` -> `/private/etc` are accepted after target verification while user symlinks remain rejected); max 1,000 files per batch (100 for `nomayeah_read_metadata`, 500/page & 10,000 scan limit for `nomayeah_list_files`).
 - **Two-phase commit**: Mutating tools default to `dry_run: true` and issue a one-time `plan_id` (default TTL 15 min, max 32 LRU) applied via `nomayeah_apply_plan`. No-clobber tools (`nomayeah_convert_audio`, `nomayeah_extract_artwork`) and single-file simple tag edits with explicit `expected_revision` may run in one call.
 
 ### All 18 Tools

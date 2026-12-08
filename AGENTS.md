@@ -28,7 +28,7 @@
   - UI 表示・試聴設定: `%APPDATA%\nayuengin\NomaYeah\ui_prefs.json`
   - 直接編集 Undo ジャーナル: `%LOCALAPPDATA%\nayuengin\NomaYeah\undo\`
   - いずれも環境変数 `NOMAYEAH_DATA_DIR` でルートを上書き可能
-- **対象スコープ・MSRV**: Windows 10 (22H2+) / Windows 11 x64（OpenGL 2.0+、標準 Windows フォント `Segoe UI` / `Yu Gothic UI`）。MSRV は本体 **Rust 1.95**、`xtask/` 単体は **Rust 1.88**
+- **対象スコープ・MSRV**: 公式サポート・配布バイナリ（NSIS インストーラー・LGPL 再リンクキット）は Windows 10 (22H2+) / Windows 11 x64（OpenGL 2.0+、標準 Windows フォント `Segoe UI` / `Yu Gothic UI`）。macOS でのソースビルドおよびローカル実行（`cargo build` / `cargo run` / `cargo test`、`/System/Library/Fonts` 実行時読込）も対応（Issue #15）。MSRV は本体 **Rust 1.95**、`xtask/` 単体は **Rust 1.88**
 - **サポート方針**: 最新の `main` と直近 3 つの GitHub Release（`1.4.2` 以降）を対象とし、ベストエフォート（SLA なし）。セマンティックバージョニングに従い、破壊的変更はメジャーバージョンでのみ行う。過去版の LGPL 再リンクキット維持のため公開済み Release は削除しない
 
 ---
@@ -126,7 +126,7 @@ cargo xtask release --tag vX.Y.Z --validate-only
      - 外部依存・別 Issue・オーナー判断待ちのものは `Status: Blocked` を付与する（オーナー判断が要る場合は `Status: Needs Human` も併用する）。
 4. **重複・スコープ外判定**
    - 既存 Issue と重複する場合は参照元を示して `Close: Duplicate` を付与しクローズする。
-   - 対象スコープ（Windows x64 等）外の要望は丁寧に受け止めつつ、オーナー判断なしに実装を約束しない。判断が必要な場合は `Status: Needs Human` を付け、対象外と確定したものは `Close: Wontfix`（誤報・前提誤り等は `Close: Invalid`）とする。
+   - 対象スコープ（Windows x64 公式配布・macOS ソースビルド対応等）外の要望（他 OS、macOS 配布インストーラー等）は丁寧に受け止めつつ、オーナー判断なしに実装を約束しない。判断が必要な場合は `Status: Needs Human` を付け、対象外と確定したものは `Close: Wontfix`（誤報・前提誤り等は `Close: Invalid`）とする。
 
 ---
 
